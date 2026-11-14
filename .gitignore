@@ -1,0 +1,14 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+.venv/
+
+# 大文件下载目录（约 877 MB，不纳入版本控制）
+downloads/
+
+# 系统与临时文件
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+~$*
