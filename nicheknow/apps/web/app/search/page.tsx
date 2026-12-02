@@ -1,0 +1,158 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CAMPUSES, CATEGORIES, type CampusSlug, type CategorySlug } from "@nicheknow/shared";
+import { SearchBox } from "@/components/search-box";
+import { ItemCard } from "@/components/item-card";
+import { search } from "@/lib/api";
+
+export const metadata: Metadata = {
+  title: "搜索",
+  description: "按关键词、分类、校区、是否需报名检索东南大学的讲座、活动与通知。",
+};
+
+type Params = {
+  q?: string;
+  category?: string;
+  campus?: string;
+  signup?: string;
+  page?: string;
+};
+
+function chipHref(params: Params, patch: Partial<Params>): string {
+  const next = { ...params, ...patch, page: undefined };
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(next)) {
+    if (v) qs.set(k, String(v));
+  }
+  const s = qs.toString();
+  return s ? `/search?${s}` : "/search";
+}
+
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<Params>;
+}) {
+  const sp = await searchParams;
+  const q = (sp.q ?? "").trim();
+  const category = CATEGORIES.some((c) => c.slug === sp.category)
+    ? (sp.category as CategorySlug)
+    : undefined;
+  const campus = CAMPUSES.some((c) => c.slug === sp.campus)
+    ? (sp.campus as CampusSlug)
+    : undefined;
+  const needSignup = sp.signup === "1";
+  const page = Math.max(1, Number(sp.page ?? "1") || 1);
+
+  const result = await search(q, { category, campus, needSignup, page, pageSize: 10 });
+  const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
+  // 后端返回的命中词（含同义扩展）与原始查询一起做高亮
+  const highlightQuery = [q, ...(result.terms ?? [])].filter(Boolean).join(" ");
+  const suggestion = result.suggestion ?? null;
+
+  return (
+    <div className="container">
+      <div className="page-head">
+        <h1 className="page-title">{q ? `“${q}” 的搜索结果` : "搜索"}</h1>
+        <p className="page-lede">
+          支持关键词、简称（如“车大”“东大”）、错别字与拼音；筛选条件可与关键词叠加。
+        </p>
+        <SearchBox initial={q} />
+      </div>
+
+      <div className="filters">
+        <span className="label">分类</span>
+        <Link className="chip" data-on={!category} href={chipHref(sp, { category: undefined })}>
+          全部
+        </Link>
+        {CATEGORIES.map((c) => (
+          <Link
+            key={c.slug}
+            className="chip"
+            data-on={category === c.slug}
+            href={chipHref(sp, { category: category === c.slug ? undefined : c.slug })}
+          >
+            {c.name}
+          </Link>
+        ))}
+      </div>
+
+      <div className="filters">
+        <span className="label">校区</span>
+        <Link className="chip" data-on={!campus} href={chipHref(sp, { campus: undefined })}>
+          全部
+        </Link>
+        {CAMPUSES.map((c) => (
+          <Link
+            key={c.slug}
+            className="chip"
+            data-on={campus === c.slug}
+            href={chipHref(sp, { campus: campus === c.slug ? undefined : c.slug })}
+          >
+            {c.name}
+          </Link>
+        ))}
+        <span className="label" style={{ marginLeft: 8 }}>
+          报名
+        </span>
+        <Link
+          className="chip"
+          data-on={needSignup}
+          href={chipHref(sp, { signup: needSignup ? undefined : "1" })}
+        >
+          仅需报名
+        </Link>
+      </div>
+
+      <div className="result-head">
+        <span>
+          共 {result.total} 条{result.tookMs > 0 ? ` · ${result.tookMs} ms` : ""}
+          {result.terms && result.terms.length > 0 ? ` · 命中：${result.terms.slice(0, 4).join("、")}` : ""}
+        </span>
+        <span>
+          第 {page} / {totalPages} 页
+        </span>
+      </div>
+
+      {result.items.length > 0 ? (
+        <ul className="item-list">
+          {result.items.map((item) => (
+            <ItemCard key={item.id} item={item} query={highlightQuery} />
+          ))}
+        </ul>
+      ) : (
+        <div className="empty">
+          <strong>没有找到“{q}”相关内容</strong>
+          {suggestion ? (
+            <p className="suggest-line">
+              你是不是想找：
+              <Link className="suggest-link" href={chipHref(sp, { q: suggestion, page: undefined })}>
+                {suggestion}
+              </Link>
+            </p>
+          ) : null}
+          可以试试更换关键词、去掉筛选条件，或
+          <Link href="/about#takedown" style={{ color: "var(--green-700)" }}>
+            告诉我们你缺什么
+          </Link>
+          。
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <div className="filters" style={{ marginTop: 24 }}>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+            <Link
+              key={p}
+              className="chip"
+              data-on={p === page}
+              href={chipHref(sp, { page: String(p) })}
+            >
+              {p}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

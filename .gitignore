@@ -6,6 +6,17 @@ __pycache__/
 # 大文件下载目录（约 877 MB，不纳入版本控制）
 downloads/
 
+# 前端构建与依赖
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# 本地校验产物
+.tmp-verify/
+*.db
+*.db-journal
+
 # 系统与临时文件
 Thumbs.db
 desktop.ini

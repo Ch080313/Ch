@@ -1,0 +1,16 @@
+{
+  "name": "nicheknow",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm --filter @nicheknow/web dev",
+    "build": "pnpm --filter @nicheknow/web build",
+    "start": "pnpm --filter @nicheknow/web start",
+    "lint": "pnpm --filter @nicheknow/web lint",
+    "typecheck": "pnpm --filter @nicheknow/web typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

@@ -1,0 +1,120 @@
+-- 泥车知道 · 数据层 Schema（v0.2，骨架期）
+--
+-- 设计约束：
+-- 1. 只用 PostgreSQL 与 SQLite 都接受的语法，便于本地零依赖验证（tools/verify_db.py 用 sqlite3 跑）。
+-- 2. 时间统一存 Asia/Shanghai 的 ISO-8601 文本（+08:00），同一时区下字典序 = 时间序，
+--    因此 ORDER BY 可以直接作用于文本；接入 PostgreSQL 后由迁移改为 timestamptz。
+-- 3. 布尔用 INTEGER 0/1（SQLite 无原生布尔，PG 会自动转换）。
+-- 4. tags 用逗号分隔的单列，正式版拆 item_tags + GIN 索引（见 TECH_DESIGN 第 3 节）。
+-- 5. 不引入 AUTOINCREMENT / SERIAL：主键统一由应用层生成（UUID / 业务前缀 ID）。
+
+CREATE TABLE IF NOT EXISTS categories (
+    slug        TEXT PRIMARY KEY,
+    name        TEXT NOT NULL,
+    kind        TEXT NOT NULL CHECK (kind IN ('event', 'notice')),
+    description TEXT NOT NULL DEFAULT '',
+    color       TEXT NOT NULL DEFAULT '#0B5D3B',
+    sort_order  INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS sources (
+    id         TEXT PRIMARY KEY,
+    name       TEXT NOT NULL,
+    org_type   TEXT NOT NULL CHECK (org_type IN ('university', 'department', 'student_org', 'other')),
+    tier       TEXT NOT NULL CHECK (tier IN ('A', 'B', 'C')),
+    platform   TEXT NOT NULL CHECK (platform IN ('website', 'wechat_org', 'rss', 'manual')),
+    url        TEXT,
+    wechat_id  TEXT,
+    is_active  INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00'
+);
+
+CREATE TABLE IF NOT EXISTS items (
+    id           TEXT PRIMARY KEY,
+    title        TEXT NOT NULL,
+    kind         TEXT NOT NULL CHECK (kind IN ('event', 'notice')),
+    category     TEXT NOT NULL REFERENCES categories (slug),
+    summary      TEXT NOT NULL DEFAULT '',
+    organizer    TEXT NOT NULL DEFAULT '',
+    venue        TEXT NOT NULL DEFAULT '',
+    campus       TEXT NOT NULL DEFAULT 'other'
+                 CHECK (campus IN ('sipailou', 'jiulonghu', 'dingjiaqiao', 'wuxi',
+                                   'suzhou', 'online', 'other')),
+    starts_at    TEXT,
+    ends_at      TEXT,
+    published_at TEXT NOT NULL,
+    need_signup  INTEGER NOT NULL DEFAULT 0 CHECK (need_signup IN (0, 1)),
+    signup_url   TEXT,
+    source_id    TEXT REFERENCES sources (id),
+    source_name  TEXT NOT NULL DEFAULT '',
+    source_url   TEXT NOT NULL DEFAULT '',
+    is_official  INTEGER NOT NULL DEFAULT 1 CHECK (is_official IN (0, 1)),
+    status       TEXT NOT NULL DEFAULT 'published'
+                 CHECK (status IN ('draft', 'published', 'hidden', 'removed')),
+    tags         TEXT NOT NULL DEFAULT '',
+    content_hash TEXT,
+    created_at   TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00',
+    updated_at   TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00'
+);
+
+CREATE INDEX IF NOT EXISTS idx_items_category_published ON items (category, published_at DESC);
+CREATE INDEX IF NOT EXISTS idx_items_published ON items (published_at DESC);
+CREATE INDEX IF NOT EXISTS idx_items_starts ON items (starts_at);
+CREATE INDEX IF NOT EXISTS idx_items_campus ON items (campus);
+CREATE INDEX IF NOT EXISTS idx_items_source ON items (source_id);
+CREATE INDEX IF NOT EXISTS idx_items_status ON items (status);
+
+CREATE TABLE IF NOT EXISTS item_sources (
+    item_id    TEXT NOT NULL REFERENCES items (id) ON DELETE CASCADE,
+    source_id  TEXT NOT NULL REFERENCES sources (id),
+    raw_url    TEXT NOT NULL DEFAULT '',
+    fetched_at TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00',
+    PRIMARY KEY (item_id, source_id)
+);
+
+CREATE TABLE IF NOT EXISTS events (
+    id         TEXT PRIMARY KEY,
+    item_id    TEXT NOT NULL REFERENCES items (id) ON DELETE CASCADE,
+    occur_date DATE NOT NULL,
+    start_at   TEXT,
+    end_at     TEXT,
+    UNIQUE (item_id, occur_date, start_at)
+);
+
+CREATE INDEX IF NOT EXISTS idx_events_date ON events (occur_date);
+
+CREATE TABLE IF NOT EXISTS users (
+    id            TEXT PRIMARY KEY,
+    email         TEXT NOT NULL UNIQUE,
+    digest_opt_in INTEGER NOT NULL DEFAULT 0 CHECK (digest_opt_in IN (0, 1)),
+    created_at    TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00'
+);
+
+CREATE TABLE IF NOT EXISTS favorites (
+    user_id    TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    item_id    TEXT NOT NULL REFERENCES items (id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00',
+    PRIMARY KEY (user_id, item_id)
+);
+
+CREATE TABLE IF NOT EXISTS subscriptions (
+    id         TEXT PRIMARY KEY,
+    user_id    TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    category   TEXT REFERENCES categories (slug),
+    campus     TEXT,
+    keyword    TEXT,
+    frequency  TEXT NOT NULL DEFAULT 'daily' CHECK (frequency IN ('instant', 'daily', 'weekly')),
+    is_active  INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    created_at TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00'
+);
+
+CREATE TABLE IF NOT EXISTS reports (
+    id         TEXT PRIMARY KEY,
+    item_id    TEXT NOT NULL REFERENCES items (id) ON DELETE CASCADE,
+    reason     TEXT NOT NULL CHECK (reason IN ('wrong', 'expired', 'duplicate', 'copyright', 'other')),
+    detail     TEXT NOT NULL DEFAULT '',
+    contact    TEXT,
+    status     TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'handled', 'rejected')),
+    created_at TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00'
+);

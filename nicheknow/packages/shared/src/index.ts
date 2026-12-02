@@ -1,0 +1,134 @@
+/**
+ * 前后端共享的领域模型与常量。
+ * 约定：分类固定 12 个（活动 5 + 通知 7），不含留学；改动需先改 PRD。
+ */
+
+export type CategoryKind = "event" | "notice";
+
+export type CategorySlug =
+  | "arts"
+  | "recruitment"
+  | "lectures"
+  | "skills"
+  | "careers"
+  | "campus"
+  | "research"
+  | "departments"
+  | "life"
+  | "academics"
+  | "scholarships"
+  | "services";
+
+export interface Category {
+  slug: CategorySlug;
+  name: string;
+  kind: CategoryKind;
+  desc: string;
+  /** 分类强调色，均来自校徽绿/金色板 */
+  color: string;
+}
+
+export const CATEGORIES: readonly Category[] = [
+  { slug: "arts", name: "文体活动", kind: "event", desc: "晚会、比赛、演出、展览", color: "#0B5D3B" },
+  { slug: "recruitment", name: "社团招新", kind: "event", desc: "社团、学生组织、志愿服务", color: "#127A4B" },
+  { slug: "lectures", name: "讲座论坛", kind: "event", desc: "学术讲座、人文沙龙、论坛", color: "#0F6B45" },
+  { slug: "skills", name: "学习培训", kind: "event", desc: "工作坊、技能培训、朋辈辅导", color: "#2E8B57" },
+  { slug: "careers", name: "就业实习", kind: "event", desc: "宣讲会、双选会、实习内推", color: "#1F7A5C" },
+  { slug: "campus", name: "校园通知", kind: "notice", desc: "校务、后勤、安全、放假安排", color: "#3F7D5A" },
+  { slug: "research", name: "科研学术", kind: "notice", desc: "项目申报、基金、成果与答辩", color: "#0B5D3B" },
+  { slug: "departments", name: "院系动态", kind: "notice", desc: "各学院通知、教学安排", color: "#127A4B" },
+  { slug: "life", name: "生活服务", kind: "notice", desc: "食堂、宿舍、校车、一卡通", color: "#2E8B57" },
+  { slug: "academics", name: "学业教务", kind: "notice", desc: "选课、考试、成绩、学籍", color: "#0F6B45" },
+  { slug: "scholarships", name: "奖助学金", kind: "notice", desc: "奖学金、助学金、助学贷款", color: "#B8860B" },
+  { slug: "services", name: "办事指南", kind: "notice", desc: "证明开具、场馆预约、流程指引", color: "#3F7D5A" },
+] as const;
+
+export type CampusSlug =
+  | "sipailou"
+  | "jiulonghu"
+  | "dingjiaqiao"
+  | "wuxi"
+  | "suzhou"
+  | "online"
+  | "other";
+
+export const CAMPUSES: readonly { slug: CampusSlug; name: string }[] = [
+  { slug: "sipailou", name: "四牌楼" },
+  { slug: "jiulonghu", name: "九龙湖" },
+  { slug: "dingjiaqiao", name: "丁家桥" },
+  { slug: "wuxi", name: "无锡" },
+  { slug: "suzhou", name: "苏州" },
+  { slug: "online", name: "线上" },
+  { slug: "other", name: "其他" },
+] as const;
+
+export type ItemKind = "event" | "notice";
+
+export interface Item {
+  id: string;
+  title: string;
+  kind: ItemKind;
+  category: CategorySlug;
+  summary: string;
+  organizer: string;
+  venue: string;
+  campus: CampusSlug;
+  /** ISO 8601，UTC 存储，展示时转 Asia/Shanghai */
+  startsAt?: string;
+  endsAt?: string;
+  publishedAt: string;
+  needSignup: boolean;
+  signupUrl?: string;
+  sourceName: string;
+  sourceUrl: string;
+  isOfficial: boolean;
+  tags: string[];
+}
+
+export interface SearchResult {
+  items: Item[];
+  total: number;
+  page: number;
+  pageSize: number;
+  tookMs: number;
+  /** 命中词（含同义扩展），用于详情页/列表高亮 */
+  terms?: string[];
+  /** 零结果时的“你是不是想找” */
+  suggestion?: string | null;
+}
+
+export const SITE_NAME = "泥车知道";
+export const SITE_DOMAIN = "nicheknow.cn";
+export const SITE_TAGLINE = "东南大学校园信息聚合";
+
+export function categoryBySlug(slug: string): Category | undefined {
+  return CATEGORIES.find((c) => c.slug === slug);
+}
+
+export function campusName(slug: CampusSlug): string {
+  return CAMPUSES.find((c) => c.slug === slug)?.name ?? "其他";
+}
+
+/** 以东八区展示日期：2026-12-03 → 12月3日 */
+export function formatDate(iso?: string): string {
+  if (!iso) return "时间待定";
+  const d = new Date(iso);
+  return new Intl.DateTimeFormat("zh-CN", {
+    timeZone: "Asia/Shanghai",
+    month: "long",
+    day: "numeric",
+  }).format(d);
+}
+
+export function formatDateTime(iso?: string): string {
+  if (!iso) return "时间待定";
+  const d = new Date(iso);
+  return new Intl.DateTimeFormat("zh-CN", {
+    timeZone: "Asia/Shanghai",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(d);
+}

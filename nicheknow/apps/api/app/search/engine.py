@@ -1,0 +1,440 @@
+"""混合检索：查询理解 → 词法召回 + 语义召回 → RRF 融合 → 加权排序。
+
+对外只有 `search()` / `browse()` 两个入口，请求/响应形状与骨架期完全一致，
+前端不需要知道底层是内存索引还是 Meilisearch——第 3 步只是把“实现”换掉。
+
+排序公式（与 PRD §4.5、TECH_DESIGN §4.4 对齐）：
+
+    score = 0.55 * rel + 0.20 * fresh + 0.15 * auth + 0.10 * complete
+
+rel 由 RRF 归一化得到，关键词权重 1.0、语义权重 0.6，k=60。
+"""
+
+from __future__ import annotations
+
+import difflib
+import math
+import time
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+
+from ..db.seed_data import SOURCES_RAW
+from ..schemas import CategorySlug, CampusSlug, Item, SearchResult
+from . import dictionary
+from .lexical import LexicalIndex
+from .tokenize import normalize, query_tokens, split_terms
+from .vector import VectorIndex
+
+RRF_K = 60
+W_KEYWORD = 1.0
+W_VECTOR = 0.6
+RECALL_LIMIT = 100
+# 语义召回的相关度地板：低于它的向量命中基本都是“共享了几个常用字”的噪声
+VECTOR_FLOOR = 0.28
+# 查询侧单字（如“讲座”切出的“讲”“座”）的信息量远低于二元组
+SINGLE_WEIGHT = 0.35
+
+W_REL, W_FRESH, W_AUTH, W_COMPLETE = 0.55, 0.20, 0.15, 0.10
+
+CATEGORY_NAMES: dict[str, str] = {
+    "arts": "文体活动",
+    "recruitment": "社团招新",
+    "lectures": "讲座论坛",
+    "skills": "技能学习",
+    "careers": "就业实习",
+    "campus": "校园通知",
+    "research": "科研学术",
+    "departments": "院系动态",
+    "life": "生活服务",
+    "academics": "教务学业",
+    "scholarships": "奖助学金",
+    "services": "办事服务",
+}
+
+_TIERS: dict[str, str] = {str(s["name"]): str(s["tier"]) for s in SOURCES_RAW}
+
+
+@dataclass(slots=True)
+class Understanding:
+    raw: str
+    tokens: list[str]
+    weighted_terms: list[tuple[str, float]]
+    highlight: list[str]
+    category: str | None
+    campus: str | None
+    need_signup: bool | None
+    hints: list[str]
+
+
+class SearchEngine:
+    def __init__(self, items: list[Item]) -> None:
+        self.items = items
+        self.docs = [_doc_of(item) for item in items]
+        self.lexical = LexicalIndex(self.docs)
+        self.vectors = VectorIndex([_blob(doc) for doc in self.docs])
+        self.fingerprint = (
+            len(items),
+            tuple(i.id for i in items),
+            _moment(items[-1]).isoformat() if items else "",
+        )
+
+    # ---- 查询理解 ----
+
+    def understand(
+        self,
+        query: str,
+        *,
+        category: str | None = None,
+        campus: str | None = None,
+        need_signup: bool | None = None,
+    ) -> Understanding:
+        slots = dictionary.fill_slots(query)
+        tokens = query_tokens(query)
+        weighted: list[tuple[str, float]] = [
+            (t, SINGLE_WEIGHT if len(t) == 1 else 1.0) for t in tokens
+        ]
+        seen = set(tokens)
+        for token in tokens:
+            base = SINGLE_WEIGHT if len(token) == 1 else 1.0
+            for alias in dictionary.expand(token):
+                if alias not in seen:
+                    seen.add(alias)
+                    weighted.append((alias, 0.7 * base))
+        highlight = [t for t in split_terms(query) if len(t) >= 2]
+        # 同义扩展只在确实命中语料时参与高亮，避免把无关词描黄
+        for alias in list(dictionary.expand(query.strip()))[:4]:
+            if any(alias in doc["title"] or alias in doc["summary"] for doc in self.docs):
+                highlight.append(alias)
+        return Understanding(
+            raw=query,
+            tokens=tokens,
+            weighted_terms=weighted,
+            highlight=list(dict.fromkeys(highlight)),
+            category=category or slots.category,
+            campus=campus or slots.campus,
+            need_signup=need_signup if need_signup is not None else slots.need_signup,
+            hints=slots.hints,
+        )
+
+    # ---- 排序 ----
+
+    def _strong_docs(self, terms: list[tuple[str, float]]) -> set[int]:
+        """至少命中一个二元组/词的文档集合（单字不算）。"""
+        docs: set[int] = set()
+        for term, _ in terms:
+            if len(term) < 2:
+                continue
+            for idx, _tf in self.lexical.postings.get(term, ()):  # noqa: PERF401
+                docs.add(idx)
+        return docs
+
+    def _apply_filters(
+        self,
+        idxs: list[int],
+        *,
+        category: str | None,
+        campus: str | None,
+        need_signup: bool | None,
+    ) -> list[int]:
+        out = []
+        for i in idxs:
+            item = self.items[i]
+            if category and item.category != category:
+                continue
+            if campus and item.campus != campus:
+                continue
+            if need_signup is not None and item.need_signup is not need_signup:
+                continue
+            out.append(i)
+        return out
+
+    def search(
+        self,
+        query: str,
+        *,
+        category: CategorySlug | None = None,
+        campus: CampusSlug | None = None,
+        need_signup: bool | None = None,
+        page: int = 1,
+        page_size: int = 10,
+    ) -> SearchResult:
+        started = time.perf_counter()
+        if not query.strip():
+            return self.browse(category=category, campus=campus, need_signup=need_signup, page=page, page_size=page_size)
+
+        u = self.understand(query, category=category, campus=campus, need_signup=need_signup)
+        keyword_hits = self.lexical.score(u.weighted_terms, limit=RECALL_LIMIT)
+        vector_hits = [
+            (idx, score) for idx, score in self.vectors.search(query, limit=RECALL_LIMIT) if score >= VECTOR_FLOOR
+        ]
+        lex_score = dict(keyword_hits)
+
+        fused: dict[int, float] = defaultdict(float)
+        for rank, (idx, _) in enumerate(keyword_hits, start=1):
+            fused[idx] += W_KEYWORD / (RRF_K + rank)
+        for rank, (idx, _) in enumerate(vector_hits, start=1):
+            fused[idx] += W_VECTOR / (RRF_K + rank)
+
+        # 只靠单字命中的文档不算数：“奖学经”里那个“学”会和所有“大学”撞上
+        strong = self._strong_docs(u.weighted_terms) | {idx for idx, _ in vector_hits}
+        candidates = [i for i in fused if i in strong]
+
+        filters_on = bool(u.category or u.campus or u.need_signup is not None)
+        filtered = self._apply_filters(
+            candidates, category=u.category, campus=u.campus, need_signup=u.need_signup
+        )
+        if not filtered and filters_on:
+            # 纯意图查询（“报名”“牌区”）：词面命中被条件过滤光了，就退化为带条件的浏览
+            filtered = self._apply_filters(
+                list(range(len(self.items))), category=u.category, campus=u.campus, need_signup=u.need_signup
+            )
+        if not filtered:
+            return SearchResult(
+                items=[],
+                total=0,
+                page=page,
+                page_size=page_size,
+                took_ms=int((time.perf_counter() - started) * 1000),
+                terms=u.highlight,
+                suggestion=self.suggest(query),
+            )
+
+        top = max((fused.get(i, 0.0) for i in filtered), default=0.0) or 1.0
+        now = datetime.now(timezone.utc)
+
+        ranked: list[tuple[float, int]] = []
+        for idx in filtered:
+            # 融合分只说明“排得靠前”，绝对相关度还要看 BM25 命中的强度
+            rel = 0.5 * (fused.get(idx, 0.0) / top) + 0.5 * _saturate(lex_score.get(idx, 0.0))
+            score = (
+                W_REL * rel
+                + W_FRESH * _freshness(self.items[idx], now)
+                + W_AUTH * _authority(self.items[idx])
+                + W_COMPLETE * _completeness(self.items[idx])
+            )
+            ranked.append((score, idx))
+        ranked.sort(key=lambda pair: (pair[0], _recency_key(self.items[pair[1]])), reverse=True)
+
+        total = len(ranked)
+        start = max(0, (page - 1) * page_size)
+        page_items = [self.items[i] for _, i in ranked[start : start + page_size]]
+        suggestion = None
+        if total == 0:
+            suggestion = self.suggest(query)
+
+        return SearchResult(
+            items=page_items,
+            total=total,
+            page=page,
+            page_size=page_size,
+            took_ms=int((time.perf_counter() - started) * 1000),
+            terms=u.highlight,
+            suggestion=suggestion,
+        )
+
+    def browse(
+        self,
+        *,
+        category: CategorySlug | None = None,
+        campus: CampusSlug | None = None,
+        need_signup: bool | None = None,
+        kind: str | None = None,
+        page: int = 1,
+        page_size: int = 10,
+    ) -> SearchResult:
+        started = time.perf_counter()
+        rows = [
+            i
+            for i, item in enumerate(self.items)
+            if (not category or item.category == category)
+            and (not campus or item.campus == campus)
+            and (need_signup is None or item.need_signup is need_signup)
+            and (kind not in ("event", "notice") or item.kind == kind)
+        ]
+        rows.sort(key=lambda i: _recency_key(self.items[i]), reverse=True)
+        start = max(0, (page - 1) * page_size)
+        return SearchResult(
+            items=[self.items[i] for i in rows[start : start + page_size]],
+            total=len(rows),
+            page=page,
+            page_size=page_size,
+            took_ms=int((time.perf_counter() - started) * 1000),
+        )
+
+    # ---- 零结果兜底 ----
+
+    def suggest(self, query: str) -> str | None:
+        pool = dictionary.vocabulary()
+        for term in split_terms(query) or [query.strip()]:
+            match = difflib.get_close_matches(term, pool, n=1, cutoff=0.6)
+            if match and match[0] not in (term, query.strip()):
+                return match[0]
+        # 退一步：语料里出现过的词，按最长公共子串挑一个
+        best, best_len = None, 1
+        for doc in self.docs:
+            for term in (doc["title"], doc["category"]):
+                for hit in split_terms(term):
+                    for word in split_terms(query):
+                        common = _lcs(word, hit)
+                        if common > best_len:
+                            best, best_len = hit, common
+        return best
+
+    # ---- 输入建议（搜索下拉） ----
+
+    def suggest_many(self, query: str, limit: int = 8) -> list[dict[str, object]]:
+        """返回下拉建议：空查询给热词，有查询按“前缀 → 包含 → 模糊”排序。
+
+        只依赖内存里的分类名、校区别名、词典与语料标题，不查库；
+        Meilisearch 上线后这一层可以直接换成 `/indexes/items/search` 的
+        `attributesToRetrieve=[title]` 取 top-N，对外的 Suggestion 形状不变。
+        """
+        limit = max(1, min(limit, 10))
+        raw = query.strip()
+        out: list[dict[str, object]] = []
+        seen: set[str] = set()
+
+        def push(text: str, kind: str, count: int = 0) -> None:
+            text = (text or "").strip()
+            if not text or text in seen or len(out) >= limit:
+                return
+            seen.add(text)
+            out.append({"text": text, "kind": kind, "count": count})
+
+        if not raw:
+            for word in dictionary.HOT_QUERIES:
+                push(word, "hot")
+            return out
+
+        low = normalize(raw)
+        # 1) 站内固定词表：分类名 > 校区 > 热词 > 词典词条 > 来源名
+        fixed: list[tuple[str, str]] = []
+        fixed += [(name, "category") for name in CATEGORY_NAMES.values()]
+        for name in dictionary.CAMPUS_ALIASES:
+            fixed.append((name, "campus"))
+        fixed += [(w, "hot") for w in dictionary.HOT_QUERIES]
+        fixed += [(w, "keyword") for w in dictionary.SYNONYMS]
+        fixed += [(name, "source") for name in _TIERS]
+
+        ranked: list[tuple[int, int, str, str]] = []
+        for text, kind in fixed:
+            t = normalize(text)
+            if t.startswith(low):
+                ranked.append((0, -len(t), text, kind))
+            elif low in t:
+                ranked.append((1, -len(t), text, kind))
+        for _, _, text, kind in sorted(ranked):
+            push(text, kind)
+
+        # 2) 语料标题：短标题优先，长标题容易被截断
+        hits = [d["title"] for d in self.docs if low in normalize(d["title"])]
+        for title in sorted(set(hits), key=len)[:3]:
+            push(title, "title")
+
+        # 3) 兜底模糊：只对固定词表做，避免把标题的近邻也塞进来
+        if len(out) < limit:
+            pool = [text for text, _ in fixed]
+            for match in difflib.get_close_matches(low, pool, n=limit, cutoff=0.55):
+                kind = next(k for text, k in fixed if text == match)
+                push(match, kind)
+
+        return out
+
+
+# ---- 特征计算 ----
+
+
+def _doc_of(item: Item) -> dict[str, str]:
+    return {
+        "title": item.title,
+        "tags": " ".join(item.tags),
+        "category": CATEGORY_NAMES.get(item.category, item.category),
+        "organizer": item.organizer,
+        "source": item.source_name,
+        "venue": item.venue,
+        "summary": item.summary,
+    }
+
+
+def _blob(doc: dict[str, str]) -> str:
+    """语义向量的输入：标题与摘要最相关，重复一次等于加权。"""
+    return " ".join([doc["title"], doc["title"], doc["tags"], doc["category"], doc["organizer"], doc["summary"]])
+
+
+def _saturate(score: float) -> float:
+    """BM25 分数压到 [0,1)：2 分左右即视为强命中，避免长文档靠词频刷分。"""
+    return score / (score + 2.5) if score > 0 else 0.0
+
+
+def _moment(item: Item) -> datetime:
+    """取条目的时间基准；演示数据里可能是 ISO 字符串，这里统一成带时区的 datetime。"""
+    value = item.starts_at or item.published_at
+    if isinstance(value, str):
+        value = datetime.fromisoformat(value)
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone(timedelta(hours=8)))
+    return value
+
+
+def _freshness(item: Item, now: datetime) -> float:
+    moment = _moment(item)
+    days = (moment - now).total_seconds() / 86400
+    if days >= 0:
+        # 未来活动越近越有价值，但不惩罚“一个月后”的讲座
+        return 1.0 if days <= 30 else 0.85
+    return math.exp(days / 45.0)
+
+
+def _authority(item: Item) -> float:
+    tier = _TIERS.get(item.source_name, "B")
+    base = {"A": 1.0, "B": 0.7, "C": 0.45}.get(tier, 0.6)
+    return base if item.is_official else base * 0.7
+
+
+def _completeness(item: Item) -> float:
+    checks = [
+        bool(item.summary.strip()),
+        bool(item.organizer.strip()),
+        bool(item.venue.strip()) or item.campus == "online",
+        bool(item.tags),
+        (not item.need_signup) or bool(item.signup_url),
+        item.kind != "event" or item.starts_at is not None,
+    ]
+    return sum(checks) / len(checks)
+
+
+def _recency_key(item: Item) -> str:
+    return _moment(item).isoformat()
+
+
+def _lcs(a: str, b: str) -> int:
+    best = 0
+    prev = [0] * (len(b) + 1)
+    for ch in a:
+        cur = [0] * (len(b) + 1)
+        for j, other in enumerate(b, start=1):
+            if ch == other:
+                cur[j] = prev[j - 1] + 1
+                best = max(best, cur[j])
+        prev = cur
+    return best
+
+
+# ---- 引擎缓存：同一批条目只建一次索引 ----
+
+_CACHE: dict[tuple, SearchEngine] = {}
+
+
+def get_engine(items: list[Item]) -> SearchEngine:
+    key = (len(items), tuple(i.id for i in items), _moment(items[-1]).isoformat() if items else "")
+    engine = _CACHE.get(key)
+    if engine is None:
+        engine = SearchEngine(items)
+        _CACHE.clear()
+        _CACHE[key] = engine
+    return engine
+
+
+def clear_cache() -> None:
+    _CACHE.clear()

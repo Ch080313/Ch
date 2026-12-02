@@ -1,0 +1,178 @@
+import { MOCK_ITEMS } from "@nicheknow/shared/mock";
+import type {
+  CampusSlug,
+  CategorySlug,
+  Item,
+  SearchResult,
+} from "@nicheknow/shared";
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
+const TIMEOUT_MS = 1200;
+
+/** 统一的后端访问：API 不可用时回落到本地演示数据，保证骨架可独立运行 */
+async function safeGet<T>(path: string, fallback: () => T): Promise<T> {
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return fallback();
+    return (await res.json()) as T;
+  } catch {
+    return fallback();
+  }
+}
+
+export interface ListQuery {
+  category?: CategorySlug;
+  campus?: CampusSlug;
+  needSignup?: boolean;
+  page?: number;
+  pageSize?: number;
+}
+
+type RawRecord = Record<string, unknown>;
+
+const asString = (value: unknown, fallback = ""): string =>
+  typeof value === "string" ? value : fallback;
+
+/** 后端字段是 snake_case，前端统一用 camelCase：在边界处一次转换 */
+function normalizeItem(raw: RawRecord): Item {
+  return {
+    id: asString(raw.id),
+    title: asString(raw.title),
+    kind: (raw.kind === "notice" ? "notice" : "event") as Item["kind"],
+    category: asString(raw.category) as CategorySlug,
+    summary: asString(raw.summary),
+    organizer: asString(raw.organizer),
+    venue: asString(raw.venue),
+    campus: (asString(raw.campus, "other") || "other") as CampusSlug,
+    startsAt: (raw.starts_at ?? raw.startsAt ?? null) as string | null,
+    endsAt: (raw.ends_at ?? raw.endsAt ?? null) as string | null,
+    publishedAt: asString(raw.published_at ?? raw.publishedAt),
+    needSignup: Boolean(raw.need_signup ?? raw.needSignup),
+    signupUrl: (raw.signup_url ?? raw.signupUrl ?? null) as string | null,
+    sourceName: asString(raw.source_name ?? raw.sourceName),
+    sourceUrl: asString(raw.source_url ?? raw.sourceUrl),
+    isOfficial: Boolean(raw.is_official ?? raw.isOfficial ?? true),
+    tags: Array.isArray(raw.tags) ? (raw.tags as string[]) : [],
+  };
+}
+
+function normalizeResult(raw: RawRecord): SearchResult {
+  const items = Array.isArray(raw.items) ? (raw.items as RawRecord[]).map(normalizeItem) : [];
+  return {
+    items,
+    total: Number(raw.total ?? items.length),
+    page: Number(raw.page ?? 1),
+    pageSize: Number(raw.page_size ?? raw.pageSize ?? 10),
+    tookMs: Number(raw.took_ms ?? raw.tookMs ?? 0),
+    terms: Array.isArray(raw.terms) ? (raw.terms as string[]) : [],
+    suggestion: (raw.suggestion ?? null) as string | null,
+  };
+}
+
+function byRecency(a: Item, b: Item): number {
+  const ta = a.startsAt ?? a.publishedAt;
+  const tb = b.startsAt ?? b.publishedAt;
+  return tb.localeCompare(ta);
+}
+
+export function listMock(query: ListQuery = {}): SearchResult {
+  const page = query.page ?? 1;
+  const pageSize = query.pageSize ?? 10;
+
+  let rows = [...MOCK_ITEMS].sort(byRecency);
+  if (query.category) rows = rows.filter((i) => i.category === query.category);
+  if (query.campus) rows = rows.filter((i) => i.campus === query.campus);
+  if (query.needSignup) rows = rows.filter((i) => i.needSignup);
+
+  const total = rows.length;
+  const start = (page - 1) * pageSize;
+  return {
+    items: rows.slice(start, start + pageSize),
+    total,
+    page,
+    pageSize,
+    tookMs: 0,
+  };
+}
+
+export async function getItems(query: ListQuery = {}): Promise<SearchResult> {
+  const qs = new URLSearchParams();
+  if (query.category) qs.set("category", query.category);
+  if (query.campus) qs.set("campus", query.campus);
+  if (query.needSignup) qs.set("need_signup", "true");
+  qs.set("page", String(query.page ?? 1));
+  qs.set("page_size", String(query.pageSize ?? 10));
+  const raw = await safeGet<RawRecord | null>(`/v1/items?${qs.toString()}`, () => null);
+  return raw ? normalizeResult(raw) : listMock(query);
+}
+
+/** 骨架期的本地检索：标题 > 标签 > 摘要/主办方，返回简单相关性排序 */
+export function searchMock(q: string, query: ListQuery = {}): SearchResult {
+  const base = listMock({ ...query, page: 1, pageSize: 100 });
+  const needle = q.trim().toLowerCase();
+
+  if (!needle) {
+    return { ...listMock(query), tookMs: 0 };
+  }
+
+  const scored = base.items
+    .map((item) => {
+      const title = item.title.toLowerCase();
+      const tags = item.tags.join(" ").toLowerCase();
+      const body = `${item.summary} ${item.organizer} ${item.venue}`.toLowerCase();
+      let score = 0;
+      if (title.includes(needle)) score += 6;
+      if (title.startsWith(needle)) score += 2;
+      if (tags.includes(needle)) score += 3;
+      if (body.includes(needle)) score += 1;
+      // 拆词兜底：中文按字命中，英文按空格
+      for (const token of needle.split(/\s+/).filter(Boolean)) {
+        if (title.includes(token)) score += 1;
+      }
+      return { item, score };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || byRecency(a.item, b.item));
+
+  const page = query.page ?? 1;
+  const pageSize = query.pageSize ?? 10;
+  const start = (page - 1) * pageSize;
+
+  return {
+    items: scored.slice(start, start + pageSize).map((x) => x.item),
+    total: scored.length,
+    page,
+    pageSize,
+    tookMs: 0,
+  };
+}
+
+export async function search(q: string, query: ListQuery = {}): Promise<SearchResult> {
+  const qs = new URLSearchParams();
+  if (q.trim()) qs.set("q", q.trim());
+  if (query.category) qs.set("category", query.category);
+  if (query.campus) qs.set("campus", query.campus);
+  if (query.needSignup) qs.set("need_signup", "true");
+  qs.set("page", String(query.page ?? 1));
+  qs.set("page_size", String(query.pageSize ?? 10));
+  const raw = await safeGet<RawRecord | null>(`/v1/search?${qs.toString()}`, () => null);
+  return raw ? normalizeResult(raw) : searchMock(q, query);
+}
+
+export async function getItem(id: string): Promise<Item | undefined> {
+  const raw = await safeGet<RawRecord | null>(`/v1/items/${id}`, () => null);
+  if (raw) return normalizeItem(raw);
+  return MOCK_ITEMS.find((i) => i.id === id);
+}
+
+export async function getCategoryCounts(): Promise<Record<string, number>> {
+  const counts: Record<string, number> = {};
+  for (const item of MOCK_ITEMS) {
+    counts[item.category] = (counts[item.category] ?? 0) + 1;
+  }
+  return counts;
+}

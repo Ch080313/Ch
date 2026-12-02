@@ -1,0 +1,184 @@
+"""搜索层自检：离线跑黄金集，不需要网络/数据库/第三方依赖。
+
+用法：
+    python tools/verify_search.py          # 全部
+    python tools/verify_search.py -v       # 打印每条查询的命中与指标
+
+指标：nDCG@10、MRR@10、零结果率、P95 延迟；阈值见 PRD §4.6（nDCG≥0.75）。
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import pathlib
+import statistics
+import sys
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools" / "_offline"))  # 仅离线自检：pydantic 替身
+sys.path.insert(0, str(ROOT))
+
+from app.mock import ITEMS  # noqa: E402
+from app.search import clear_cache, get_engine  # noqa: E402
+from app.search import dictionary  # noqa: E402
+from app.search.golden import GOLDEN, ZERO_CASES  # noqa: E402
+
+CHECKS: list[tuple[bool, str]] = []
+
+
+def check(ok: bool, name: str) -> None:
+    CHECKS.append((bool(ok), name))
+
+
+def ndcg_at_10(ranked: list[str], relevant: set[str]) -> float:
+    dcg = sum(1.0 / math.log2(i + 2) for i, rid in enumerate(ranked[:10]) if rid in relevant)
+    ideal = sum(1.0 / math.log2(i + 2) for i in range(min(len(relevant), 10)))
+    return dcg / ideal if ideal else 0.0
+
+
+def mrr_at_10(ranked: list[str], relevant: set[str]) -> float:
+    for i, rid in enumerate(ranked[:10], start=1):
+        if rid in relevant:
+            return 1.0 / i
+    return 0.0
+
+
+def run_cases(engine, verbose: bool) -> tuple[list[float], list[float], int]:
+    ndcgs: list[float] = []
+    mrrs: list[float] = []
+    empty = 0
+
+    for case in GOLDEN:
+        res = engine.search(case.q, category=case.category, campus=case.campus, page_size=10)
+        ids = [i.id for i in res.items]
+        if case.rule == "need_signup":
+            relevant = {i.id for i in ITEMS if i.need_signup}
+            check(res.total > 0, f"意图检索「{case.q}」有结果")
+            check(all(i.need_signup for i in res.items), f"意图检索「{case.q}」结果均需报名")
+        else:
+            relevant = set(case.expect)
+            check(res.total > 0, f"「{case.q}」有结果（{case.note}）")
+            check(bool(relevant & set(ids[:10])), f"「{case.q}」前 10 命中期望：{sorted(relevant & set(ids[:10]))}")
+        if res.total == 0:
+            empty += 1
+        ndcgs.append(ndcg_at_10(ids, relevant))
+        mrrs.append(mrr_at_10(ids, relevant))
+        if verbose:
+            print(f"  {case.q:<14} total={res.total:<3} nDCG={ndcgs[-1]:.2f} MRR={mrrs[-1]:.2f} top={ids[:3]}")
+    return ndcgs, mrrs, empty
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-v", "--verbose", action="store_true")
+    args = parser.parse_args()
+
+    clear_cache()
+    engine = get_engine(list(ITEMS))
+    check(len(ITEMS) == 14, "演示语料 14 条")
+
+    # 1) 黄金集质量
+    ndcgs, mrrs, empty = run_cases(engine, args.verbose)
+    avg_ndcg = statistics.fmean(ndcgs)
+    avg_mrr = statistics.fmean(mrrs)
+    print(f"黄金集 {len(GOLDEN)} 条：nDCG@10={avg_ndcg:.3f}  MRR@10={avg_mrr:.3f}  零结果={empty}")
+    check(avg_ndcg >= 0.75, f"平均 nDCG@10 ≥ 0.75（实际 {avg_ndcg:.3f}）")
+    check(avg_mrr >= 0.70, f"平均 MRR@10 ≥ 0.70（实际 {avg_mrr:.3f}）")
+    check(empty == 0, "黄金集无零结果")
+
+    # 2) 槽位：不传参数时也要能听懂“牌区/湖区/报名”
+    res = engine.search("牌区 演出")
+    check(res.total > 0 and all(i.campus == "sipailou" for i in res.items), "「牌区 演出」自动限定四牌楼")
+    check(any(i.id == "evt-1006" for i in res.items), "「牌区 演出」命中话剧")
+    res = engine.search("湖区 宣讲")
+    check(res.total > 0 and all(i.campus == "jiulonghu" for i in res.items), "「湖区 宣讲」自动限定九龙湖")
+    res = engine.search("报名")
+    check(res.total > 0 and all(i.need_signup for i in res.items), "纯意图「报名」自动筛选需报名")
+
+    # 3) 显式参数覆盖槽位
+    res = engine.search("讲座", campus="sipailou")
+    check(res.total == 0, "显式 campus 覆盖槽位（四牌楼无讲座）")
+
+    # 4) 词典本身
+    slots = dictionary.fill_slots("牌区 讲座 报名")
+    check(slots.campus == "sipailou", "dictionary: 牌区→sipailou")
+    check(slots.category == "lectures", "dictionary: 讲座→lectures")
+    check(slots.need_signup is True, "dictionary: 报名→need_signup")
+    check("奖学金" in dictionary.expand("国奖"), "dictionary: 国奖→奖学金")
+    check(dictionary.campus_of("李文正图书馆") == "jiulonghu", "dictionary: 地标→校区")
+
+    # 5) 零结果兜底
+    for case in ZERO_CASES:
+        res = engine.search(case.q)
+        check(res.total == 0, f"零结果「{case.q}」（{case.note}）")
+        check(res.suggestion != case.q, f"零结果「{case.q}」不会建议原词")
+    typo = engine.search("奖学经")
+    check(typo.total == 1 and typo.items[0].id == "ntc-2006", "错别字「奖学经」仍能命中奖学金公示")
+    check(engine.suggest("奖学经") == "奖学金", f"错别字建议：{engine.suggest('奖学经')}")
+
+    # 6) 高亮词与耗时字段
+    res = engine.search("国家奖学金")
+    check("国家奖学金" in res.terms and res.took_ms >= 0, "返回高亮词与 took_ms")
+    check("讲座" in engine.search("讲座").terms, "同义词/原词进入高亮词")
+
+    # 7) 分页稳定、不重不漏（“大学”几乎每条都命中，足够翻页）
+    p1 = engine.search("大学", page=1, page_size=3)
+    p2 = engine.search("大学", page=2, page_size=3)
+    ids1 = {i.id for i in p1.items}
+    ids2 = {i.id for i in p2.items}
+    check(p1.total == p2.total and p1.total > 3, "翻页 total 一致")
+    check(not (ids1 & ids2), "两页结果不重复")
+    check(len(p1.items) == 3 and len(p2.items) >= 1, "每页条数正确")
+
+    # 8) 浏览模式（q 为空）
+    res = engine.search("")
+    check(res.total == 14 and len(res.items) == 10, "空查询=浏览，按时间倒序分页")
+
+    # 8.5) 搜索下拉建议
+    hot = engine.suggest_many("", limit=8)
+    check(len(hot) == 8 and hot[0]["kind"] == "hot", "空查询返回 8 条热词建议")
+    check(engine.suggest_many("", limit=50).__len__() <= 10, "建议条数被限制在 10 以内")
+
+    cat = engine.suggest_many("奖学")
+    texts = [s["text"] for s in cat]
+    check("奖助学金" in texts, f"「奖学」建议分类：{texts[:3]}")
+    check(cat[0]["text"].startswith("奖学"), "前缀命中排在前面")
+
+    campus = [s["text"] for s in engine.suggest_many("九龙")]
+    check("九龙湖" in campus, f"「九龙」建议校区：{campus[:3]}")
+
+    alias = [s["text"] for s in engine.suggest_many("教务")]
+    check("教务学业" in alias or "教务处" in alias, f"「教务」命中分类/来源：{alias[:3]}")
+
+    title = [s["text"] for s in engine.suggest_many("六朝")]
+    check(any("六朝松" in t for t in title), f"「六朝」建议标题：{title[:2]}")
+
+    fuzzy = [s["text"] for s in engine.suggest_many("奖学经")]
+    check("奖学金" in fuzzy or "奖助学金" in fuzzy, f"错别字仍有建议：{fuzzy[:3]}")
+
+    dedup = engine.suggest_many("讲座")
+    check(len({s["text"] for s in dedup}) == len(dedup), "建议不重复")
+    check(all(s["text"] != "讲座" or s["kind"] != "title" for s in dedup), "建议 kind 合法")
+
+    # 9) 延迟 P95
+    timings: list[float] = []
+    for _ in range(200):
+        t0 = time.perf_counter()
+        engine.search("讲座 九龙湖 报名")
+        timings.append((time.perf_counter() - t0) * 1000)
+    timings.sort()
+    p95 = timings[int(len(timings) * 0.95)]
+    print(f"延迟：P95={p95:.2f}ms  P50={statistics.median(timings):.2f}ms")
+    check(p95 < 300, f"P95 < 300ms（实际 {p95:.2f}ms）")
+
+    failed = [name for ok, name in CHECKS if not ok]
+    print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
+    for name in failed:
+        print(f"  FAIL {name}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
