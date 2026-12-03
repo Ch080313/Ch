@@ -166,11 +166,12 @@ pnpm lint && pnpm typecheck
 - 已完成（第 3 步，搜索内核，纯 Python 可离线验证）：`nicheknow/apps/api/app/search/` —— 查询理解、BM25、向量替身、RRF、精排、建议词；`tools/verify_search.py` 75 项全过。生产环境替换点为 Meili 索引 + `title_pinyin/title_initials` 派生字段。
 - 已完成（第 4 步，搜索建议 + 拼音/纠错）：`/v1/suggest`（热词/分类/校区/词条/标题五类 kind，前缀 > 包含 > 模糊）、`app/search/pinyin.py`（词表级全拼 `jiangzuo`、首字母 `jz`、拼错 `jiangzhuo`、错别字 `九聋湖→九龙湖`；生产换 pypinyin）、前端 combobox（`components/search-box.tsx`）与静态预览同步；`tools/verify_search.py` 96 项全过。
 - 已完成（第 4 步，个人向：收藏 / 订阅 / 举报）：`app/routers/me.py` + `app/db/user_sql.py` / `user_memory.py` / `user_repo.py` + `app/core/identity.py`（`X-Client-Id` 匿名身份，`user_id = sha1(client_id)[:16]`，不写 cookie、不采指纹）；前端 `lib/client-id.ts`、`lib/me.ts`、`components/favorite-button.tsx`、`components/subscribe-button.tsx`、`components/report-form.tsx` 与 `/mine`、`/report` 页；`tools/verify_user.py` 31 项全过。
-- 已推送：`https://github.com/Ch080313/Ch`（`cc9449a` 合并初始化 README；后续功能提交追加在同一条 main 上）。本机 DNS 污染，推送走 `gh_proxy.py`（127.0.0.1:8123 → `github.com:443` 固定 `140.82.112.4`）。
-- 未开始：Meilisearch 真实索引、ICS 日历导出与消息推送、举报处理后台、官网适配器、RSS 输出、办事卡片与 VI 素材替换。
+- 已推送：`https://github.com/Ch080313/Ch`（最新 `40f6444`，101 个文件；`cc9449a` 合并初始化 README、`810c2f5` 拼音、`40f6444` 收藏/订阅/举报）。本机 DNS 污染 + `github.com:443` 被 RST，推送走 `push_github.py` 的 Git Data API（`api.github.com` 可用；个别文件 base64 会 400，已做 utf8/base64 双编码回退）。
+- 已完成（第 5 步，VI 与品牌）：`components/school-mark.tsx`（`NEXT_PUBLIC_SEU_MARK` 一键换成授权校徽，`onError` 回退字母占位）、`app/icon.svg`（站点图标）、`app/manifest.ts`（PWA 主题色 `#0B5D3B`）、`globals.css` 色板别名收敛到 `:root`、`assets/vi/README.md`（素材规格、替换步骤、合规边界）。
+- 未开始：Meilisearch 真实索引、ICS 日历导出与消息推送、举报处理后台、官网适配器、RSS 输出、办事卡片。
 - 文档状态：PRD **v1.1**（吸收评审，见其第 0 章）、TECH_DESIGN 已对齐 v1.1、AGENT.md 本节同步。
 - 阻塞项：**机构公众号白名单**（首批 15 个校级 + 25 个院级/社团）尚未确定；公众号内容获取方式（合规 RSS / 授权转载 / 人工录入）需与校方确认。
-- 下一步：第 5 步——校徽等 VI 素材替换；Meili 真实索引与生产适配器随后接。
+- 下一步：Meilisearch 真实索引与生产适配器；或先做 ISS 日历导出/消息推送。
 
 ## 12. 文档地图
 

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { SchoolMark } from "@/components/school-mark";
+
 const NAV = [
   { href: "/", label: "首页" },
   { href: "/category/arts", label: "活动" },
@@ -18,12 +20,9 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        {/* 校徽占位：上线前替换为学校官方 VI 文件，不得自行重绘 */}
+        {/* 校徽：设置 NEXT_PUBLIC_SEU_MARK 即换成学校 VI 授权文件，未设置时用字母占位 */}
         <Link className="brand" href="/" aria-label="东南大学 · 信息聚合，返回首页">
-          <span className="seal" aria-hidden="true">
-            SEU
-            <small>1902</small>
-          </span>
+          <SchoolMark />
           <span className="brand-text">
             <span className="brand-uni">东南大学 · 信息聚合</span>
             <span className="brand-sub">Southeast University</span>

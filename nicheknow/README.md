@@ -14,20 +14,22 @@
 nicheknow/
 ├─ apps/
 │  ├─ web/                  Next.js 15 App Router 前端
-│  │  ├─ app/               layout / page / search / category/[slug] / item/[id] / calendar / about
-│  │  ├─ components/        site-header、site-footer、search-box、item-card、highlight
+│  │  ├─ app/               layout / page / search / category/[slug] / item/[id] / calendar / mine / about
+│  │  ├─ components/        site-header、school-mark、site-footer、search-box、item-card、highlight
 │  │  ├─ lib/api.ts         统一取数：优先真实 API，1.2s 超时后回落 mock
 │  │  └─ app/globals.css    设计系统（色板、排版、组件、响应式）
 │  └─ api/                  FastAPI 后端
-│     ├─ app/routers/       /v1/categories、/v1/items、/v1/search、/v1/recent、/v1/calendar
+│     ├─ app/routers/       /v1/categories、/v1/items、/v1/search、/v1/suggest、/v1/recent、/v1/calendar、/v1/me
 │     ├─ app/db/            schema.sql、参数化 SQL、仓库层、种子数据、Alembic 迁移
 │     ├─ app/ingest/        采集：合规策略 → 解析 → 分类 → 去重 → 入库
 │     ├─ app/worker.py      采集 worker（run_once / run_forever）
+│     ├─ app/search/        查询理解、拼音、BM25 + 向量混合检索、建议词、黄金集
 │     ├─ app/services/      检索打分与过滤（骨架期实现）
-│     ├─ tools/             verify_db.py、verify_ingest.py（离线自检，不需要装依赖）
-│     ├─ migrations/        Alembic：0002_init 复用 schema.sql
+│     ├─ tools/             verify_db / verify_ingest / verify_search / verify_user（离线自检，不需要装依赖）
+│     ├─ migrations/        Alembic：0002_init 复用 schema.sql，0003 匿名访客身份
 │     └─ app/mock.py        14 条演示数据，与前端共用同一套字段
 ├─ packages/shared/         类型、分类枚举、演示数据（前后端单一事实源）
+├─ assets/vi/               校徽与品牌素材放置说明（授权文件、色板、替换方法）
 ├─ infra/docker-compose.yml postgres / redis / meilisearch / api / web
 └─ preview/index.html       零依赖静态预览，双击即可看视觉稿
 ```
@@ -142,4 +144,13 @@ python -m app.worker --db dev.db --once            # worker 单轮（--interval 
 2. ~~采集流水线：白名单 → 解析 → 去重 → 入库~~（已完成离线闭环：`app/ingest/*` + `app/worker.py`；下一步接真实官网/机构号适配器与 Celery）。
 3. ~~搜索替换为 Meilisearch + pgvector，补齐东大词典与同义词表~~（已完成离线内核：`app/search/*` + 96 项自检；生产索引待 Meili 上线后切换）。
 4. ~~日历订阅（ICS）、收藏、订阅提醒、举报下架后台~~（收藏 / 订阅 / 举报已端到端打通，见 `/v1/me/*` 与「我的」页；ICS 导出与消息推送待接）。
-5. 校徽等 VI 素材按授权文件替换 `preview` 与 `site-header` 中的占位标识。
+5. ~~校徽等 VI 素材按授权文件替换 `preview` 与 `site-header` 中的占位标识~~（已完成：`components/school-mark.tsx` 支持 `NEXT_PUBLIC_SEU_MARK` 一键替换 + 失败回退；`app/icon.svg` 站点图标、`app/manifest.ts` 主题色；素材与合规说明见 `assets/vi/README.md`）。
+6. 内容与运营：真实来源适配器（60 官网 + 20 授权号）、来源健康度看板、D1–D30 冷启动内容补齐。
+
+## 9. VI 与品牌（第 5 步）
+
+- **校徽**：页头左上固定位，`SchoolMark` 组件在未配置 `NEXT_PUBLIC_SEU_MARK` 时显示字母占位（SEU / 1902），配置后改为学校 VI 授权图片，加载失败自动回退，不出现破图。
+- **站点名**：右上角固定「泥车知道」，全站唯一来源 `SITE_NAME`（`packages/shared/src/index.ts`）。
+- **配色**：深绿 `#0B5D3B`、中绿 `#127A4B`、浅绿 `#E7F1EA`、金黄 `#E8B23A`、米白 `#FAFBF7`，全部在 `apps/web/app/globals.css` 的 `:root` 中定义为变量。
+- **合规**：不自行重绘校徽；站点名与域名不含「东南大学」字样；页脚保留「非官方」声明与侵权下架入口。
+- 素材放置与替换步骤见 [`assets/vi/README.md`](assets/vi/README.md)。

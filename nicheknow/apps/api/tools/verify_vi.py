@@ -1,0 +1,87 @@
+"""第 5 步（VI）静态自检：文件存在性、TSX 括号/标签配平、CSS 变量、manifest 内容。"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[3]  # nicheknow/
+WORKSPACE = ROOT.parent  # default-workspace/
+WEB = ROOT / "apps" / "web"
+
+CHECKS: list[tuple[str, bool]] = []
+
+
+def check(name: str, ok: bool) -> None:
+    CHECKS.append((name, bool(ok)))
+
+
+# 1. 新增文件存在
+for rel in [
+    "apps/web/components/school-mark.tsx",
+    "apps/web/app/icon.svg",
+    "apps/web/app/manifest.ts",
+    "assets/vi/README.md",
+]:
+    check(f"存在 {rel}", (ROOT / rel).is_file())
+
+# 2. school-mark 关键行为
+mark = (WEB / "components" / "school-mark.tsx").read_text(encoding="utf-8")
+check("school-mark 读取 NEXT_PUBLIC_SEU_MARK", "NEXT_PUBLIC_SEU_MARK" in mark)
+check("school-mark 有 onError 回退", "onError" in mark and "setBroken" in mark)
+check("school-mark 声明 client 组件", mark.startswith('"use client"'))
+check("school-mark 默认导出命名组件", "export function SchoolMark" in mark)
+
+# 3. 页头已接入组件，不再硬编码字母
+header = (WEB / "components" / "site-header.tsx").read_text(encoding="utf-8")
+check("页头 import SchoolMark", "from \"@/components/school-mark\"" in header)
+check("页头渲染 <SchoolMark />", "<SchoolMark />" in header)
+check("页头不再直接写 SEU 字母", "SEU\n" not in header)
+
+# 4. CSS 变量：品牌色 5 个全在 :root，且存在 .seal-img
+css = (WEB / "app" / "globals.css").read_text(encoding="utf-8")
+root = css.split("}", 1)[0]
+for token, value in [
+    ("--green-900", "#0b5d3b"),
+    ("--green-700", "#127a4b"),
+    ("--green-050", "#e7f1ea"),
+    ("--gold", "#e8b23a"),
+    ("--bg", "#fafbf7"),
+]:
+    check(f"色板 {token} = {value}", f"{token}: {value};" in root)
+check("存在 .seal-img 样式", ".seal-img {" in css)
+check("存在品牌色阶别名", "--gold-400: #e8b23a;" in css and "--green-300:" in css)
+
+# 5. icon.svg 合法（简单结构校验）
+icon = (WEB / "app" / "icon.svg").read_text(encoding="utf-8")
+check("icon.svg 是 svg", icon.lstrip().startswith("<svg"))
+check("icon.svg 含品牌色", "#0B5D3B" in icon and "#E8B23A" in icon)
+check("icon.svg 闭合", icon.rstrip().endswith("</svg>"))
+
+# 6. manifest 关键字段
+man = (WEB / "app" / "manifest.ts").read_text(encoding="utf-8")
+check("manifest name 含泥车知道", "泥车知道" in man)
+check("manifest theme_color 深绿", '"#0B5D3B"' in man)
+check("manifest 不注册 service worker", "serviceWorker" not in man and "sw.js" not in man)
+
+# 7. 文档同步
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
+check("README 有 VI 小节", "## 9. VI 与品牌（第 5 步）" in readme)
+check("README 指向 assets/vi", "assets/vi/README.md" in readme)
+agent = (WORKSPACE / "AGENT.md").read_text(encoding="utf-8")
+check("AGENT 记录第 5 步", "第 5 步，VI 与品牌" in agent)
+
+# 8. TSX 括号配平（粗检，忽略字符串内容）
+for rel in ["apps/web/components/school-mark.tsx"]:
+    src = (ROOT / rel).read_text(encoding="utf-8")
+    stripped = re.sub(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'', '""', src)
+    for open_ch, close_ch in [("{", "}"), ("(", ")"), ("[", "]")]:
+        check(f"{rel} {open_ch}{close_ch} 配平", stripped.count(open_ch) == stripped.count(close_ch))
+
+passed = sum(1 for _, ok in CHECKS if ok)
+failed = [(name, ok) for name, ok in CHECKS if not ok]
+for name, ok in CHECKS:
+    print(("  ✓ " if ok else "  ✗ ") + name)
+print(f"\n第 5 步 VI 自检：{passed}/{len(CHECKS)} 通过")
+sys.exit(0 if not failed else 1)
