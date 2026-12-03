@@ -1,0 +1,218 @@
+"""个人向数据（收藏 / 订阅 / 举报）离线自检。
+
+本机没有 SQLAlchemy / FastAPI / 网络，但 `app/db/user_sql.py` 与
+`app/db/user_memory.py` 都是纯标准库，所以可以：
+
+1. 用 sqlite3 真跑一遍 `user_sql.py` 的语句（建表 + 种子 + 幂等 + 外键 + 删除）；
+2. 直接验证演示模式的内存回落实现。
+
+用法：python apps/api/tools/verify_user.py
+"""
+
+from __future__ import annotations
+
+import sqlite3
+import sys
+from pathlib import Path
+
+API_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(API_DIR))
+
+from app.db import seed_rows, user_memory  # noqa: E402
+from app.db import user_sql as usql  # noqa: E402
+
+SCHEMA_PATH = API_DIR / "app" / "db" / "schema.sql"
+
+PASS = 0
+FAIL = 0
+
+
+def check(label: str, actual: object, expected: object) -> None:
+    global PASS, FAIL
+    if actual == expected:
+        PASS += 1
+        print(f"  ok   {label}: {actual!r}")
+    else:
+        FAIL += 1
+        print(f"  FAIL {label}: 期望 {expected!r}，实际 {actual!r}")
+
+
+def rows(conn: sqlite3.Connection, statement: tuple[str, dict[str, object]]) -> list[sqlite3.Row]:
+    query, params = statement
+    return conn.execute(query, params).fetchall()
+
+
+def one(conn: sqlite3.Connection, statement: tuple[str, dict[str, object]]) -> object:
+    found = rows(conn, statement)
+    return found[0][0] if found else None
+
+
+def build_db() -> sqlite3.Connection:
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    statements = [
+        chunk.strip()
+        for chunk in "\n".join(
+            line
+            for line in SCHEMA_PATH.read_text(encoding="utf-8").splitlines()
+            if not line.strip().startswith("--")
+        ).split(";")
+        if chunk.strip()
+    ]
+    for statement in statements:
+        conn.execute(statement)
+    for _, insert_sql, rows_fn in seed_rows.SEED_PLAN:
+        conn.executemany(insert_sql, rows_fn())
+    conn.commit()
+    return conn
+
+
+def main() -> int:
+    now = "2026-12-03T10:00:00+08:00"
+    conn = build_db()
+    user_id = "u-0123456789abcdef"
+
+    print("1) 访客身份：按 id 幂等建用户")
+    conn.execute(*usql.upsert_user(user_id, "client-abc-001", now))
+    conn.execute(*usql.upsert_user(user_id, "client-abc-001", "2026-12-03T11:00:00+08:00"))
+    conn.commit()
+    check("用户数", one(conn, ("SELECT COUNT(*) FROM users", {})), 1)
+    check("created_at 不被覆盖", one(conn, ("SELECT created_at FROM users", {})), now)
+    check("按 client_id 取回", one(conn, usql.get_user_by_client("client-abc-001")), user_id)
+
+    print("2) 收藏：幂等新增 / 列表 / 取消")
+    conn.execute(*usql.add_favorite(user_id, "evt-1001", now))
+    conn.execute(*usql.add_favorite(user_id, "evt-1001", now))
+    conn.commit()
+    check("重复收藏只留一条", one(conn, ("SELECT COUNT(*) FROM favorites", {})), 1)
+    fav = rows(conn, usql.list_favorites(user_id))
+    check("收藏列表条数", len(fav), 1)
+    check("收藏带出条目 id", fav[0]["id"], "evt-1001")
+    check("收藏带出条目标题", bool(fav[0]["title"]), True)
+    check("收藏带出收藏时间", fav[0]["favorited_at"], now)
+    check("单条收藏状态", bool(rows(conn, usql.get_favorite(user_id, "evt-1001"))), True)
+    conn.execute(*usql.remove_favorite(user_id, "evt-1001"))
+    conn.commit()
+    check("取消后列表为空", len(rows(conn, usql.list_favorites(user_id))), 0)
+
+    print("3) 收藏：不存在的条目被外键拒绝")
+    try:
+        conn.execute(*usql.add_favorite(user_id, "no-such-item", now))
+        conn.commit()
+        check("外键拒绝", "未抛异常", "IntegrityError")
+    except sqlite3.IntegrityError:
+        check("外键拒绝", "IntegrityError", "IntegrityError")
+        conn.rollback()
+
+    print("4) 订阅：新增 / 列表 / 删除")
+    conn.execute(
+        *usql.insert_subscription(
+            "sub-0001", user_id, category="lectures", campus=None, keyword=None, frequency="daily", now=now
+        )
+    )
+    conn.commit()
+    subs = rows(conn, usql.list_subscriptions(user_id))
+    check("订阅条数", len(subs), 1)
+    check("订阅分类", subs[0]["category"], "lectures")
+    check("订阅默认开启", subs[0]["is_active"], 1)
+    try:
+        conn.execute(
+            *usql.insert_subscription(
+                "sub-0001",
+                user_id,
+                category="careers",
+                campus=None,
+                keyword=None,
+                frequency="daily",
+                now=now,
+            )
+        )
+        conn.commit()
+        check("主键唯一", "未抛异常", "IntegrityError")
+    except sqlite3.IntegrityError:
+        check("主键唯一", "IntegrityError", "IntegrityError")
+        conn.rollback()
+    conn.execute(*usql.delete_subscription(user_id, "sub-0001"))
+    conn.commit()
+    check("删除后为空", len(rows(conn, usql.list_subscriptions(user_id))), 0)
+    check("删除不存在的订阅", conn.execute(*usql.delete_subscription(user_id, "sub-9999")).rowcount, 0)
+
+    print("5) 举报：提交 / 我的举报 / 原因校验")
+    conn.execute(
+        *usql.insert_report(
+            "rep-0001",
+            "evt-1001",
+            client_id="client-abc-001",
+            user_id=user_id,
+            reason="expired",
+            detail="活动已结束但未下架",
+            contact="student@seu.edu.cn",
+            now=now,
+        )
+    )
+    conn.commit()
+    mine = rows(conn, usql.list_reports("client-abc-001"))
+    check("举报条数", len(mine), 1)
+    check("举报状态", mine[0]["status"], "open")
+    check("举报原因", mine[0]["reason"], "expired")
+    check("其他访客看不到", len(rows(conn, usql.list_reports("client-other-002"))), 0)
+    try:
+        conn.execute(
+            *usql.insert_report(
+                "rep-0002",
+                "evt-1001",
+                client_id="client-abc-001",
+                user_id=user_id,
+                reason="spam",
+                detail="",
+                contact=None,
+                now=now,
+            )
+        )
+        conn.commit()
+        check("非法原因被拒绝", "未抛异常", "IntegrityError")
+    except sqlite3.IntegrityError:
+        check("非法原因被拒绝", "IntegrityError", "IntegrityError")
+        conn.rollback()
+
+    print("6) 演示模式：内存回落行为与数据库一致")
+    user_memory.reset()
+    user_memory.ensure_user("u-aaa", "client-abc-001", now)
+    check("内存用户数", user_memory.user_count(), 1)
+    user_memory.set_favorite("u-aaa", "evt-1001", True)
+    user_memory.set_favorite("u-aaa", "evt-1001", True)
+    check("内存收藏幂等", user_memory.favorite_ids("u-aaa"), ["evt-1001"])
+    check("内存收藏状态", user_memory.has_favorite("u-aaa", "evt-1001"), True)
+    user_memory.set_favorite("u-aaa", "evt-1001", False)
+    check("内存取消收藏", user_memory.favorite_ids("u-aaa"), [])
+    user_memory.add_subscription(
+        "u-aaa",
+        {
+            "id": "sub-mem-1",
+            "category": "lectures",
+            "campus": None,
+            "keyword": None,
+            "frequency": "daily",
+            "is_active": True,
+            "created_at": now,
+            "title": "lectures",
+        },
+    )
+    check("内存订阅条数", len(user_memory.subscriptions("u-aaa")), 1)
+    check("内存删除订阅", user_memory.remove_subscription("u-aaa", "sub-mem-1"), True)
+    check("内存删除不存在订阅", user_memory.remove_subscription("u-aaa", "sub-mem-1"), False)
+    user_memory.add_report(
+        "client-abc-001",
+        {"id": "rep-mem-1", "item_id": "evt-1001", "reason": "wrong", "status": "open"},
+    )
+    check("内存举报条数", len(user_memory.reports_of("client-abc-001")), 1)
+    user_memory.reset()
+    check("reset 后清空", user_memory.user_count(), 0)
+
+    print(f"\n通过 {PASS} 项，失败 {FAIL} 项")
+    return 1 if FAIL else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

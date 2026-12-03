@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CATEGORIES, categoryBySlug } from "@nicheknow/shared";
 import { ItemCard } from "@/components/item-card";
+import { SubscribeButton } from "@/components/subscribe-button";
 import { getItems } from "@/lib/api";
 
 type Props = {
@@ -43,8 +44,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
       <div className="result-head">
         <span>共 {result.total} 条</span>
-        <span>
-          第 {page} / {totalPages} 页
+        <span className="result-actions">
+          <SubscribeButton category={cat.slug} />
+          <span>
+            第 {page} / {totalPages} 页
+          </span>
         </span>
       </div>
 

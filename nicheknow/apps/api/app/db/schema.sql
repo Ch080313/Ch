@@ -86,7 +86,10 @@ CREATE INDEX IF NOT EXISTS idx_events_date ON events (occur_date);
 
 CREATE TABLE IF NOT EXISTS users (
     id            TEXT PRIMARY KEY,
-    email         TEXT NOT NULL UNIQUE,
+    -- 匿名访客标识：前端 localStorage 生成（crypto.randomUUID），登录体系上线后与邮箱账号合并
+    client_id     TEXT UNIQUE,
+    email         TEXT UNIQUE,
+    display_name  TEXT NOT NULL DEFAULT '',
     digest_opt_in INTEGER NOT NULL DEFAULT 0 CHECK (digest_opt_in IN (0, 1)),
     created_at    TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00'
 );
@@ -112,9 +115,15 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 CREATE TABLE IF NOT EXISTS reports (
     id         TEXT PRIMARY KEY,
     item_id    TEXT NOT NULL REFERENCES items (id) ON DELETE CASCADE,
+    -- 提交者：匿名 client_id（游客）或 user_id（登录后），二者至少有一个
+    client_id  TEXT,
+    user_id    TEXT,
     reason     TEXT NOT NULL CHECK (reason IN ('wrong', 'expired', 'duplicate', 'copyright', 'other')),
     detail     TEXT NOT NULL DEFAULT '',
     contact    TEXT,
     status     TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'handled', 'rejected')),
     created_at TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00'
 );
+
+CREATE INDEX IF NOT EXISTS idx_reports_item ON reports (item_id);
+CREATE INDEX IF NOT EXISTS idx_reports_status ON reports (status, created_at DESC);

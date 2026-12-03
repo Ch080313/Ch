@@ -81,6 +81,15 @@ docker compose up --build
 | GET | `/v1/items/{id}` | 详情，未找到返回 404 |
 | GET | `/v1/search?q=&category=&campus=&need_signup=&page=` | 关键词检索，返回 `highlight.title/summary`、`terms`（高亮词）与 `suggestion`（零结果兜底） |
 | GET | `/v1/suggest?q=&limit=` | 搜索下拉建议，返回 `suggestions[{text,kind,count}]`；`q` 为空时给热词 |
+| GET | `/v1/me` | 当前访客的收藏 / 订阅 / 反馈条数（需 `X-Client-Id` 头） |
+| GET / PUT / DELETE | `/v1/me/favorites[/{item_id}]` | 收藏列表、收藏（幂等）、取消收藏 |
+| GET / POST | `/v1/me/subscriptions` | 订阅列表、新建订阅（分类 / 校区 / 关键词至少填一个） |
+| DELETE | `/v1/me/subscriptions/{sub_id}` | 取消订阅，成功 204 |
+| GET / POST | `/v1/me/reports` | 反馈记录、提交反馈（信息有误 / 过期 / 重复 / 版权 / 其他） |
+
+个人向接口用**匿名访客标识**：浏览器首次访问生成 UUID 存 `localStorage["nk:client"]`，之后每个请求带
+`X-Client-Id` 头；服务端用 `sha1(client_id)` 派生不可反推的 `user_id`，不写 cookie、不采集设备指纹（PRD §8.4）。
+没有数据库时这部分自动回落到进程内内存实现，演示模式下同样可点、可刷新。
 
 字段命名：后端 snake_case（`page_size`、`need_signup`、`published_at`），前端在 `packages/shared` 中映射为 camelCase，两边共用同一份 `Item` 类型。
 
@@ -97,6 +106,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 python tools\verify_db.py          # 建表 + 种子 + 外键 + 浏览/搜索/分页/日历，29 项断言
 python tools\verify_ingest.py      # 合规拒绝 + 解析 + 分类 + 去重 + CLI 与 worker 端到端，41 项断言
 python tools\verify_search.py      # 黄金集 + 同义词/错别字 + 拼音 + 下拉建议，96 项断言
+python tools\verify_user.py        # 匿名身份 + 收藏/订阅/举报 + 内存回落，31 项断言
 ```
 
 真实数据库（本地 sqlite 起步，生产换 Postgres）：
@@ -130,6 +140,6 @@ python -m app.worker --db dev.db --once            # worker 单轮（--interval 
 
 1. ~~接 PostgreSQL：Alembic 迁移、把 mock 换成真实查询~~（已完成：`schema.sql` + 仓库层 + `0002_init` 迁移，DB 不可用时自动回落演示数据）。
 2. ~~采集流水线：白名单 → 解析 → 去重 → 入库~~（已完成离线闭环：`app/ingest/*` + `app/worker.py`；下一步接真实官网/机构号适配器与 Celery）。
-3. 搜索替换为 Meilisearch + pgvector，补齐东大词典与同义词表，跑 300 条黄金集评估。
-4. 日历订阅（ICS）、收藏、订阅提醒、举报下架后台。
+3. ~~搜索替换为 Meilisearch + pgvector，补齐东大词典与同义词表~~（已完成离线内核：`app/search/*` + 96 项自检；生产索引待 Meili 上线后切换）。
+4. ~~日历订阅（ICS）、收藏、订阅提醒、举报下架后台~~（收藏 / 订阅 / 举报已端到端打通，见 `/v1/me/*` 与「我的」页；ICS 导出与消息推送待接）。
 5. 校徽等 VI 素材按授权文件替换 `preview` 与 `site-header` 中的占位标识。

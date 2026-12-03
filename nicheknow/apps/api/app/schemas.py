@@ -77,3 +77,73 @@ class Suggestion(BaseModel):
 class SuggestResponse(BaseModel):
     q: str = ""
     suggestions: list[Suggestion] = []
+
+
+# ---- 个人向：收藏 / 订阅 / 举报 ----
+
+
+class FavoriteEntry(BaseModel):
+    item: Item
+    favorited_at: datetime | None = None
+
+
+class FavoriteList(BaseModel):
+    items: list[FavoriteEntry] = []
+    total: int = 0
+
+
+class FavoriteState(BaseModel):
+    item_id: str
+    favorited: bool
+
+
+class SubscriptionIn(BaseModel):
+    """订阅条件：分类 / 校区 / 关键词，至少填一个。"""
+
+    category: CategorySlug | None = None
+    campus: CampusSlug | None = None
+    keyword: str | None = None
+    frequency: Literal["instant", "daily", "weekly"] = "daily"
+
+
+class Subscription(BaseModel):
+    id: str
+    category: CategorySlug | None = None
+    campus: CampusSlug | None = None
+    keyword: str | None = None
+    frequency: Literal["instant", "daily", "weekly"] = "daily"
+    is_active: bool = True
+    created_at: datetime | None = None
+    title: str = ""
+
+
+class SubscriptionList(BaseModel):
+    items: list[Subscription] = []
+
+
+class ReportIn(BaseModel):
+    item_id: str
+    reason: Literal["wrong", "expired", "duplicate", "copyright", "other"]
+    detail: str = ""
+    contact: str | None = None
+
+
+class Report(BaseModel):
+    id: str
+    item_id: str
+    reason: Literal["wrong", "expired", "duplicate", "copyright", "other"]
+    detail: str = ""
+    contact: str | None = None
+    status: Literal["open", "handled", "rejected"] = "open"
+    created_at: datetime | None = None
+
+
+class ReportList(BaseModel):
+    items: list[Report] = []
+
+
+class MeSummary(BaseModel):
+    client_id: str
+    favorites: int = 0
+    subscriptions: int = 0
+    reports: int = 0

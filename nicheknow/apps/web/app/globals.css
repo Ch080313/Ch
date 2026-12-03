@@ -945,3 +945,219 @@ mark.hl {
     padding: 6px;
   }
 }
+
+/* ===== 个人向：收藏 / 订阅 / 举报 / 我的 ===== */
+.muted {
+  color: var(--ink-500, #5b6b62);
+}
+.small {
+  font-size: 12.5px;
+}
+
+.fav-wrap,
+.sub-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--green-200, #cfe2d6);
+  background: #fff;
+  color: var(--green-800, #0b5d3b);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.fav-btn:hover {
+  border-color: var(--green-400, #7bb894);
+  background: var(--green-50, #e7f1ea);
+}
+.fav-btn[data-on="true"] {
+  background: var(--gold-100, #fdf3dc);
+  border-color: var(--gold-400, #e8b23a);
+  color: #8a6400;
+}
+.fav-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.fav-hint,
+.sub-hint {
+  font-size: 12px;
+  color: var(--green-700, #127a4b);
+  animation: hint-in 0.18s ease;
+}
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+.card-fav {
+  margin-left: auto;
+}
+.card-fav .fav-btn {
+  padding: 2px 8px;
+}
+
+.result-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--green-100, #e3eee7);
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.tab {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 10px 4px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  color: var(--ink-500, #5b6b62);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab[data-active="true"] {
+  color: var(--green-800, #0b5d3b);
+  border-bottom-color: var(--gold-500, #e8b23a);
+  font-weight: 600;
+}
+.tab-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--green-50, #e7f1ea);
+  color: var(--green-700, #127a4b);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.sub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-radius: 12px;
+  background: #fff;
+}
+.sub-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.badge-status {
+  background: var(--gold-100, #fdf3dc);
+  color: #8a6400;
+  font-weight: 500;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  border: 1px dashed var(--green-200, #cfe2d6);
+  border-radius: 14px;
+  background: #fff;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.empty-state p {
+  margin: 0;
+}
+
+.report-form {
+  display: grid;
+  gap: 18px;
+  max-width: 720px;
+  background: #fff;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-radius: 14px;
+  padding: 22px;
+}
+.report-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.report-form legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.radio-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.field textarea,
+.field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--green-200, #cfe2d6);
+  border-radius: 10px;
+  font: inherit;
+  background: #fbfcfb;
+  resize: vertical;
+}
+.field textarea:focus,
+.field input:focus {
+  outline: 2px solid var(--green-300, #a6d3b8);
+  outline-offset: 1px;
+  background: #fff;
+}
+.form-error {
+  margin: 0;
+  color: #b3261e;
+  font-size: 13px;
+}
+.report-done {
+  max-width: 640px;
+  background: #fff;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-radius: 14px;
+  padding: 26px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.report-id {
+  color: var(--ink-500, #5b6b62);
+  font-size: 12px;
+}

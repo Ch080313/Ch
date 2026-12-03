@@ -7,6 +7,7 @@ import {
   formatDateTime,
   type Item,
 } from "@nicheknow/shared";
+import { FavoriteButton } from "@/components/favorite-button";
 import { getItem } from "@/lib/api";
 
 type Props = { params: Promise<{ id: string }> };
@@ -77,6 +78,10 @@ export default async function ItemPage({ params }: Props) {
           <a className="btn btn-ghost" href={item.sourceUrl} target="_blank" rel="noreferrer">
             阅读原文
           </a>
+          <FavoriteButton item={item} />
+          <Link className="btn btn-ghost" href={`/report?item=${encodeURIComponent(item.id)}`}>
+            反馈
+          </Link>
           <Link className="btn btn-ghost" href={`/search?q=${encodeURIComponent(item.title.slice(0, 8))}`}>
             找相似内容
           </Link>

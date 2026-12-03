@@ -46,6 +46,7 @@
           <a href="#cats">活动</a>
           <a href="#list">通知</a>
           <a href="#list">日历</a>
+          <a href="#" id="mine-link" onclick="showMine(); return false">我的</a>
           <a href="#list">关于</a>
         </nav>
         <a class="wordmark" href="#">泥车知道<span class="dot"></span></a>
@@ -212,6 +213,9 @@
               <span>${i.date}</span>
               <span class="dot-sep">${i.venue}</span>
               <span class="dot-sep">${i.org}</span>
+              <span class="card-fav">
+                <button class="fav-btn" type="button" data-on="${favIds().includes(i.id)}" onclick="toggleFav('${i.id}')">${favIds().includes(i.id) ? "★ 已收藏" : "☆ 收藏"}</button>
+              </span>
             </div>
           </li>`,
               )
@@ -220,6 +224,8 @@
       }
 
       let catFilter = "";
+      let lastRows = ITEMS;
+      let lastQ = "";
 
       function runSearch(value) {
         const q = (value ?? document.getElementById("q").value).trim();
@@ -231,9 +237,57 @@
             `${i.title} ${i.summary} ${i.org} ${i.venue}`.toLowerCase().includes(n),
           );
         }
-        document.getElementById("list-title").textContent = q ? `“${q}” 的演示结果` : catFilter ? catName(catFilter) : "最新内容";
+        document.getElementById("list-title").textContent = q
+          ? `“${q}” 的演示结果`
+          : catFilter
+            ? catName(catFilter)
+            : "最新内容";
+        lastRows = rows;
+        lastQ = q;
         renderItems(rows, q);
       }
+
+      // ---- 收藏（localStorage；与 apps/web 的 lib/me.ts 同一套 key） ----
+      const FAV_KEY = "nk:fav";
+
+      function favIds() {
+        try {
+          const raw = localStorage.getItem(FAV_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function paintMineCount() {
+        const link = document.getElementById("mine-link");
+        const n = favIds().length;
+        link.textContent = n ? `我的(${n})` : "我的";
+      }
+
+      function toggleFav(id) {
+        const ids = new Set(favIds());
+        if (ids.has(id)) ids.delete(id);
+        else ids.add(id);
+        try {
+          localStorage.setItem(FAV_KEY, JSON.stringify([...ids]));
+        } catch {
+          /* 隐私模式：忽略 */
+        }
+        paintMineCount();
+        renderItems(lastRows, lastQ);
+      }
+
+      function showMine() {
+        const rows = ITEMS.filter((i) => favIds().includes(i.id));
+        document.getElementById("list-title").textContent = `我的收藏（${rows.length}）`;
+        lastRows = rows;
+        lastQ = "";
+        renderItems(rows, "");
+        document.getElementById("list").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      paintMineCount();
 
       // ---- 搜索建议（与 apps/web/components/search-box.tsx 行为一致） ----
       const HOT_WORDS = ["讲座", "奖学金", "选课", "校车", "社团招新", "四六级", "简历", "大礼堂"];

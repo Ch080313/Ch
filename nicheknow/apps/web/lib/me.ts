@@ -1,0 +1,252 @@
+/**
+ * 个人向数据的浏览器端封装：收藏 / 订阅 / 举报。
+ *
+ * 策略是「本地优先」：localStorage 立即生效，接口可用时再与后端对齐。
+ * 这样没有后端（纯静态预览、`next dev` 未启动 API）时交互依然完整，
+ * 有后端时数据落库、跨刷新保留。
+ */
+import { MOCK_ITEMS } from "@nicheknow/shared/mock";
+import { CAMPUSES, CATEGORIES } from "@nicheknow/shared";
+import type { CampusSlug, CategorySlug, Item } from "@nicheknow/shared";
+import { normalizeItem } from "./api";
+import { getClientId } from "./client-id";
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
+const TIMEOUT_MS = 1500;
+
+const FAV_KEY = "nk:fav";
+const SUB_KEY = "nk:subs";
+const REPORT_KEY = "nk:reports";
+
+export type Frequency = "instant" | "daily" | "weekly";
+
+export interface FavoriteView {
+  item: Item;
+  source: "server" | "local";
+}
+
+export interface SubscriptionView {
+  id: string;
+  category?: CategorySlug | null;
+  campus?: CampusSlug | null;
+  keyword?: string | null;
+  frequency: Frequency;
+  title: string;
+  createdAt?: string | null;
+}
+
+export interface ReportView {
+  id: string;
+  itemId: string;
+  reason: string;
+  status: string;
+  detail: string;
+  createdAt?: string | null;
+}
+
+function readLocal<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocal(key: string, value: unknown): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* 隐私模式下写失败：内存态仍可用 */
+  }
+}
+
+async function api<T>(path: string, init: RequestInit = {}): Promise<T | null> {
+  const clientId = getClientId();
+  if (!clientId) return null;
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        "X-Client-Id": clientId,
+        ...(init.headers ?? {}),
+      },
+    });
+    if (!res.ok) return null;
+    if (res.status === 204) return {} as T;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+function itemById(id: string): Item | undefined {
+  return MOCK_ITEMS.find((item) => item.id === id);
+}
+
+// ---- 收藏 ----
+
+export function localFavoriteIds(): string[] {
+  return readLocal<string[]>(FAV_KEY, []);
+}
+
+export function isFavorite(id: string): boolean {
+  return localFavoriteIds().includes(id);
+}
+
+export function localFavorites(): FavoriteView[] {
+  return localFavoriteIds()
+    .map((id) => itemById(id))
+    .filter((item): item is Item => Boolean(item))
+    .map((item) => ({ item, source: "local" as const }));
+}
+
+export async function loadFavorites(): Promise<FavoriteView[]> {
+  const local = localFavorites();
+  const raw = await api<{ items?: { item?: Record<string, unknown> }[] }>("/v1/me/favorites");
+  const remote: FavoriteView[] = (raw?.items ?? [])
+    .map((row) => (row.item ? normalizeItem(row.item) : undefined))
+    .filter((item): item is Item => Boolean(item))
+    .map((item) => ({ item, source: "server" as const }));
+
+  // 后端有的以服务端为准；服务端不可用时退回本地
+  if (remote.length > 0) {
+    const ids = new Set(remote.map((f) => f.item.id));
+    return [...remote, ...local.filter((f) => !ids.has(f.item.id))];
+  }
+  return local;
+}
+
+export async function toggleFavorite(item: Item, on: boolean): Promise<boolean> {
+  const ids = new Set(localFavoriteIds());
+  if (on) ids.add(item.id);
+  else ids.delete(item.id);
+  writeLocal(FAV_KEY, [...ids]);
+
+  if (on) await api(`/v1/me/favorites/${encodeURIComponent(item.id)}`, { method: "PUT" });
+  else await api(`/v1/me/favorites/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+  return on;
+}
+
+// ---- 订阅 ----
+
+export function localSubscriptions(): SubscriptionView[] {
+  return readLocal<SubscriptionView[]>(SUB_KEY, []);
+}
+
+export interface SubscriptionInput {
+  category?: CategorySlug | null;
+  campus?: CampusSlug | null;
+  keyword?: string | null;
+  frequency?: Frequency;
+}
+
+function subTitle(input: SubscriptionInput): string {
+  const categoryName = input.category
+    ? (CATEGORIES.find((c) => c.slug === input.category)?.name ?? input.category)
+    : "";
+  const campusName = input.campus
+    ? (CAMPUSES.find((c) => c.slug === input.campus)?.name ?? input.campus)
+    : "";
+  return [categoryName, campusName, input.keyword].filter(Boolean).join(" · ") || "全部更新";
+}
+
+export async function loadSubscriptions(): Promise<SubscriptionView[]> {
+  const raw = await api<{ items?: Record<string, unknown>[] }>("/v1/me/subscriptions");
+  const remote = (raw?.items ?? []).map((row) => ({
+    id: String(row.id),
+    category: (row.category ?? null) as CategorySlug | null,
+    campus: (row.campus ?? null) as CampusSlug | null,
+    keyword: (row.keyword ?? null) as string | null,
+    frequency: (row.frequency ?? "daily") as Frequency,
+    title: String(row.title ?? ""),
+    createdAt: (row.created_at ?? null) as string | null,
+  }));
+  const local = localSubscriptions();
+
+  if (remote.length > 0) {
+    const seen = new Set(remote.map((s) => s.title));
+    return [...remote, ...local.filter((s) => !seen.has(s.title))];
+  }
+  return local;
+}
+
+export async function addSubscription(input: SubscriptionInput): Promise<SubscriptionView> {
+  const payload: SubscriptionInput = { frequency: "daily", ...input };
+  const created = await api<Record<string, unknown>>("/v1/me/subscriptions", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  const view: SubscriptionView = created
+    ? {
+        id: String(created.id),
+        category: (created.category ?? null) as CategorySlug | null,
+        campus: (created.campus ?? null) as CampusSlug | null,
+        keyword: (created.keyword ?? null) as string | null,
+        frequency: (created.frequency ?? "daily") as Frequency,
+        title: String(created.title ?? subTitle(payload)),
+        createdAt: (created.created_at ?? null) as string | null,
+      }
+    : {
+        id: `local-${Date.now().toString(36)}`,
+        category: payload.category ?? null,
+        campus: payload.campus ?? null,
+        keyword: payload.keyword ?? null,
+        frequency: payload.frequency ?? "daily",
+        title: subTitle(payload),
+        createdAt: new Date().toISOString(),
+      };
+
+  const list = localSubscriptions().filter((s) => s.title !== view.title);
+  writeLocal(SUB_KEY, [view, ...list]);
+  return view;
+}
+
+export async function removeSubscription(id: string): Promise<void> {
+  writeLocal(SUB_KEY, localSubscriptions().filter((s) => s.id !== id));
+  if (!id.startsWith("local-")) {
+    await api(`/v1/me/subscriptions/${encodeURIComponent(id)}`, { method: "DELETE" });
+  }
+}
+
+// ---- 举报 ----
+
+export interface ReportInput {
+  itemId: string;
+  reason: "wrong" | "expired" | "duplicate" | "copyright" | "other";
+  detail?: string;
+  contact?: string;
+}
+
+export async function submitReport(input: ReportInput): Promise<ReportView> {
+  const created = await api<Record<string, unknown>>("/v1/me/reports", {
+    method: "POST",
+    body: JSON.stringify({
+      item_id: input.itemId,
+      reason: input.reason,
+      detail: input.detail ?? "",
+      contact: input.contact || null,
+    }),
+  });
+  const view: ReportView = {
+    id: String(created?.id ?? `local-${Date.now().toString(36)}`),
+    itemId: input.itemId,
+    reason: input.reason,
+    status: String(created?.status ?? "open"),
+    detail: input.detail ?? "",
+    createdAt: String(created?.created_at ?? new Date().toISOString()),
+  };
+  const list = readLocal<ReportView[]>(REPORT_KEY, []);
+  writeLocal(REPORT_KEY, [view, ...list].slice(0, 50));
+  return view;
+}
+
+export function localReports(): ReportView[] {
+  return readLocal<ReportView[]>(REPORT_KEY, []);
+}

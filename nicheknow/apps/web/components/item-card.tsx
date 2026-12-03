@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { categoryBySlug, campusName, formatDateTime, type Item } from "@nicheknow/shared";
 import { highlight } from "@/components/highlight";
+import { FavoriteButton } from "@/components/favorite-button";
 
 interface Props {
   item: Item;
@@ -31,6 +32,9 @@ export function ItemCard({ item, query }: Props) {
         <span className="dot-sep">{item.venue}</span>
         <span className="dot-sep">{item.organizer}</span>
         <span className="dot-sep">来源：{item.sourceName}</span>
+        <span className="card-fav">
+          <FavoriteButton item={item} compact />
+        </span>
       </div>
     </li>
   );

@@ -38,7 +38,7 @@ const asString = (value: unknown, fallback = ""): string =>
   typeof value === "string" ? value : fallback;
 
 /** 后端字段是 snake_case，前端统一用 camelCase：在边界处一次转换 */
-function normalizeItem(raw: RawRecord): Item {
+export function normalizeItem(raw: RawRecord): Item {
   return {
     id: asString(raw.id),
     title: asString(raw.title),
