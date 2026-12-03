@@ -1,0 +1,267 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  clearToken,
+  fetchAudit,
+  fetchReports,
+  fetchStats,
+  loadToken,
+  resolveReport,
+  saveToken,
+  type AdminReport,
+  type AuditLog,
+} from "@/lib/admin";
+
+const REASONS: Record<string, string> = {
+  wrong: "信息有误",
+  expired: "已过期",
+  duplicate: "重复发布",
+  copyright: "版权问题",
+  other: "其他",
+};
+
+const STATUS_LABEL: Record<string, string> = {
+  open: "待处理",
+  handled: "已处理",
+  rejected: "已驳回",
+};
+
+const ITEM_STATUS_LABEL: Record<string, string> = {
+  draft: "草稿",
+  published: "已发布",
+  hidden: "已隐藏",
+  removed: "已下架",
+};
+
+const TABS = [
+  { key: "open", label: "待处理" },
+  { key: "handled", label: "已处理" },
+  { key: "rejected", label: "已驳回" },
+  { key: "", label: "全部" },
+];
+
+/** 三个动作都要写备注：审计日志里没有备注就等于没解释为什么下架。 */
+const ACTIONS: { key: "hide" | "remove" | "reject"; label: string; hint: string }[] = [
+  { key: "hide", label: "隐藏条目", hint: "搜索结果与列表不再出现，直链仍可访问" },
+  { key: "remove", label: "下线条目", hint: "直链也返回 404，不可逆" },
+  { key: "reject", label: "驳回反馈", hint: "条目保持不变，仅关闭该反馈" },
+];
+
+export default function AdminPage() {
+  const [token, setToken] = useState("");
+  const [authed, setAuthed] = useState(false);
+  const [tab, setTab] = useState("open");
+  const [reports, setReports] = useState<AdminReport[]>([]);
+  const [stats, setStats] = useState<Record<string, number>>({});
+  const [audit, setAudit] = useState<AuditLog[]>([]);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+  const [toast, setToast] = useState("");
+
+  useEffect(() => {
+    const saved = loadToken();
+    if (saved) {
+      setToken(saved);
+      setAuthed(true);
+    }
+  }, []);
+
+  const reload = useCallback(
+    async (status: string) => {
+      setError("");
+      try {
+        const [list, s, a] = await Promise.all([fetchReports(token, status), fetchStats(token), fetchAudit(token)]);
+        setReports(list.items);
+        setStats(s);
+        setAudit(a.items);
+        setAuthed(true);
+      } catch (err) {
+        setAuthed(false);
+        setError(err instanceof Error ? err.message : "加载失败");
+      }
+    },
+    [token],
+  );
+
+  useEffect(() => {
+    if (authed) void reload(tab);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authed, tab]);
+
+  async function handleAction(report: AdminReport, action: "hide" | "remove" | "reject") {
+    const note = window.prompt("处理备注（会写进审计日志）", "");
+    if (note === null) return;
+    setBusy(report.id);
+    setError("");
+    try {
+      const res = await resolveReport(token, report.id, action, note.trim());
+      setToast(`已处理：条目状态 → ${ITEM_STATUS_LABEL[res.item_status] ?? res.item_status}`);
+      await reload(tab);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "处理失败");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  function submitToken(event: FormEvent) {
+    event.preventDefault();
+    saveToken(token.trim());
+    setAuthed(true);
+  }
+
+  if (!authed) {
+    return (
+      <div className="container">
+        <h1 className="admin-title">管理后台</h1>
+        <form className="admin-gate" onSubmit={submitToken}>
+          <label htmlFor="admin-token">管理口令</label>
+          <input
+            id="admin-token"
+            type="password"
+            autoComplete="current-password"
+            value={token}
+            onChange={(e) => setToken(e.target.value)}
+            placeholder="由运维在服务端 ADMIN_TOKEN 中配置"
+          />
+          <button className="btn btn-primary" type="submit">
+            进入
+          </button>
+          {error && <p className="admin-error">口令错误：{error}</p>}
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container">
+      <div className="admin-head">
+        <h1 className="admin-title">管理后台</h1>
+        <button
+          className="btn btn-ghost"
+          onClick={() => {
+            clearToken();
+            setAuthed(false);
+            setToken("");
+          }}
+        >
+          退出
+        </button>
+      </div>
+
+      <div className="admin-stats">
+        <div>
+          <strong>{stats.open_reports ?? 0}</strong>
+          <span>待处理</span>
+        </div>
+        <div>
+          <strong>{stats.handled_reports ?? 0}</strong>
+          <span>已处理</span>
+        </div>
+        <div>
+          <strong>{stats.hidden_items ?? 0}</strong>
+          <span>已隐藏条目</span>
+        </div>
+        <div>
+          <strong>{stats.removed_items ?? 0}</strong>
+          <span>已下架条目</span>
+        </div>
+      </div>
+
+      <div className="filters">
+        {TABS.map((item) => (
+          <button
+            key={item.key || "all"}
+            className="chip"
+            data-on={tab === item.key ? "true" : "false"}
+            onClick={() => setTab(item.key)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {error && <p className="admin-error">{error}</p>}
+      {toast && <p className="admin-toast">{toast}</p>}
+
+      <ul className="admin-list">
+        {reports.length === 0 && <li className="empty-state">这个分类下没有反馈</li>}
+        {reports.map((report) => (
+          <li key={report.id} className="admin-row">
+            <div className="admin-row-main">
+              <div className="admin-row-title">
+                <span className="badge badge-cat">{REASONS[report.reason] ?? report.reason}</span>
+                <Link href={`/item/${report.item_id}`} target="_blank">
+                  {report.item_title || report.item_id}
+                </Link>
+                <span className="admin-meta">
+                  {STATUS_LABEL[report.status] ?? report.status} · 条目
+                  {ITEM_STATUS_LABEL[report.item_status] ?? report.item_status}
+                </span>
+              </div>
+              {report.detail && <p className="admin-detail">{report.detail}</p>}
+              <p className="admin-meta">
+                {report.created_at} · {report.id}
+                {report.contact ? ` · 联系：${report.contact}` : ""}
+              </p>
+            </div>
+            {report.status === "open" && (
+              <div className="admin-actions">
+                {ACTIONS.map((action) => (
+                  <button
+                    key={action.key}
+                    className={`btn ${action.key === "remove" ? "btn-danger" : "btn-ghost"}`}
+                    title={action.hint}
+                    disabled={busy === report.id}
+                    onClick={() => void handleAction(report, action.key)}
+                  >
+                    {action.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="admin-subtitle">审计日志（最近 20 条）</h2>
+      <table className="admin-table">
+        <thead>
+          <tr>
+            <th>时间</th>
+            <th>操作人</th>
+            <th>动作</th>
+            <th>对象</th>
+            <th>状态变化</th>
+            <th>备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          {audit.length === 0 && (
+            <tr>
+              <td colSpan={6} className="empty-state">
+                还没有操作记录
+              </td>
+            </tr>
+          )}
+          {audit.map((row) => (
+            <tr key={row.id}>
+              <td>{row.created_at.slice(0, 16).replace("T", " ")}</td>
+              <td>{row.actor}</td>
+              <td>{row.action}</td>
+              <td>
+                {row.target_type === "item" ? "条目" : "反馈"} {row.target_id}
+              </td>
+              <td>
+                {row.from_status ?? "—"} → {row.to_status ?? "—"}
+              </td>
+              <td>{row.note || "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

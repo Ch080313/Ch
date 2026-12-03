@@ -1,0 +1,91 @@
+import { API_BASE } from "./api";
+
+/** 管理口令只存 localStorage，不写 cookie、不进 URL。 */
+const TOKEN_KEY = "nk:admin";
+
+export function loadToken(): string {
+  if (typeof window === "undefined") return "";
+  return window.localStorage.getItem(TOKEN_KEY) ?? "";
+}
+
+export function saveToken(token: string): void {
+  window.localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearToken(): void {
+  window.localStorage.removeItem(TOKEN_KEY);
+}
+
+export type AdminReport = {
+  id: string;
+  item_id: string;
+  item_title: string;
+  item_status: string;
+  category: string;
+  reason: string;
+  detail: string;
+  contact: string | null;
+  status: string;
+  created_at: string | null;
+};
+
+export type AuditLog = {
+  id: string;
+  actor: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  from_status: string | null;
+  to_status: string | null;
+  note: string;
+  created_at: string;
+};
+
+async function call<T>(path: string, token: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}/v1${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      "X-Admin-Token": token,
+      ...(init?.headers ?? {}),
+    },
+    cache: "no-store",
+    signal: AbortSignal.timeout(4000),
+  });
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const body = (await res.json()) as { detail?: unknown };
+      if (typeof body.detail === "string") detail = body.detail;
+    } catch {
+      /* 非 JSON 响应保持状态码 */
+    }
+    throw new Error(detail);
+  }
+  return (await res.json()) as T;
+}
+
+export function fetchReports(token: string, status?: string): Promise<{ items: AdminReport[]; total: number }> {
+  const query = status ? `?status=${encodeURIComponent(status)}` : "";
+  return call(`/admin/reports${query}`, token);
+}
+
+export function fetchStats(token: string): Promise<Record<string, number>> {
+  return call("/admin/stats", token);
+}
+
+export function fetchAudit(token: string): Promise<{ items: AuditLog[]; total: number }> {
+  return call("/admin/audit?limit=20", token);
+}
+
+export function resolveReport(
+  token: string,
+  reportId: string,
+  action: "remove" | "hide" | "reject",
+  note: string,
+): Promise<{ item_status: string; audit_ids: string[] }> {
+  return call(`/admin/reports/${encodeURIComponent(reportId)}/resolve`, token, {
+    method: "POST",
+    body: JSON.stringify({ action, note }),
+  });
+}

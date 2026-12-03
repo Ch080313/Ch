@@ -97,6 +97,10 @@ docker compose up --build
 | GET | `/v1/feeds/atom.xml?category=&campus=&q=&limit=` | Atom 1.0 订阅源（字段同上） |
 | GET | `/v1/sitemap.xml` | 站点地图（静态页 + 12 分类 + 已发布条目，`lastmod` 到天） |
 | GET | `/v1/robots.txt` | 爬虫规则（屏蔽 `/v1/me`、`/mine`、`/report`、`/admin`，声明 sitemap） |
+| GET | `/v1/admin/reports?status=&page=` | 管理后台：反馈列表（需 `X-Admin-Token` 头；未配 `ADMIN_TOKEN` 时整组 503） |
+| POST | `/v1/admin/reports/{id}/resolve` | 处理反馈：`hide` / `remove` / `reject` + 备注，同时写审计日志 |
+| GET | `/v1/admin/audit?target_type=&target_id=` | 审计日志（谁、对谁、从什么状态到什么状态） |
+| GET | `/v1/admin/stats` | 待办概览（待处理 / 已处理 / 已驳回 / 已隐藏 / 已下架） |
 
 个人向接口用**匿名访客标识**：浏览器首次访问生成 UUID 存 `localStorage["nk:client"]`，之后每个请求带
 `X-Client-Id` 头；服务端用 `sha1(client_id)` 派生不可反推的 `user_id`，不写 cookie、不采集设备指纹（PRD §8.4）。
@@ -208,3 +212,36 @@ python -m app.worker --db dev.db --once            # worker 单轮（--interval 
   `location`/`organizer`/`isBasedOn`，让搜索结果能出富摘要；同时给 canonical 与 OpenGraph。
 - **XSS 细节**：JSON-LD 里 `JSON.stringify(...).replace(/</g, "\\u003c")`——标题含 `</script>` 时不会提前闭合。
 - **自检**：`python tools\verify_seo.py`（45 项：XML 真解析、条目数、转义、脏日期、robots 规则、Web rewrite 与页面断言）。
+
+## 13. 管理后台（第 9 步）
+
+举报如果只入库没人看，等于没做——所以第 9 步补上「有人能处理」的闭环。
+
+- **入口**：`/admin`（`apps/web/app/admin/page.tsx`），口令存 `localStorage` 的 `nk:admin`，
+  每个请求带 `X-Admin-Token` 头；口令本身只在服务端 `ADMIN_TOKEN` 环境变量里，**不落库、不进日志、不进 URL**。
+- **默认关闭**：`ADMIN_TOKEN` 为空时 `/v1/admin/*` 一律 503。演示环境忘了配口令不会「裸奔」；
+  配了口令但请求没带 → 401，带错 → 403（`hmac.compare_digest` 定长比较，不泄漏前缀）。
+- **三个动作**：
+  | 动作 | 反馈状态 | 条目状态 | 说明 |
+  |---|---|---|---|
+  | `hide` | `open → handled` | `published → hidden` | 列表与搜索不再出现，直链仍可访问 |
+  | `remove` | `open → handled` | `published/hidden → removed` | 直链 404，**不可逆** |
+  | `reject` | `open → rejected` | 不变 | 条目没问题，只关反馈 |
+- **状态机**：条目只能单向收紧（`draft|published → hidden → removed`），`removed` 是终态；
+  反馈只能从 `open` 出边，重复处理返回 409。规则写在 `app/services/moderation.py`（纯函数），
+  仓库层只负责落库——所以这套判断能脱离 FastAPI 单独断言。
+- **审计**：每次处理写 `audit_logs`（谁、对谁、`from_status → to_status`、备注、时间），
+  `hide`/`remove` 会同时记「反馈」和「条目」两条；表只增不改，没有删除接口。
+- **并发**：`UPDATE ... WHERE status = :from_status`，两个管理员同时点同一条只有一次生效。
+- **自检**：`python tools\verify_admin.py`（57 项：鉴权四态、状态机合法/非法迁移、审计 id 可重放、
+  SQL 在 sqlite 上真执行、迁移链、路由与页面断言）。
+
+启动方式：
+
+```bash
+# PowerShell
+$env:ADMIN_TOKEN="换成你自己的长口令"
+uvicorn app.main:app --reload --port 8000
+# 然后打开 http://localhost:3000/admin 输入同一口令
+```
+

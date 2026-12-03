@@ -87,6 +87,7 @@ python apps/api/tools/verify_calendar.py  # 94 项（ICS 转义/折叠/时区 + 
 python apps/api/tools/verify_vi.py        # 30 项（校徽组件 / 图标 / PWA 清单 / 品牌色）
 python apps/api/tools/verify_rss.py       # 34 项（RSS 2.0 / Atom 1.0 结构与转义）
 python apps/api/tools/verify_seo.py       # 45 项（sitemap / robots / JSON-LD）
+python apps/api/tools/verify_admin.py     # 57 项（管理口令四态 / 反馈状态机 / 审计 / 后台 SQL）
 python nicheknow/tools/check_preview_ics.py  # 静态预览的 .ics 生成（需要 node）
 
 # 质量（未验证）
@@ -176,7 +177,9 @@ pnpm lint && pnpm typecheck
 - 已完成（第 6 步，ICS 日历 + 订阅提醒）：`app/services/ics.py`（RFC 5545：75 字节折叠、`TZID=Asia/Shanghai`、`\,`/`\;`/`\n` 转义、`UID={event_id}@nicheknow.cn`）、`app/services/reminder.py`（24h 窗口 + 分类/校区/关键词匹配 + 去重）、`app/routers/feeds.py`（`/v1/calendar.ics`、`/v1/items/{id}.ics`、`/v1/me/feed.ics`）、`/v1/me/notifications*`、`app/notify.py` CLI、`notifications` 表 + 迁移 `0004_notifications`；前端详情页「加入日历」、日历页两个导出按钮、「我的 → 提醒」；`tools/verify_calendar.py` 94 项全过。
 - 已完成（第 7 步，RSS / Atom 订阅源）：`app/services/rss.py`（手写 RSS 2.0 + Atom 1.0：`xml()/attr()/cdata()` 三层转义、清 XML 1.0 非法控制字符、RFC 822 / ISO 8601 时间、空结果返 200 空 channel）、`app/routers/feeds.py` 增 `/v1/feeds/rss.xml` 与 `/v1/feeds/atom.xml`（支持 `category`/`campus`/`q` 过滤，默认 20 条上限 50）、前端页脚「RSS 订阅 / Atom 订阅」+ `layout.tsx` 的 `alternates.types` 自动发现；`tools/verify_rss.py` 34 项全过。
 - 已完成（第 8 步，SEO）：`app/services/seo.py`（sitemap 生成：4 静态页 + 12 分类 + 已发布条目，`lastmod` 收敛到天、脏日期回落今天；`build_robots()` 屏蔽 `/v1/me`/`/mine`/`/report`/`/admin`）、`app/routers/seo.py`（`/v1/sitemap.xml`、`/v1/robots.txt`）、Web 侧 `next.config.ts` rewrite 根路径、详情页 JSON-LD（`Event`/`Article` + canonical + OpenGraph，`<` 转 `\u003c` 防提前闭合）、`tools/verify_seo.py` 45 项全过。
-- 未开始：Meilisearch 真实索引（用户明确暂不接，避免服务器成本）、邮件/微信推送渠道、举报处理后台、官网适配器、办事卡片。
+- 未开始：Meilisearch 真实索引（用户明确暂不接，避免服务器成本）、邮件/微信推送渠道、官网适配器、办事卡片。
+- 已完成（第 9 步，举报处理后台）：`app/services/moderation.py`（纯函数状态机 + 口令判定：`open → handled|rejected`、条目 `draft|published → hidden → removed` 单向收紧、`removed` 终态、审计 id 由 `sha1(actor|target_type|target_id|action|created_at)` 派生可重放）、`app/core/admin.py`（`X-Admin-Token` + `hmac.compare_digest`，未配 `ADMIN_TOKEN` 整组 503）、`app/db/moderation_sql.py` + `moderation_repo.py`（DB / 内存双实现，`UPDATE ... WHERE status = :from_status` 防并发）、`app/routers/admin.py`（`/v1/admin/reports`、`/reports/{id}/resolve`、`/audit`、`/stats`）、`audit_logs` 表 + `0005_audit` 迁移、前端 `/admin`（口令门 + 待处理/已处理/已驳回筛选 + 三动作 + 审计表）；`tools/verify_admin.py` 57 项全过。
+- 下一步候选：官网适配器（60 个来源的真实抓取）、举报后的「申诉」流程、运营看板（来源健康度）、办事指南卡片。
 - 文档状态：PRD **v1.1**（吸收评审，见其第 0 章）、TECH_DESIGN 已对齐 v1.1、AGENT.md 本节同步。
 - 阻塞项：**机构公众号白名单**（首批 15 个校级 + 25 个院级/社团）尚未确定；公众号内容获取方式（合规 RSS / 授权转载 / 人工录入）需与校方确认。
 - 下一步：**零成本功能**优先——SEO（`sitemap.xml` / `robots.txt` / JSON-LD 结构化数据）、举报处理后台（ADM）、官网适配器；Meilisearch 与邮件推送因需要付费服务器/发信额度，暂缓（用户 m02333：能用零成本方式替代就替代，否则跳过）。

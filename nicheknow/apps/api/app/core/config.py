@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     meilisearch_key: str = ""
     # 留空 = 不连数据库，仓库层回落演示数据；本地开发在 .env 里填 sqlite+aiosqlite:///./dev.db
     database_url: str = ""
+    # 管理后台口令：留空 = 后台整体关闭（所有 /v1/admin/* 返回 503），避免演示环境裸奔
+    admin_token: str = ""
 
 
 settings = Settings()

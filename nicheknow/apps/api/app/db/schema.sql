@@ -148,3 +148,21 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_dedupe
     ON notifications (subscription_id, event_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_user
     ON notifications (user_id, status, created_at DESC);
+
+-- 审计日志：后台每一次状态变更都留痕（谁、对谁、从什么状态到什么状态、备注）
+-- 只增不改：没有 UPDATE / DELETE 的接口，条目软删后仍可追溯
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id          TEXT PRIMARY KEY,
+    actor       TEXT NOT NULL,
+    action      TEXT NOT NULL,
+    target_type TEXT NOT NULL CHECK (target_type IN ('report', 'item')),
+    target_id   TEXT NOT NULL,
+    from_status TEXT,
+    to_status   TEXT,
+    note        TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00'
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_target ON audit_logs (target_type, target_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs (created_at DESC);
+

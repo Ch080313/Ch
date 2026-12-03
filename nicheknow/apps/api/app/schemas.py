@@ -169,3 +169,67 @@ class NotificationList(BaseModel):
     items: list[Notification] = []
     total: int = 0
     unread: int = 0
+
+
+# ---------------------------------------------------------------- 管理后台
+
+AdminAction = Literal["remove", "hide", "reject"]
+
+
+class AdminReport(BaseModel):
+    """后台视角的反馈：比用户侧多带条目标题、条目状态与分类，方便直接判断。"""
+
+    id: str
+    item_id: str
+    item_title: str = ""
+    item_status: str = "published"
+    category: str = ""
+    reason: str
+    detail: str = ""
+    contact: str | None = None
+    status: str = "open"
+    created_at: str | None = None
+
+
+class AdminReportList(BaseModel):
+    items: list[AdminReport] = []
+    total: int = 0
+    page: int = 1
+    page_size: int = 20
+
+
+class ResolveIn(BaseModel):
+    action: AdminAction
+    note: str = ""
+
+
+class ResolveResult(BaseModel):
+    report: AdminReport
+    item_status: str
+    audit_ids: list[str] = []
+
+
+class AuditLog(BaseModel):
+    id: str
+    actor: str
+    action: str
+    target_type: Literal["report", "item"]
+    target_id: str
+    from_status: str | None = None
+    to_status: str | None = None
+    note: str = ""
+    created_at: str
+
+
+class AuditList(BaseModel):
+    items: list[AuditLog] = []
+    total: int = 0
+
+
+class AdminStats(BaseModel):
+    open_reports: int = 0
+    handled_reports: int = 0
+    rejected_reports: int = 0
+    hidden_items: int = 0
+    removed_items: int = 0
+
