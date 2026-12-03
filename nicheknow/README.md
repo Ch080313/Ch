@@ -19,14 +19,14 @@ nicheknow/
 │  │  ├─ lib/api.ts         统一取数：优先真实 API，1.2s 超时后回落 mock
 │  │  └─ app/globals.css    设计系统（色板、排版、组件、响应式）
 │  └─ api/                  FastAPI 后端
-│     ├─ app/routers/       /v1/categories、/v1/items、/v1/search、/v1/suggest、/v1/recent、/v1/calendar（+ .ics）、/v1/feeds（RSS/Atom）、/v1/me
+│     ├─ app/routers/       /v1/categories、/v1/items、/v1/search、/v1/suggest、/v1/recent、/v1/calendar（+ .ics）、/v1/feeds（RSS/Atom）、/v1/me、/v1/sitemap.xml、/v1/robots.txt
 │     ├─ app/db/            schema.sql、参数化 SQL、仓库层、种子数据、Alembic 迁移
 │     ├─ app/ingest/        采集：合规策略 → 解析 → 分类 → 去重 → 入库
 │     ├─ app/worker.py      采集 worker（run_once / run_forever）
 │     ├─ app/notify.py      提醒任务 CLI（--once / --dry-run / --json）
 │     ├─ app/search/        查询理解、拼音、BM25 + 向量混合检索、建议词、黄金集
-│     ├─ app/services/      检索打分（骨架期）+ ics 日历 + reminder 提醒
-│     ├─ tools/             verify_db / verify_ingest / verify_search / verify_user / verify_calendar / verify_vi / verify_rss
+│     ├─ app/services/      检索打分（骨架期）+ ics 日历 + reminder 提醒 + RSS/Atom + sitemap/robots
+│     ├─ tools/             verify_db / verify_ingest / verify_search / verify_user / verify_calendar / verify_vi / verify_rss / verify_seo
 │     ├─ migrations/        Alembic：0002_init 复用 schema.sql，0003 匿名访客，0004 提醒表
 │     └─ app/mock.py        14 条演示数据，与前端共用同一套字段
 ├─ packages/shared/         类型、分类枚举、演示数据（前后端单一事实源）
@@ -95,6 +95,8 @@ docker compose up --build
 | GET / POST | `/v1/me/notifications[/{id}/read][/run]` | 提醒列表、标记已读、手动跑一次提醒任务 |
 | GET | `/v1/feeds/rss.xml?category=&campus=&q=&limit=` | RSS 2.0 订阅源（零成本替代邮件推送，默认 20 条、上限 50） |
 | GET | `/v1/feeds/atom.xml?category=&campus=&q=&limit=` | Atom 1.0 订阅源（字段同上） |
+| GET | `/v1/sitemap.xml` | 站点地图（静态页 + 12 分类 + 已发布条目，`lastmod` 到天） |
+| GET | `/v1/robots.txt` | 爬虫规则（屏蔽 `/v1/me`、`/mine`、`/report`、`/admin`，声明 sitemap） |
 
 个人向接口用**匿名访客标识**：浏览器首次访问生成 UUID 存 `localStorage["nk:client"]`，之后每个请求带
 `X-Client-Id` 头；服务端用 `sha1(client_id)` 派生不可反推的 `user_id`，不写 cookie、不采集设备指纹（PRD §8.4）。
@@ -193,3 +195,16 @@ python -m app.worker --db dev.db --once            # worker 单轮（--interval 
   「RSS 订阅 / Atom 订阅」两个入口。
 - **自检**：`python tools\verify_rss.py`（34 项，`xml.etree` 真解析后逐字段比对，含转义、控制字符、
   空 feed、时间格式）。
+
+## 12. SEO（第 8 步）
+
+- **单一数据源**：站点地图由 API 生成（`/v1/sitemap.xml`），Web 侧在 `next.config.ts` 里用 rewrite
+  把 `/sitemap.xml`、`/robots.txt` 转发到 `/v1/...`。这样 sitemap 里的 URL 与真实可访问页面永远一致，
+  不会出现「收录了但 404」。
+- **收录范围**：首页、`/search`、`/calendar`、`/about`、12 个分类页、所有 `published` 条目；
+  `lastmod` 收敛到 `YYYY-MM-DD`（Google 只认到天），脏日期回落到今天而不是丢掉整条。
+- **robots**：屏蔽 `/v1/me`、`/mine`、`/report`、`/admin`（个人向与举报表单不该被索引），并声明 sitemap。
+- **结构化数据**：条目详情内联 JSON-LD（活动用 `Event`、通知用 `Article`），带 `startDate`/`endDate`/
+  `location`/`organizer`/`isBasedOn`，让搜索结果能出富摘要；同时给 canonical 与 OpenGraph。
+- **XSS 细节**：JSON-LD 里 `JSON.stringify(...).replace(/</g, "\\u003c")`——标题含 `</script>` 时不会提前闭合。
+- **自检**：`python tools\verify_seo.py`（45 项：XML 真解析、条目数、转义、脏日期、robots 规则、Web rewrite 与页面断言）。

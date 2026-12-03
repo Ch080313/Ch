@@ -5,6 +5,8 @@ import {
   campusName,
   categoryBySlug,
   formatDateTime,
+  SITE_DOMAIN,
+  SITE_NAME,
   type Item,
 } from "@nicheknow/shared";
 import { FavoriteButton } from "@/components/favorite-button";
@@ -12,14 +14,52 @@ import { API_BASE, getItem } from "@/lib/api";
 
 type Props = { params: Promise<{ id: string }> };
 
+const SITE_URL = `https://${SITE_DOMAIN}`;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const item = await getItem(id);
   if (!item) return { title: "内容不存在" };
+  const description = item.summary.slice(0, 80);
   return {
     title: item.title,
-    description: item.summary.slice(0, 80),
+    description,
+    // 同一条目可能有多个入口（搜索参数、分享链接），统一指向规范地址
+    alternates: { canonical: `/item/${item.id}` },
+    openGraph: {
+      type: item.kind === "event" ? "article" : "website",
+      title: item.title,
+      description,
+      url: `${SITE_URL}/item/${item.id}`,
+      siteName: SITE_NAME,
+    },
   };
+}
+
+/** JSON-LD：让搜索结果带上时间、地点、主办方（富摘要）。 */
+function structuredData(item: Item): string {
+  const data: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": item.kind === "event" ? "Event" : "Article",
+    name: item.title,
+    headline: item.title,
+    description: item.summary,
+    url: `${SITE_URL}/item/${item.id}`,
+    inLanguage: "zh-CN",
+  };
+  if (item.kind === "event") {
+    if (item.startsAt) data.startDate = item.startsAt;
+    if (item.endsAt) data.endDate = item.endsAt;
+    if (item.venue) data.location = { "@type": "Place", name: item.venue, address: item.venue };
+    data.eventAttendanceMode = "https://schema.org/OfflineEventAttendanceMode";
+  } else if (item.publishedAt) {
+    data.datePublished = item.publishedAt;
+  }
+  if (item.organizer) data.organizer = { "@type": "Organization", name: item.organizer };
+  if (item.sourceUrl) data.isBasedOn = item.sourceUrl;
+  if (item.tags.length) data.keywords = item.tags.join(",");
+  // 防 XSS：JSON-LD 里出现 `</script>` 会提前闭合标签
+  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -47,6 +87,11 @@ export default async function ItemPage({ params }: Props) {
       </div>
 
       <article className="detail">
+        <script
+          type="application/ld+json"
+          // JSON.stringify 已转义 `<`，不会提前闭合 script
+          dangerouslySetInnerHTML={{ __html: structuredData(item) }}
+        />
         <div className="badges">
           <span className="badge badge-cat">{cat?.name}</span>
           {item.needSignup && <span className="badge badge-signup">需报名</span>}
