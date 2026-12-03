@@ -1,4 +1,6 @@
 import type { CampusSlug, CategorySlug } from "@nicheknow/shared";
+import { MOCK_ITEMS } from "@nicheknow/shared/mock";
+import { normalizeItem, type RelatedEntry } from "./api";
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 const TIMEOUT_MS = 1500;
@@ -210,4 +212,17 @@ export async function getGuide(slug: string): Promise<Guide | undefined> {
   const raw = await safeGet<Raw | null>(`/v1/guides/${encodeURIComponent(slug)}`, () => null);
   if (raw) return normalizeGuide(raw);
   return MOCK.find((g) => g.slug === slug);
+}
+
+/** 指南详情页的「相关通知与活动」：后端不可用时用同分类的演示条目兜底 */
+export async function getRelatedItemsForGuide(slug: string, limit = 4): Promise<RelatedEntry[]> {
+  const raw = await safeGet<Raw[] | null>(`/v1/guides/${encodeURIComponent(slug)}/related?limit=${limit}`, () => null);
+  if (raw && Array.isArray(raw)) {
+    return raw.map((row) => ({ ...normalizeItem(row), reason: str(row.reason) }));
+  }
+  const guide = MOCK.find((g) => g.slug === slug);
+  if (!guide) return [];
+  return MOCK_ITEMS.filter((item) => item.category === guide.category)
+    .slice(0, limit)
+    .map((item) => ({ ...item, reason: "同类目" }));
 }

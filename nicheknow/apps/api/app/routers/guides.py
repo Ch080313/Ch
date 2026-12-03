@@ -12,8 +12,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..db import guide_repo as repo
+from ..db import related_repo
 from ..db.seed_data import CATEGORIES_RAW
-from ..schemas import Guide, GuideList
+from ..schemas import Guide, GuideList, RelatedItem
 from ..services import guide as svc
 from ..db.session import get_session
 
@@ -33,7 +34,7 @@ CAMPUS_NAMES = {
 }
 
 
-def _present(raw: dict) -> Guide:
+def present_guide(raw: dict) -> Guide:
     data = dict(raw)
     data["category_name"] = CATEGORY_NAMES.get(str(data.get("category") or ""), "")
     data["campus_name"] = CAMPUS_NAMES.get(str(data.get("campus") or ""), "")
@@ -59,7 +60,7 @@ async def list_guides(
         session, q=q, category=category, campus=campus, page=page, page_size=page_size
     )
     return GuideList(
-        items=[_present(item) for item in items],
+        items=[present_guide(item) for item in items],
         total=total,
         page=page,
         page_size=page_size,
@@ -75,4 +76,23 @@ async def get_guide(slug: str, session: SessionDep) -> Guide:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"没有找到这条指南：{slug}",
         )
-    return _present(raw)
+    return present_guide(raw)
+
+
+@router.get(
+    "/{slug}/related",
+    response_model=list[RelatedItem],
+    summary="相关通知与活动（同类目 / 关键词命中）",
+)
+async def related_items(
+    slug: str,
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=8)] = 4,
+) -> list[RelatedItem]:
+    if await repo.get_guide(session, slug) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"没有找到这条指南：{slug}",
+        )
+    rows = await related_repo.items_for_guide(session, slug, limit=limit)
+    return [RelatedItem(**row) for row in rows]

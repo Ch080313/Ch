@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import {
   campusName,
   categoryBySlug,
+  formatDate,
   formatDateTime,
   SITE_DOMAIN,
   SITE_NAME,
   type Item,
 } from "@nicheknow/shared";
 import { FavoriteButton } from "@/components/favorite-button";
-import { API_BASE, getItem } from "@/lib/api";
+import { API_BASE, getItem, getRelatedGuides, getRelatedItems } from "@/lib/api";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -75,6 +76,12 @@ export default async function ItemPage({ params }: Props) {
   const { id } = await params;
   const item: Item | undefined = await getItem(id);
   if (!item) notFound();
+
+  // 相关推荐与正文并行取，避免详情页串行等待两个接口
+  const [related, guides] = await Promise.all([
+    getRelatedItems(item.id, 4),
+    getRelatedGuides(item.id, 3),
+  ]);
 
   const cat = categoryBySlug(item.category);
 
@@ -145,6 +152,55 @@ export default async function ItemPage({ params }: Props) {
           。
         </p>
       </article>
+
+      {related.length > 0 && (
+        <section className="related" aria-label="相关条目">
+          <div className="section-head">
+            <h2 className="section-title">相关条目</h2>
+            <Link className="more" href={`/category/${item.category}`}>
+              查看更多 {cat?.name ?? ""} →
+            </Link>
+          </div>
+          <ul className="related-list">
+            {related.map((entry) => (
+              <li key={entry.id}>
+                <Link className="related-title" href={`/item/${entry.id}`}>
+                  {entry.title}
+                </Link>
+                <span className="related-meta">
+                  {entry.reason ? `${entry.reason} · ` : ""}
+                  {categoryBySlug(entry.category)?.name ?? ""} ·{" "}
+                  {formatDate(entry.startsAt ?? entry.publishedAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {guides.length > 0 && (
+        <section className="related" aria-label="相关办事指南">
+          <div className="section-head">
+            <h2 className="section-title">相关办事指南</h2>
+            <Link className="more" href="/guides">
+              全部指南 →
+            </Link>
+          </div>
+          <ul className="related-list">
+            {guides.map((entry) => (
+              <li key={entry.slug}>
+                <Link className="related-title" href={`/guides/${entry.slug}`}>
+                  {entry.title}
+                </Link>
+                <span className="related-meta">
+                  {entry.reason ? `${entry.reason} · ` : ""}
+                  {entry.summary || entry.categoryName}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

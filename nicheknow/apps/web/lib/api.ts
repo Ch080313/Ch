@@ -176,3 +176,43 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
   }
   return counts;
 }
+
+/** 带推荐理由的条目（理由由后端给：同类目 / 同标签 · xx / 同校区） */
+export type RelatedEntry = Item & { reason?: string };
+
+export interface RelatedGuideLink {
+  slug: string;
+  title: string;
+  categoryName: string;
+  summary: string;
+  reason: string;
+}
+
+/** 相关条目：后端不可用时用本地演示数据按「同类目」兜底，避免详情页空着 */
+export async function getRelatedItems(id: string, limit = 4): Promise<RelatedEntry[]> {
+  const raw = await safeGet<RawRecord[] | null>(`/v1/items/${encodeURIComponent(id)}/related?limit=${limit}`, () => null);
+  if (raw && Array.isArray(raw)) {
+    return raw.map((row) => ({ ...normalizeItem(row), reason: asString(row.reason) }));
+  }
+  const target = MOCK_ITEMS.find((item) => item.id === id);
+  if (!target) return [];
+  return MOCK_ITEMS.filter((item) => item.id !== id && item.category === target.category)
+    .slice(0, limit)
+    .map((item) => ({ ...item, reason: "同类目" }));
+}
+
+/** 条目详情页的「相关办事指南」：后端不可用时不强行编造，返回空数组 */
+export async function getRelatedGuides(id: string, limit = 3): Promise<RelatedGuideLink[]> {
+  const raw = await safeGet<RawRecord[] | null>(
+    `/v1/items/${encodeURIComponent(id)}/guides?limit=${limit}`,
+    () => null,
+  );
+  if (!raw || !Array.isArray(raw)) return [];
+  return raw.map((row) => ({
+    slug: asString(row.slug),
+    title: asString(row.title),
+    categoryName: asString(row.category_name ?? row.categoryName),
+    summary: asString(row.summary),
+    reason: asString(row.reason),
+  }));
+}

@@ -7,9 +7,11 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..db import related_repo
 from ..db import repo
 from ..db.session import get_session
-from ..schemas import CampusSlug, CategorySlug, Item, SearchResult
+from ..schemas import CampusSlug, CategorySlug, Item, RelatedGuide, RelatedItem, SearchResult
+from .guides import present_guide
 
 router = APIRouter(tags=["items"])
 
@@ -43,3 +45,38 @@ async def get_item(item_id: str, session: SessionDep) -> Item:
     if item is None:
         raise HTTPException(status_code=404, detail="item not found")
     return item
+
+
+@router.get(
+    "/items/{item_id}/related",
+    response_model=list[RelatedItem],
+    summary="相关条目（同类目 / 同标签 / 同校区）",
+)
+async def related_items(
+    item_id: str,
+    session: SessionDep,
+    limit: int = Query(default=4, ge=1, le=8),
+) -> list[RelatedItem]:
+    if await repo.get_item(session, item_id) is None:
+        raise HTTPException(status_code=404, detail="item not found")
+    rows = await related_repo.related_items(session, item_id, limit=limit)
+    return [RelatedItem(**row) for row in rows]
+
+
+@router.get(
+    "/items/{item_id}/guides",
+    response_model=list[RelatedGuide],
+    summary="相关办事指南（同类目 / 关键词命中）",
+)
+async def related_guides(
+    item_id: str,
+    session: SessionDep,
+    limit: int = Query(default=3, ge=1, le=8),
+) -> list[RelatedGuide]:
+    if await repo.get_item(session, item_id) is None:
+        raise HTTPException(status_code=404, detail="item not found")
+    rows = await related_repo.related_guides(session, item_id, limit=limit)
+    return [
+        RelatedGuide(**{**present_guide(row).model_dump(), "reason": row.get("reason", "")})
+        for row in rows
+    ]

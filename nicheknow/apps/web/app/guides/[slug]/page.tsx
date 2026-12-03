@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SITE_DOMAIN } from "@nicheknow/shared";
-import { getGuide } from "@/lib/guides";
+import { categoryBySlug, formatDate, SITE_DOMAIN } from "@nicheknow/shared";
+import { getGuide, getRelatedItemsForGuide } from "@/lib/guides";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -28,6 +28,9 @@ export default async function GuidePage({ params }: Props) {
   const { slug } = await params;
   const guide = await getGuide(slug);
   if (!guide) notFound();
+
+  // 办这件事之前，通常还要看一眼相关的通知与活动（如选课、缴费截止日）
+  const related = await getRelatedItemsForGuide(guide.slug, 4);
 
   const facts: Array<[string, string]> = [
     ["办理单位", guide.dept],
@@ -104,6 +107,31 @@ export default async function GuidePage({ params }: Props) {
           </ul>
         </section>
       </div>
+
+      {related.length > 0 && (
+        <section className="related" aria-label="相关通知与活动">
+          <div className="section-head">
+            <h2 className="section-title">相关通知与活动</h2>
+            <Link className="more" href={`/search?q=${encodeURIComponent(guide.title.slice(0, 6))}`}>
+              搜同类信息 →
+            </Link>
+          </div>
+          <ul className="related-list">
+            {related.map((entry) => (
+              <li key={entry.id}>
+                <Link className="related-title" href={`/item/${entry.id}`}>
+                  {entry.title}
+                </Link>
+                <span className="related-meta">
+                  {entry.reason ? `${entry.reason} · ` : ""}
+                  {categoryBySlug(entry.category)?.name ?? ""} ·{" "}
+                  {formatDate(entry.startsAt ?? entry.publishedAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="guide-actions">
         <Link className="btn btn-ghost" href="/guides">

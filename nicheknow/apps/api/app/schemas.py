@@ -270,6 +270,21 @@ class GuideList(BaseModel):
     query: str = ""
 
 
+# ---------------------------------------------------------------- 相关推荐
+
+
+class RelatedItem(Item):
+    """带推荐理由的条目（同类目 / 同标签 · xx / 同校区）。"""
+
+    reason: str = ""
+
+
+class RelatedGuide(Guide):
+    """带推荐理由的办事指南（同类目 / 关键词相关）。"""
+
+    reason: str = ""
+
+
 # ---------------------------------------------------------------- 申诉
 
 AppealStatus = Literal["pending", "accepted", "rejected"]
