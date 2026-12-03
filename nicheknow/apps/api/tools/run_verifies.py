@@ -24,6 +24,7 @@ SCRIPTS = [
     "verify_admin.py",
     "verify_guide.py",
     "verify_appeal.py",
+    "verify_health.py",
 ]
 
 

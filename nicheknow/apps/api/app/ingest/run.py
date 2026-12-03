@@ -14,11 +14,15 @@ import argparse
 import json
 import sqlite3
 import sys
+from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
+from ..db import health_sql
 from ..db.schema import statements
 from ..db.seed_data import SOURCES_RAW
 from ..db.seed_rows import SEED_PLAN
+from ..services import health as health_svc
 from . import fixtures
 from .pipeline import (
     UPSERT_EVENT,
@@ -62,6 +66,60 @@ def existing_titles(conn: sqlite3.Connection) -> list[tuple[str, str]]:
     return [(str(r["id"]), str(r["title"])) for r in rows]
 
 
+def report_source_health(
+    conn: sqlite3.Connection,
+    raws: list[RawDoc],
+    rows: list[dict[str, object]],
+    rejected: list[tuple[str, str]],
+) -> dict[str, int]:
+    """把本轮采集结果写回 sources（成功清零失败计数，失败累加并在阈值处自动暂停）。
+
+    判定：该来源只要产出了入库条目或「重复跳过」就算成功；整批都被拒绝才算失败。
+    返回各状态的来源数，供 CLI 打印。
+    """
+    now = datetime.now(health_svc.TZ)
+    doc_source = {raw.url: raw.source_id for raw in raws}
+    produced = Counter(str(row["source_id"]) for row in rows)
+    failures: dict[str, str] = {}
+    for url, reason in rejected:
+        source_id = doc_source.get(url)
+        if source_id:
+            failures[str(source_id)] = reason
+
+    touched = {str(sid) for sid in doc_source.values()}
+    for source_id in sorted(touched):
+        current = conn.execute("SELECT * FROM sources WHERE id = ?", (source_id,)).fetchone()
+        if current is None:
+            continue
+        source = dict(current)
+        if source_id in failures and produced.get(source_id, 0) == 0:
+            patch = health_svc.after_failure(source, failures[source_id], now=now)
+            conn.execute(
+                health_sql.TOUCH_FAILURE_SQL,
+                {
+                    "id": patch["id"],
+                    "last_tried_at": patch["last_tried_at"],
+                    "last_error": patch["last_error"],
+                    "consecutive_failures": patch["consecutive_failures"],
+                    "paused": 1 if patch["paused"] else 0,
+                },
+            )
+        else:
+            patch = health_svc.after_success(source, now=now, items=produced.get(source_id, 0))
+            conn.execute(
+                health_sql.TOUCH_SUCCESS_SQL,
+                {
+                    "id": patch["id"],
+                    "last_ok_at": patch["last_ok_at"],
+                    "last_tried_at": patch["last_tried_at"],
+                    "last_item_count": patch["last_item_count"],
+                },
+            )
+    return health_svc.summarize(
+        [dict(row) for row in conn.execute(health_sql.LIST_SQL).fetchall()]
+    )["counts"]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="泥车知道采集流水线（离线夹具模式）")
     parser.add_argument("--db", default=str(API_DIR / "dev.db"), help="sqlite 目标库路径")
@@ -87,6 +145,9 @@ def main(argv: list[str] | None = None) -> int:
             conn.executemany(UPSERT_ITEM, rows)
             conn.executemany(UPSERT_EVENT, events)
             conn.executemany(UPSERT_SOURCE_LINK, source_links(rows))
+            health_counts = report_source_health(conn, raws, rows, report.rejected)
+    else:
+        health_counts = {status: 0 for status in health_svc.HEALTH_STATUSES}
 
     payload = {
         "raw": len(raws),
@@ -94,6 +155,7 @@ def main(argv: list[str] | None = None) -> int:
         "drafts": report.drafts,
         "duplicates": report.duplicates,
         "rejected": report.rejected,
+        "source_health": health_counts,
         "db": "dry-run" if args.dry_run else str(db_path),
     }
 
@@ -109,6 +171,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  = 重复跳过：{title[:30]} → {dup}")
         for url, reason in report.rejected:
             print(f"  ✗ {url}：{reason}")
+        print(f"来源健康度：{health_svc.counts_line(health_counts)}")
 
     return 0 if not report.rejected else 1
 

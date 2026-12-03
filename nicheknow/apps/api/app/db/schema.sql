@@ -27,6 +27,12 @@ CREATE TABLE IF NOT EXISTS sources (
     wechat_id  TEXT,
     is_active  INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
     sort_order INTEGER NOT NULL DEFAULT 0,
+    -- 健康度（第 12 步）：最近成功/尝试时间、连续失败次数、上次错误、上次抓到条数
+    last_ok_at            TEXT,
+    last_tried_at         TEXT,
+    last_error            TEXT NOT NULL DEFAULT '',
+    consecutive_failures  INTEGER NOT NULL DEFAULT 0,
+    last_item_count       INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00'
 );
 

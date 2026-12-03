@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.admin import AdminUser
 from ..db import appeal_repo
+from ..db import health_repo
 from ..db import moderation_repo as repo
 from ..db.session import get_session
 from ..schemas import (
@@ -26,8 +27,13 @@ from ..schemas import (
     ResolveAppealResult,
     ResolveIn,
     ResolveResult,
+    SourceHealth,
+    SourceHealthList,
+    SourceHealthStats,
+    SourceToggleIn,
 )
 from ..services import appeal as appeal_domain
+from ..services import health
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -157,3 +163,46 @@ async def resolve_appeal(
         raise HTTPException(status_code=404, detail=f"申诉不存在：{appeal_id}") from None
     except (appeal_domain.AppealClosed, appeal_domain.RestoreError) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from None
+
+
+@router.get("/sources", summary="来源健康度列表", response_model=SourceHealthList)
+async def list_sources(
+    _: AdminUser,
+    session: SessionDep,
+    status_filter: Annotated[str | None, Query(alias="status")] = None,
+) -> SourceHealthList:
+    if status_filter is not None and status_filter not in health.HEALTH_STATUSES:
+        raise HTTPException(status_code=422, detail=f"未知状态：{status_filter}")
+    cards = await health_repo.list_sources(session)
+    if status_filter:
+        cards = [card for card in cards if card["status"] == status_filter]
+    summary = health.summarize(cards) if cards else {"counts": {s: 0 for s in health.HEALTH_STATUSES}, "healthy_ratio": 0.0}
+    return SourceHealthList(
+        items=[SourceHealth(**card) for card in cards],
+        total=len(cards),
+        counts=summary["counts"],
+        healthy_ratio=summary["healthy_ratio"],
+    )
+
+
+@router.get("/sources/stats", summary="来源健康度汇总", response_model=SourceHealthStats)
+async def source_stats(_: AdminUser, session: SessionDep) -> SourceHealthStats:
+    data = await health_repo.stats(session)
+    return SourceHealthStats(**data)
+
+
+@router.post("/sources/{source_id}/active", summary="暂停 / 恢复某个来源", response_model=SourceHealth)
+async def toggle_source(
+    source_id: str,
+    payload: SourceToggleIn,
+    _: AdminUser,
+    session: SessionDep,
+) -> SourceHealth:
+    ok = await health_repo.set_active(session, source_id, payload.active)
+    if not ok:
+        raise HTTPException(status_code=404, detail=f"来源不存在：{source_id}")
+    cards = await health_repo.list_sources(session)
+    card = next((item for item in cards if item["id"] == source_id), None)
+    if card is None:
+        raise HTTPException(status_code=404, detail=f"来源不存在：{source_id}")
+    return SourceHealth(**card)

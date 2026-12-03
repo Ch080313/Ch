@@ -7,14 +7,18 @@ import {
   fetchAppeals,
   fetchAudit,
   fetchReports,
+  fetchSources,
   fetchStats,
   loadToken,
   resolveAppeal,
   resolveReport,
   saveToken,
+  setSourceActive,
   type AdminAppeal,
   type AdminReport,
   type AuditLog,
+  type SourceHealth,
+  type SourceHealthList,
 } from "@/lib/admin";
 
 const REASONS: Record<string, string> = {
@@ -45,6 +49,14 @@ const TABS = [
   { key: "", label: "全部" },
 ];
 
+const HEALTH_LABEL: Record<string, string> = {
+  healthy: "正常",
+  stale: "长期未更新",
+  failing: "连续失败",
+  paused: "已暂停",
+  unknown: "从未成功",
+};
+
 /** 三个动作都要写备注：审计日志里没有备注就等于没解释为什么下架。 */
 const ACTIONS: { key: "hide" | "remove" | "reject"; label: string; hint: string }[] = [
   { key: "hide", label: "隐藏条目", hint: "搜索结果与列表不再出现，直链仍可访问" },
@@ -60,6 +72,7 @@ export default function AdminPage() {
   const [stats, setStats] = useState<Record<string, number>>({});
   const [audit, setAudit] = useState<AuditLog[]>([]);
   const [appeals, setAppeals] = useState<AdminAppeal[]>([]);
+  const [sources, setSources] = useState<SourceHealthList | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [toast, setToast] = useState("");
@@ -76,16 +89,18 @@ export default function AdminPage() {
     async (status: string) => {
       setError("");
       try {
-        const [list, s, a, pendingAppeals] = await Promise.all([
+        const [list, s, a, pendingAppeals, sourceList] = await Promise.all([
           fetchReports(token, status),
           fetchStats(token),
           fetchAudit(token),
           fetchAppeals(token, "pending"),
+          fetchSources(token),
         ]);
         setReports(list.items);
         setStats(s);
         setAudit(a.items);
         setAppeals(pendingAppeals.items);
+        setSources(sourceList);
         setAuthed(true);
       } catch (err) {
         setAuthed(false);
@@ -134,6 +149,21 @@ export default function AdminPage() {
       await reload(tab);
     } catch (err) {
       setError(err instanceof Error ? err.message : "处理失败");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function handleSourceToggle(source: SourceHealth) {
+    setBusy(source.id);
+    setError("");
+    try {
+      const updated = await setSourceActive(token, source.id, !source.is_active);
+      setToast(updated.is_active ? `已恢复采集：${updated.name}` : `已暂停采集：${updated.name}`);
+      const list = await fetchSources(token);
+      setSources(list);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "操作失败");
     } finally {
       setBusy("");
     }
@@ -306,6 +336,72 @@ export default function AdminPage() {
           </li>
         ))}
       </ul>
+
+      <h2 className="admin-subtitle">
+        来源健康度（{sources?.total ?? 0} 个来源 · 正常率{" "}
+        {Math.round((sources?.healthy_ratio ?? 0) * 100)}%）
+      </h2>
+      <div className="admin-stats">
+        {Object.entries(HEALTH_LABEL).map(([key, label]) => (
+          <div key={key}>
+            <strong>{sources?.counts[key] ?? 0}</strong>
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
+      <table className="admin-table">
+        <thead>
+          <tr>
+            <th>来源</th>
+            <th>等级</th>
+            <th>状态</th>
+            <th>上次成功</th>
+            <th>连续失败</th>
+            <th>条目</th>
+            <th>建议</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(sources?.items ?? []).length === 0 && (
+            <tr>
+              <td colSpan={8} className="empty-state">
+                还没有登记来源
+              </td>
+            </tr>
+          )}
+          {(sources?.items ?? []).map((source) => (
+            <tr key={source.id}>
+              <td>
+                {source.name}
+                <div className="admin-meta">{source.id}</div>
+              </td>
+              <td>{source.tier}</td>
+              <td>
+                <span className="badge badge-cat" data-health={source.status}>
+                  {source.label}
+                </span>
+              </td>
+              <td>
+                {source.age_days === null ? "从未成功" : `${source.age_days} 天前`}
+                {source.last_error && <div className="admin-meta">最近错误：{source.last_error}</div>}
+              </td>
+              <td>{source.failures}</td>
+              <td>{source.item_count}</td>
+              <td className="admin-meta">{source.advice}</td>
+              <td>
+                <button
+                  className={source.is_active ? "btn btn-ghost" : "btn btn-primary"}
+                  disabled={busy === source.id}
+                  onClick={() => void handleSourceToggle(source)}
+                >
+                  {source.is_active ? "暂停" : "恢复"}
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
       <h2 className="admin-subtitle">审计日志（最近 20 条）</h2>
       <table className="admin-table">

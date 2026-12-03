@@ -120,3 +120,40 @@ export function resolveAppeal(
     body: JSON.stringify({ action, note }),
   });
 }
+
+export type SourceHealth = {
+  id: string;
+  name: string;
+  tier: string;
+  platform: string;
+  url: string;
+  is_active: boolean;
+  status: "healthy" | "stale" | "failing" | "paused" | "unknown";
+  label: string;
+  age_days: number | null;
+  score: number;
+  failures: number;
+  last_ok_at: string | null;
+  last_error: string;
+  item_count: number;
+  advice: string;
+};
+
+export type SourceHealthList = {
+  items: SourceHealth[];
+  total: number;
+  counts: Record<string, number>;
+  healthy_ratio: number;
+};
+
+export function fetchSources(token: string, status?: string): Promise<SourceHealthList> {
+  const query = status ? `?status=${encodeURIComponent(status)}` : "";
+  return call(`/admin/sources${query}`, token);
+}
+
+export function setSourceActive(token: string, sourceId: string, active: boolean): Promise<SourceHealth> {
+  return call(`/admin/sources/${encodeURIComponent(sourceId)}/active`, token, {
+    method: "POST",
+    body: JSON.stringify({ active }),
+  });
+}

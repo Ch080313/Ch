@@ -320,3 +320,38 @@ class AppealStats(BaseModel):
     accepted_appeals: int = 0
     rejected_appeals: int = 0
 
+
+class SourceHealth(BaseModel):
+    id: str
+    name: str
+    tier: str
+    platform: str
+    url: str = ""
+    is_active: bool = True
+    status: Literal["healthy", "stale", "failing", "paused", "unknown"]
+    label: str
+    age_days: float | None = None
+    score: int = 0
+    failures: int = 0
+    last_ok_at: str | None = None
+    last_error: str = ""
+    item_count: int = 0
+    advice: str = ""
+
+
+class SourceHealthList(BaseModel):
+    items: list[SourceHealth] = []
+    total: int = 0
+    counts: dict[str, int] = {}
+    healthy_ratio: float = 0.0
+
+
+class SourceHealthStats(BaseModel):
+    total: int = 0
+    counts: dict[str, int] = {}
+    healthy_ratio: float = 0.0
+    attention: list[str] = []
+
+
+class SourceToggleIn(BaseModel):
+    active: bool
