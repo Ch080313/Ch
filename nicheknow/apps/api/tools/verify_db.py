@@ -70,7 +70,7 @@ def main() -> int:
         r[0]
         for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
     }
-    check("表数量", len(tables - {"sqlite_sequence"}), 11)  # 第 9 步新增 audit_logs
+    check("表数量", len(tables - {"sqlite_sequence"}), 12)  # 第 9 步 audit_logs、第 10 步 guides
     check("含 reports", "reports" in tables, True)
     check("含 notifications", "notifications" in tables, True)
 
@@ -79,7 +79,8 @@ def main() -> int:
         data = rows_fn()
         conn.executemany(insert_sql, data)
         check(f"{name} 行数", len(data), {"categories": 12, "sources": 13, "items": 14,
-                                          "item_sources": 14, "events": 7}[name])
+                                          "item_sources": 14, "events": 7,
+                                          "guides": 10}[name])
 
     print("3) 幂等：重复执行一遍不报错、行数不变")
     for _, insert_sql, rows_fn in seed_rows.SEED_PLAN:

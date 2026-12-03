@@ -233,3 +233,39 @@ class AdminStats(BaseModel):
     hidden_items: int = 0
     removed_items: int = 0
 
+
+# ---------------------------------------------------------------- 办事指南
+
+class Guide(BaseModel):
+    """办事指南：去哪办、带什么、几步、多久、多少钱。"""
+
+    id: str
+    slug: str
+    title: str
+    dept: str
+    category: str = ""
+    campus: str = ""
+    venue: str = ""
+    hours: str = ""
+    phone: str = ""
+    duration: str = ""
+    fee: str = ""
+    materials: list[str] = []
+    steps: list[str] = []
+    keywords: list[str] = []
+    url: str | None = None
+    status: str = "published"
+    updated_at: str | None = None
+    # 展示用派生字段（列表接口填充，详情接口同）
+    category_name: str = ""
+    campus_name: str = ""
+    summary: str = ""
+
+
+class GuideList(BaseModel):
+    items: list[Guide] = []
+    total: int = 0
+    page: int = 1
+    page_size: int = 20
+    query: str = ""
+

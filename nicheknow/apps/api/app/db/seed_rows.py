@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .guide_seed import GUIDES_RAW
 from .seed_data import CATEGORIES_RAW, EVENTS_RAW, ITEM_SOURCE, ITEMS_RAW, SOURCES_RAW
 
 INSERT_CATEGORY = """
@@ -162,10 +163,53 @@ def event_rows() -> list[dict[str, Any]]:
     ]
 
 
+INSERT_GUIDE = """
+INSERT INTO guides (
+    id, slug, title, dept, category, campus, venue, hours, phone,
+    duration, fee, materials, steps, keywords, url, status, updated_at
+)
+VALUES (
+    :id, :slug, :title, :dept, :category, :campus, :venue, :hours, :phone,
+    :duration, :fee, :materials, :steps, :keywords, :url, 'published', :updated_at
+)
+ON CONFLICT (id) DO UPDATE SET
+    slug = excluded.slug,
+    title = excluded.title,
+    dept = excluded.dept,
+    category = excluded.category,
+    campus = excluded.campus,
+    venue = excluded.venue,
+    hours = excluded.hours,
+    phone = excluded.phone,
+    duration = excluded.duration,
+    fee = excluded.fee,
+    materials = excluded.materials,
+    steps = excluded.steps,
+    keywords = excluded.keywords,
+    url = excluded.url,
+    status = excluded.status,
+    updated_at = excluded.updated_at
+"""
+
+
+def guide_rows() -> list[dict[str, Any]]:
+    """列表字段落库前拼成换行文本（仓库层读出时再 split）。"""
+    return [
+        {
+            **guide,
+            "materials": "\n".join(guide["materials"]),
+            "steps": "\n".join(guide["steps"]),
+            "keywords": " ".join(guide["keywords"]),
+        }
+        for guide in GUIDES_RAW
+    ]
+
+
 SEED_PLAN = (
     ("categories", INSERT_CATEGORY, category_rows),
     ("sources", INSERT_SOURCE, source_rows),
     ("items", INSERT_ITEM, item_rows),
     ("item_sources", INSERT_ITEM_SOURCE, item_source_rows),
     ("events", INSERT_EVENT, event_rows),
+    ("guides", INSERT_GUIDE, guide_rows),
 )

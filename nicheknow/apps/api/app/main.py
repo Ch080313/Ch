@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .core.config import settings
 from .db.session import dispose, is_configured
-from .routers import admin, categories, discovery, feeds, items, me, search, seo
+from .routers import admin, categories, discovery, feeds, guides, items, me, search, seo
 
 
 @asynccontextmanager
@@ -53,6 +53,7 @@ for router in (
     feeds.router,
     seo.router,
     admin.router,
+    guides.router,
 ):
     app.include_router(router, prefix=settings.api_prefix)
 

@@ -166,3 +166,29 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 CREATE INDEX IF NOT EXISTS idx_audit_target ON audit_logs (target_type, target_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs (created_at DESC);
 
+
+-- 办事指南（第 10 步）：服务向内容，没有时间与报名，只有「去哪办、带什么、几步」
+-- materials / steps / keywords 存换行分隔文本（可移植 SQL 不依赖 JSON 类型），仓库层 split
+CREATE TABLE IF NOT EXISTS guides (
+    id         TEXT PRIMARY KEY,
+    slug       TEXT NOT NULL UNIQUE,
+    title      TEXT NOT NULL,
+    dept       TEXT NOT NULL,
+    category   TEXT REFERENCES categories (slug),
+    campus     TEXT,
+    venue      TEXT NOT NULL DEFAULT '',
+    hours      TEXT NOT NULL DEFAULT '',
+    phone      TEXT NOT NULL DEFAULT '',
+    duration   TEXT NOT NULL DEFAULT '',
+    fee        TEXT NOT NULL DEFAULT '',
+    materials  TEXT NOT NULL DEFAULT '',
+    steps      TEXT NOT NULL DEFAULT '',
+    keywords   TEXT NOT NULL DEFAULT '',
+    url        TEXT,
+    status     TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('published', 'draft', 'archived')),
+    updated_at TEXT,
+    created_at TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00'
+);
+
+CREATE INDEX IF NOT EXISTS idx_guides_category ON guides (category, status);
+CREATE INDEX IF NOT EXISTS idx_guides_campus ON guides (campus, status);

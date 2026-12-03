@@ -46,6 +46,7 @@
           <a href="#cats">活动</a>
           <a href="#list">通知</a>
           <a href="#list">日历</a>
+          <a href="#guides">指南</a>
           <a href="#" id="mine-link" onclick="showMine(); return false">我的</a>
           <a href="#" onclick="downloadIcs(); return false">导出日历</a>
           <a href="#list">关于</a>
@@ -107,6 +108,30 @@
             <span>演示数据 · 非真实活动</span>
           </div>
           <ul class="item-list" id="items"></ul>
+
+      <section class="section" id="guides">
+        <div class="container">
+          <div class="section-head">
+            <h2>办事指南</h2>
+            <a class="more" href="#" onclick="runGuideSearch(''); return false">清空</a>
+          </div>
+          <div class="result-head">
+            <span id="guide-count">共 0 条</span>
+            <span>演示数据 · 以官方公告为准</span>
+          </div>
+          <form class="guide-search" onsubmit="runGuideSearch(document.getElementById('guide-q').value); return false">
+            <input
+              id="guide-q"
+              type="search"
+              placeholder="搜「补办学生证」「成绩单」「报修」…"
+              aria-label="搜索办事指南"
+              oninput="runGuideSearch(this.value)"
+            />
+            <button type="submit">搜索</button>
+          </form>
+          <ul class="guide-list" id="guide-list" style="margin-top: 14px"></ul>
+        </div>
+      </section>
         </div>
       </section>
     </main>
@@ -249,6 +274,88 @@
       }
 
       // ---- 收藏（localStorage；与 apps/web 的 lib/me.ts 同一套 key） ----
+
+      const GUIDES = [
+        {
+          title: "学生证补办",
+          category: "生活",
+          summary: "3 个工作日 · 工本费 10 元 ｜ 大学生活动中心 1 楼服务大厅 3 号窗口",
+          dept: "学生工作部（处）学生事务中心",
+          campus: "九龙湖",
+          venue: "大学生活动中心 1 楼服务大厅 3 号窗口",
+          keywords: "学生证 补办 丢证",
+        },
+        {
+          title: "宿舍报修",
+          category: "生活",
+          summary: "1–2 个工作日 · 免费（人为损坏另计） ｜ 线上报修（宿舍楼下二维码）",
+          dept: "后勤管理处 维修中心",
+          campus: "九龙湖",
+          venue: "线上报修（宿舍楼下二维码）",
+          keywords: "报修 宿舍 维修",
+        },
+        {
+          title: "成绩单与在读证明打印",
+          category: "学业",
+          summary: "当场取 · 中文 5 元/份，英文 10 元/份 ｜ 教务处一楼自助打印机",
+          dept: "教务处 学籍管理科",
+          campus: "四牌楼",
+          venue: "教务处一楼自助打印机",
+          keywords: "成绩单 在读证明 打印",
+        },
+        {
+          title: "校医转诊与医保报销",
+          category: "生活",
+          summary: "3–5 个工作日 · 免费 ｜ 校医院一楼医保窗口",
+          dept: "校医院 医保办",
+          campus: "九龙湖",
+          venue: "校医院一楼医保窗口",
+          keywords: "医保 报销 转诊 校医院",
+        },
+        {
+          title: "心理咨询预约",
+          category: "生活",
+          summary: "预约后 2 个工作日内 · 免费 ｜ 大学生活动中心 4 楼",
+          dept: "心理健康教育中心",
+          campus: "九龙湖",
+          venue: "大学生活动中心 4 楼 402",
+          keywords: "心理咨询 预约 情绪",
+        },
+      ];
+
+      function paintGuides(rows) {
+        const box = document.getElementById("guide-list");
+        document.getElementById("guide-count").textContent = `共 ${rows.length} 条`;
+        box.innerHTML = rows
+          .map(
+            (g) => `
+          <li>
+            <a class="guide-card" href="#guides" onclick="return false">
+              <span class="guide-card-head">
+                <strong>${escapeHtml(g.title)}</strong>
+                <span class="badge badge-kind">${escapeHtml(g.category)}</span>
+              </span>
+              <span class="guide-card-summary">${escapeHtml(g.summary)}</span>
+              <span class="guide-card-foot">
+                <span>${escapeHtml(g.dept)}</span>
+                <span>${escapeHtml(g.campus)} · ${escapeHtml(g.venue)}</span>
+              </span>
+            </a>
+          </li>`,
+          )
+          .join("");
+      }
+
+      function runGuideSearch(raw) {
+        const needle = String(raw || "").trim();
+        const rows = needle
+          ? GUIDES.filter((g) =>
+              [g.title, g.dept, g.venue, g.summary, g.keywords].join(" ").includes(needle),
+            )
+          : GUIDES;
+        paintGuides(rows);
+      }
+
       const FAV_KEY = "nk:fav";
 
       function favIds() {
@@ -543,6 +650,7 @@
 
       renderCats();
       runSearch("");
+      runGuideSearch("");
 
       // 截图/分享用：?q=讲座 直接带上搜索词并展开建议面板
       const preset = new URLSearchParams(location.search).get("q");

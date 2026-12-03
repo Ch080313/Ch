@@ -101,6 +101,8 @@ docker compose up --build
 | POST | `/v1/admin/reports/{id}/resolve` | 处理反馈：`hide` / `remove` / `reject` + 备注，同时写审计日志 |
 | GET | `/v1/admin/audit?target_type=&target_id=` | 审计日志（谁、对谁、从什么状态到什么状态） |
 | GET | `/v1/admin/stats` | 待办概览（待处理 / 已处理 / 已驳回 / 已隐藏 / 已下架） |
+| GET | `/v1/guides?q=&category=&campus=&page=&page_size=` | 办事指南列表（关键词 + 分类 + 校区，只出已发布） |
+| GET | `/v1/guides/{slug}` | 办事指南详情（步骤 / 材料 / 时间 / 费用），未找到 404 |
 
 个人向接口用**匿名访客标识**：浏览器首次访问生成 UUID 存 `localStorage["nk:client"]`，之后每个请求带
 `X-Client-Id` 头；服务端用 `sha1(client_id)` 派生不可反推的 `user_id`，不写 cookie、不采集设备指纹（PRD §8.4）。
@@ -245,3 +247,26 @@ uvicorn app.main:app --reload --port 8000
 # 然后打开 http://localhost:3000/admin 输入同一口令
 ```
 
+
+## 14. 办事指南（第 10 步）
+
+活动是「什么时候去哪」，办事是「去哪办、带什么、几步、多久」。这类内容没有时间与报名，
+但决定了站点能不能当工具用——所以单独建表、单独检索、单独页面。
+
+- **数据**：`guides` 表（`app/db/schema.sql`），字段含 `dept`（办理单位）、`venue`/`hours`（地点与时间）、
+  `duration`/`fee`（多久、多少钱）、`materials`/`steps`（带什么、怎么办，按换行存）、`keywords`。
+  演示数据 10 条在 `app/db/guide_seed.py`，**均为示例，以官方最新公告为准**。
+- **接口**：`GET /v1/guides?q=&category=&campus=&page=`、`GET /v1/guides/{slug}`；
+  只返回 `status='published'`，未知分类 422，找不到 404，列表带派生字段 `summary`
+  （`时长 · 费用 ｜ 地点`），前端不用自己拼。
+- **打分**：标题整串 6 / 标题前缀 +2 / 关键词 4 / 部门 2 / 材料 2 / 步骤 1 / 地点 1，
+  同一词可能多字段命中——这是有意的：`补办` 同时出现在标题和关键词里时，这条本来就该排得更前。
+- **页面**：`/guides`（列表 + 关键词框 + 分类/校区筛选）、`/guides/[slug]`（步骤渲染成时间线，
+  材料、时间、电话、费用成组展示，底部提示「以官方公告为准」）。
+- **自检**：`python tools\verify_guide.py`（62 项：切行、归一化、七档打分、过滤与排序、
+  摘要拼接、校验规则、种子数据完整性、SQL 在 sqlite 上真执行、路由与页面断言）。
+
+```bash
+# 单跑（本机离线可跑）
+python tools\verify_guide.py
+```

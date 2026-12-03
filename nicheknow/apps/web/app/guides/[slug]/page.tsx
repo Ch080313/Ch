@@ -1,0 +1,122 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SITE_DOMAIN } from "@nicheknow/shared";
+import { getGuide } from "@/lib/guides";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const guide = await getGuide(slug);
+  if (!guide) return { title: "办事指南" };
+  return {
+    title: `${guide.title} · 办事指南`,
+    description: guide.summary || `${guide.dept}｜${guide.venue}`,
+    alternates: { canonical: `/guides/${guide.slug}` },
+    openGraph: {
+      type: "article",
+      siteName: "泥车知道",
+      title: guide.title,
+      description: guide.summary,
+      url: `https://${SITE_DOMAIN}/guides/${guide.slug}`,
+    },
+  };
+}
+
+export default async function GuidePage({ params }: Props) {
+  const { slug } = await params;
+  const guide = await getGuide(slug);
+  if (!guide) notFound();
+
+  const facts: Array<[string, string]> = [
+    ["办理单位", guide.dept],
+    ["地点", guide.venue],
+    ["时间", guide.hours],
+    ["电话", guide.phone],
+    ["时长", guide.duration],
+    ["费用", guide.fee],
+  ].filter(([, value]) => Boolean(value)) as Array<[string, string]>;
+
+  return (
+    <div className="container">
+      <div className="page-head">
+        <p className="crumb">
+          <Link href="/guides">办事指南</Link>
+          <span aria-hidden="true"> / </span>
+          <span>{guide.categoryName}</span>
+        </p>
+        <h1 className="page-title">{guide.title}</h1>
+        <p className="page-lede">{guide.summary}</p>
+      </div>
+
+      <div className="guide-body">
+        <section className="guide-facts" aria-label="办理信息">
+          {facts.map(([label, value]) => (
+            <div key={label} className="guide-fact">
+              <span className="guide-fact-label">{label}</span>
+              <span className="guide-fact-value">{value}</span>
+            </div>
+          ))}
+        </section>
+
+        <section className="guide-section" aria-label="需要带什么">
+          <h2>需要带什么</h2>
+          {guide.materials.length > 0 ? (
+            <ul className="guide-materials">
+              {guide.materials.map((material) => (
+                <li key={material}>{material}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="guide-muted">没有特别要求，带上校园卡即可。</p>
+          )}
+        </section>
+
+        <section className="guide-section" aria-label="办理步骤">
+          <h2>怎么办</h2>
+          <ol className="guide-steps">
+            {guide.steps.map((step, index) => (
+              <li key={`${index}-${step}`}>
+                <span className="guide-step-index">{index + 1}</span>
+                <span className="guide-step-text">{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="guide-section" aria-label="提醒">
+          <h2>提醒</h2>
+          <ul className="guide-tips">
+            <li>节假日前后的办理时间可能调整，出发前建议先打上面的电话确认。</li>
+            <li>材料以窗口要求为准；如果白跑一趟，欢迎回来告诉我们，我们会更新这条指南。</li>
+            <li>
+              本页是志愿者整理的示例，<strong>以官方最新公告为准</strong>。
+              {guide.url ? (
+                <>
+                  {" "}
+                  <a href={guide.url} rel="noreferrer noopener" target="_blank">
+                    查看原文
+                  </a>
+                </>
+              ) : null}
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div className="guide-actions">
+        <Link className="btn btn-ghost" href="/guides">
+          返回指南列表
+        </Link>
+        <Link className="btn btn-primary" href={`/report?guide=${guide.slug}`}>
+          这条指南有问题
+        </Link>
+      </div>
+
+      {guide.updatedAt ? (
+        <p className="guide-muted guide-updated">最后更新：{guide.updatedAt}</p>
+      ) : null}
+    </div>
+  );
+}

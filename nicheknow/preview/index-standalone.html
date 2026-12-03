@@ -1189,6 +1189,382 @@ mark.hl {
   font-size: 12px;
 }
 
+/* ---------------------------------------------------------------- 管理后台 */
+.admin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 26px 0 18px;
+}
+.admin-title {
+  font-size: 26px;
+  color: var(--green-800, #0b5d3b);
+  margin: 0;
+}
+.admin-subtitle {
+  font-size: 16px;
+  color: var(--green-800, #0b5d3b);
+  margin: 32px 0 12px;
+}
+.admin-gate {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  background: #fff;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-radius: 14px;
+  padding: 26px;
+}
+.admin-gate label {
+  font-size: 13px;
+  color: var(--ink-500, #5b6b62);
+}
+.admin-gate input {
+  border: 1.5px solid var(--green-200, #cfe2d6);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+}
+.admin-gate input:focus {
+  outline: 2px solid var(--gold-400, #e8b23a);
+  outline-offset: 1px;
+}
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.admin-stats > div {
+  background: #fff;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-left: 4px solid var(--gold-400, #e8b23a);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 2px;
+}
+.admin-stats strong {
+  font-size: 22px;
+  color: var(--green-800, #0b5d3b);
+  font-variant-numeric: tabular-nums;
+}
+.admin-stats span {
+  font-size: 12px;
+  color: var(--ink-500, #5b6b62);
+}
+.admin-list {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  display: grid;
+  gap: 10px;
+}
+.admin-row {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.admin-row-main {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.admin-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.admin-row-title a {
+  color: var(--green-800, #0b5d3b);
+  text-decoration: none;
+}
+.admin-row-title a:hover {
+  text-decoration: underline;
+}
+.admin-meta {
+  font-size: 12px;
+  color: var(--ink-500, #5b6b62);
+  margin: 0;
+}
+.admin-detail {
+  font-size: 13px;
+  color: #33413a;
+  margin: 0;
+  word-break: break-word;
+}
+.admin-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.btn-danger {
+  background: #fbe9e7;
+  color: #a63a2a;
+  border: 1px solid #f0c4bd;
+}
+.btn-danger:hover {
+  background: #f7d8d3;
+}
+.admin-error {
+  color: #a63a2a;
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+.admin-toast {
+  color: var(--green-800, #0b5d3b);
+  background: var(--green-50, #eef6f1);
+  border: 1px solid var(--green-200, #cfe2d6);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 12.5px;
+}
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--green-50, #eef6f1);
+  vertical-align: top;
+}
+.admin-table th {
+  background: var(--green-50, #eef6f1);
+  color: var(--green-800, #0b5d3b);
+  font-weight: 600;
+}
+.admin-table tr:last-child td {
+  border-bottom: none;
+}
+@media (max-width: 720px) {
+  .admin-row {
+    flex-direction: column;
+  }
+  .admin-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- 第 10 步：办事指南 ---------- */
+.guide-search {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  max-width: 520px;
+}
+.guide-search input {
+  flex: 1;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 13.5px;
+  background: #fff;
+  color: var(--ink, #1f2a24);
+}
+.guide-search input:focus {
+  outline: 2px solid var(--gold-400, #e8b23a);
+  outline-offset: 1px;
+}
+.guide-search button {
+  border: none;
+  border-radius: 10px;
+  padding: 0 16px;
+  background: var(--green-700, #127a4b);
+  color: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.guide-search button:hover {
+  background: var(--green-800, #0b5d3b);
+}
+.guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-left: 4px solid var(--gold-400, #e8b23a);
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.guide-card:hover {
+  border-left-color: var(--green-700, #127a4b);
+  transform: translateY(-1px);
+}
+.guide-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--green-800, #0b5d3b);
+}
+.guide-card-summary {
+  font-size: 13px;
+  color: var(--ink-500, #5b6b62);
+}
+.guide-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink-500, #5b6b62);
+}
+.guide-card-foot span:first-child {
+  font-weight: 600;
+}
+.crumb {
+  font-size: 12px;
+  color: var(--ink-500, #5b6b62);
+  margin-bottom: 6px;
+}
+.crumb a {
+  color: var(--green-700, #127a4b);
+  text-decoration: none;
+}
+.guide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 780px;
+}
+.guide-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 18px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--green-50, #eef6f1);
+  border: 1px solid var(--green-100, #e3eee7);
+}
+.guide-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.guide-fact-label {
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-500, #5b6b62);
+}
+.guide-fact-value {
+  font-size: 13.5px;
+  color: var(--ink, #1f2a24);
+  word-break: break-word;
+}
+.guide-section h2 {
+  font-size: 15px;
+  margin: 0 0 10px;
+  color: var(--green-800, #0b5d3b);
+}
+.guide-materials,
+.guide-tips {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.guide-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  counter-reset: step;
+}
+.guide-steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  position: relative;
+}
+.guide-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 26px;
+  bottom: -12px;
+  width: 2px;
+  background: var(--green-100, #e3eee7);
+}
+.guide-step-index {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--green-700, #127a4b);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.guide-step-text {
+  font-size: 13.5px;
+  line-height: 1.6;
+  padding-top: 2px;
+}
+.guide-muted {
+  font-size: 12.5px;
+  color: var(--ink-500, #5b6b62);
+}
+.guide-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.guide-updated {
+  margin-top: 10px;
+}
+@media (max-width: 720px) {
+  .guide-card-foot {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .guide-facts {
+    grid-template-columns: 1fr;
+  }
+}
+
     </style>
     <style>
       .preview-bar {
@@ -1230,6 +1606,7 @@ mark.hl {
           <a href="#cats">活动</a>
           <a href="#list">通知</a>
           <a href="#list">日历</a>
+          <a href="#guides">指南</a>
           <a href="#" id="mine-link" onclick="showMine(); return false">我的</a>
           <a href="#" onclick="downloadIcs(); return false">导出日历</a>
           <a href="#list">关于</a>
@@ -1291,6 +1668,30 @@ mark.hl {
             <span>演示数据 · 非真实活动</span>
           </div>
           <ul class="item-list" id="items"></ul>
+
+      <section class="section" id="guides">
+        <div class="container">
+          <div class="section-head">
+            <h2>办事指南</h2>
+            <a class="more" href="#" onclick="runGuideSearch(''); return false">清空</a>
+          </div>
+          <div class="result-head">
+            <span id="guide-count">共 0 条</span>
+            <span>演示数据 · 以官方公告为准</span>
+          </div>
+          <form class="guide-search" onsubmit="runGuideSearch(document.getElementById('guide-q').value); return false">
+            <input
+              id="guide-q"
+              type="search"
+              placeholder="搜「补办学生证」「成绩单」「报修」…"
+              aria-label="搜索办事指南"
+              oninput="runGuideSearch(this.value)"
+            />
+            <button type="submit">搜索</button>
+          </form>
+          <ul class="guide-list" id="guide-list" style="margin-top: 14px"></ul>
+        </div>
+      </section>
         </div>
       </section>
     </main>
@@ -1433,6 +1834,88 @@ mark.hl {
       }
 
       // ---- 收藏（localStorage；与 apps/web 的 lib/me.ts 同一套 key） ----
+
+      const GUIDES = [
+        {
+          title: "学生证补办",
+          category: "生活",
+          summary: "3 个工作日 · 工本费 10 元 ｜ 大学生活动中心 1 楼服务大厅 3 号窗口",
+          dept: "学生工作部（处）学生事务中心",
+          campus: "九龙湖",
+          venue: "大学生活动中心 1 楼服务大厅 3 号窗口",
+          keywords: "学生证 补办 丢证",
+        },
+        {
+          title: "宿舍报修",
+          category: "生活",
+          summary: "1–2 个工作日 · 免费（人为损坏另计） ｜ 线上报修（宿舍楼下二维码）",
+          dept: "后勤管理处 维修中心",
+          campus: "九龙湖",
+          venue: "线上报修（宿舍楼下二维码）",
+          keywords: "报修 宿舍 维修",
+        },
+        {
+          title: "成绩单与在读证明打印",
+          category: "学业",
+          summary: "当场取 · 中文 5 元/份，英文 10 元/份 ｜ 教务处一楼自助打印机",
+          dept: "教务处 学籍管理科",
+          campus: "四牌楼",
+          venue: "教务处一楼自助打印机",
+          keywords: "成绩单 在读证明 打印",
+        },
+        {
+          title: "校医转诊与医保报销",
+          category: "生活",
+          summary: "3–5 个工作日 · 免费 ｜ 校医院一楼医保窗口",
+          dept: "校医院 医保办",
+          campus: "九龙湖",
+          venue: "校医院一楼医保窗口",
+          keywords: "医保 报销 转诊 校医院",
+        },
+        {
+          title: "心理咨询预约",
+          category: "生活",
+          summary: "预约后 2 个工作日内 · 免费 ｜ 大学生活动中心 4 楼",
+          dept: "心理健康教育中心",
+          campus: "九龙湖",
+          venue: "大学生活动中心 4 楼 402",
+          keywords: "心理咨询 预约 情绪",
+        },
+      ];
+
+      function paintGuides(rows) {
+        const box = document.getElementById("guide-list");
+        document.getElementById("guide-count").textContent = `共 ${rows.length} 条`;
+        box.innerHTML = rows
+          .map(
+            (g) => `
+          <li>
+            <a class="guide-card" href="#guides" onclick="return false">
+              <span class="guide-card-head">
+                <strong>${escapeHtml(g.title)}</strong>
+                <span class="badge badge-kind">${escapeHtml(g.category)}</span>
+              </span>
+              <span class="guide-card-summary">${escapeHtml(g.summary)}</span>
+              <span class="guide-card-foot">
+                <span>${escapeHtml(g.dept)}</span>
+                <span>${escapeHtml(g.campus)} · ${escapeHtml(g.venue)}</span>
+              </span>
+            </a>
+          </li>`,
+          )
+          .join("");
+      }
+
+      function runGuideSearch(raw) {
+        const needle = String(raw || "").trim();
+        const rows = needle
+          ? GUIDES.filter((g) =>
+              [g.title, g.dept, g.venue, g.summary, g.keywords].join(" ").includes(needle),
+            )
+          : GUIDES;
+        paintGuides(rows);
+      }
+
       const FAV_KEY = "nk:fav";
 
       function favIds() {
@@ -1727,6 +2210,7 @@ mark.hl {
 
       renderCats();
       runSearch("");
+      runGuideSearch("");
 
       // 截图/分享用：?q=讲座 直接带上搜索词并展开建议面板
       const preset = new URLSearchParams(location.search).get("q");

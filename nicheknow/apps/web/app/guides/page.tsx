@@ -1,0 +1,157 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CAMPUSES, CATEGORIES } from "@nicheknow/shared";
+import { getGuides } from "@/lib/guides";
+
+export const metadata: Metadata = {
+  title: "办事指南",
+  description: "学生证补办、宿舍报修、成绩单打印、医保报销……东南大学常见办事流程：去哪办、带什么、几步、多久。",
+};
+
+type Params = {
+  q?: string;
+  category?: string;
+  campus?: string;
+  page?: string;
+};
+
+const CATEGORY_NAME = new Map(CATEGORIES.map((c) => [c.slug, c.name]));
+const CAMPUS_NAME = new Map(CAMPUSES.map((c) => [c.slug, c.name]));
+
+function chipHref(params: Params, patch: Partial<Params>): string {
+  const next = { ...params, ...patch, page: undefined };
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(next)) {
+    if (v) qs.set(k, String(v));
+  }
+  const s = qs.toString();
+  return s ? `/guides?${s}` : "/guides";
+}
+
+export default async function GuidesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Params>;
+}) {
+  const sp = await searchParams;
+  const q = (sp.q ?? "").trim();
+  const category = CATEGORIES.some((c) => c.slug === sp.category) ? sp.category : undefined;
+  const campus = CAMPUSES.some((c) => c.slug === sp.campus) ? sp.campus : undefined;
+  const page = Math.max(1, Number(sp.page ?? "1") || 1);
+
+  const result = await getGuides({ q, category, campus, page, pageSize: 10 });
+  const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
+
+  return (
+    <div className="container">
+      <div className="page-head">
+        <h1 className="page-title">办事指南</h1>
+        <p className="page-lede">
+          去哪办、带什么、几步能办完、要花多少钱——把学校通知里没写清楚的那部分补上。
+        </p>
+        <form className="guide-search" action="/guides" method="get">
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="搜「补办学生证」「成绩单」…"
+            aria-label="搜索办事指南"
+          />
+          <button type="submit">搜索</button>
+        </form>
+      </div>
+
+      <div className="filters">
+        <span className="label">分类</span>
+        <Link className="chip" data-on={!category} href={chipHref(sp, { category: undefined })}>
+          全部
+        </Link>
+        {CATEGORIES.map((c) => (
+          <Link
+            key={c.slug}
+            className="chip"
+            data-on={category === c.slug}
+            href={chipHref(sp, { category: category === c.slug ? undefined : c.slug })}
+          >
+            {c.name}
+          </Link>
+        ))}
+      </div>
+
+      <div className="filters">
+        <span className="label">校区</span>
+        <Link className="chip" data-on={!campus} href={chipHref(sp, { campus: undefined })}>
+          全部
+        </Link>
+        {CAMPUSES.map((c) => (
+          <Link
+            key={c.slug}
+            className="chip"
+            data-on={campus === c.slug}
+            href={chipHref(sp, { campus: campus === c.slug ? undefined : c.slug })}
+          >
+            {c.name}
+          </Link>
+        ))}
+      </div>
+
+      <div className="result-head">
+        <span>
+          共 {result.total} 条{q ? ` · 关键词「${q}」` : ""}
+        </span>
+        <span>
+          第 {page} / {totalPages} 页
+        </span>
+      </div>
+
+      {result.items.length > 0 ? (
+        <ul className="guide-list">
+          {result.items.map((guide) => (
+            <li key={guide.id}>
+              <Link className="guide-card" href={`/guides/${guide.slug}`}>
+                <span className="guide-card-head">
+                  <strong>{guide.title}</strong>
+                  <span className="badge badge-kind">{CATEGORY_NAME.get(guide.category) ?? ""}</span>
+                </span>
+                <span className="guide-card-summary">{guide.summary}</span>
+                <span className="guide-card-foot">
+                  <span>{guide.dept}</span>
+                  <span>
+                    {CAMPUS_NAME.get(guide.campus) ?? ""}
+                    {guide.venue ? ` · ${guide.venue}` : ""}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="empty">
+          <strong>还没有「{q}」相关的办事指南</strong>
+          <p>
+            指南来自学校公开的办事流程，欢迎
+            <Link href="/report" style={{ color: "var(--green-700)" }}>
+              提交你遇到的流程
+            </Link>
+            ，我们会补上。
+          </p>
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <div className="filters" style={{ marginTop: 24 }}>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+            <Link
+              key={p}
+              className="chip"
+              data-on={p === page}
+              href={chipHref(sp, { page: String(p) })}
+            >
+              {p}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
