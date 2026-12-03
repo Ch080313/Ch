@@ -312,3 +312,94 @@ export async function downloadFeedIcs(): Promise<boolean> {
     return false;
   }
 }
+
+// ---- 申诉（条目被隐藏/下线后的申辩） ----
+
+const APPEAL_KEY = "nk:appeals";
+
+export interface AppealView {
+  id: string;
+  itemId: string;
+  itemTitle: string;
+  reason: string;
+  evidence: string;
+  status: "pending" | "accepted" | "rejected" | string;
+  resolutionNote: string;
+  createdAt?: string | null;
+  handledAt?: string | null;
+}
+
+function toAppeal(row: Record<string, unknown>): AppealView {
+  return {
+    id: String(row.id ?? ""),
+    itemId: String(row.item_id ?? row.itemId ?? ""),
+    itemTitle: String(row.item_title ?? row.itemTitle ?? ""),
+    reason: String(row.reason ?? ""),
+    evidence: String(row.evidence ?? ""),
+    status: String(row.status ?? "pending"),
+    resolutionNote: String(row.resolution_note ?? row.resolutionNote ?? ""),
+    createdAt: (row.created_at ?? row.createdAt ?? null) as string | null,
+    handledAt: (row.handled_at ?? row.handledAt ?? null) as string | null,
+  };
+}
+
+export function localAppeals(): AppealView[] {
+  return readLocal<AppealView[]>(APPEAL_KEY, []);
+}
+
+export async function loadAppeals(): Promise<AppealView[]> {
+  const raw = await api<{ items?: Record<string, unknown>[] }>("/v1/me/appeals");
+  const remote = (raw?.items ?? []).map(toAppeal);
+  if (remote.length > 0) return remote;
+  return localAppeals();
+}
+
+export interface AppealResult {
+  ok: boolean;
+  appeal?: AppealView;
+  detail?: string;
+}
+
+/** 提交申诉：失败时把后端的中文原因透出来（理由太短、条目未下线等） */
+export async function submitAppeal(
+  itemId: string,
+  reason: string,
+  evidence = "",
+): Promise<AppealResult> {
+  const clientId = getClientId();
+  if (!clientId) return { ok: false, detail: "浏览器未生成匿名标识，请刷新页面" };
+  try {
+    const res = await fetch(`${API_BASE}/v1/me/appeals`, {
+      method: "POST",
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: {
+        "content-type": "application/json",
+        "X-Client-Id": clientId,
+      },
+      body: JSON.stringify({ item_id: itemId, reason, evidence }),
+    });
+    const payload = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      return { ok: false, detail: String(payload.detail ?? `提交失败（${res.status}）`) };
+    }
+    const view = toAppeal(payload);
+    writeLocal(APPEAL_KEY, [view, ...localAppeals()].slice(0, 50));
+    return { ok: true, appeal: view };
+  } catch {
+    // 后端不可用：本地记一条待同步，交互不中断
+    const view: AppealView = {
+      id: `local-${Date.now().toString(36)}`,
+      itemId,
+      itemTitle: itemById(itemId)?.title ?? itemId,
+      reason,
+      evidence,
+      status: "pending",
+      resolutionNote: "",
+      createdAt: new Date().toISOString(),
+      handledAt: null,
+    };
+    writeLocal(APPEAL_KEY, [view, ...localAppeals()].slice(0, 50));
+    return { ok: true, appeal: view };
+  }
+}

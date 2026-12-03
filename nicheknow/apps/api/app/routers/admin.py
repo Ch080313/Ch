@@ -12,16 +12,22 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.admin import AdminUser
+from ..db import appeal_repo
 from ..db import moderation_repo as repo
 from ..db.session import get_session
 from ..schemas import (
     AdminReport,
     AdminReportList,
     AdminStats,
+    AppealList,
+    AppealStats,
     AuditList,
+    ResolveAppealIn,
+    ResolveAppealResult,
     ResolveIn,
     ResolveResult,
 )
+from ..services import appeal as appeal_domain
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -87,8 +93,8 @@ async def list_audit(
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> AuditList:
-    if target_type is not None and target_type not in ("report", "item"):
-        raise HTTPException(status_code=422, detail="target_type 只能是 report 或 item")
+    if target_type is not None and target_type not in ("report", "item", "appeal"):
+        raise HTTPException(status_code=422, detail="target_type 只能是 report、item 或 appeal")
     items, total = await repo.list_audit(
         session, target_type=target_type, target_id=target_id, limit=limit, offset=offset
     )
@@ -99,3 +105,55 @@ async def list_audit(
 async def stats(_: AdminUser, session: SessionDep) -> AdminStats:
     data = await repo.stats(session)
     return AdminStats(**data)
+
+
+# ---- 申诉（被隐藏/下线条目的复核） ----
+
+
+@router.get("/appeals/stats", summary="申诉概览", response_model=AppealStats)
+async def appeal_stats(_: AdminUser, session: SessionDep) -> AppealStats:
+    return await appeal_repo.stats(session)
+
+
+@router.get("/appeals", summary="申诉列表（待处理优先）", response_model=AppealList)
+async def list_appeals(
+    _: AdminUser,
+    session: SessionDep,
+    status_filter: Annotated[str | None, Query(alias="status")] = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> AppealList:
+    if status_filter is not None and status_filter not in appeal_domain.APPEAL_STATUSES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"status 只能是 {' / '.join(appeal_domain.APPEAL_STATUSES)}",
+        )
+    items, total = await appeal_repo.list_appeals(
+        session, status=status_filter, page=page, page_size=page_size
+    )
+    return AppealList(items=items, total=total, page=page, page_size=page_size)
+
+
+@router.post(
+    "/appeals/{appeal_id}/resolve",
+    summary="处理申诉（受理恢复 / 驳回）",
+    response_model=ResolveAppealResult,
+)
+async def resolve_appeal(
+    appeal_id: str,
+    payload: ResolveAppealIn,
+    actor: AdminUser,
+    session: SessionDep,
+) -> ResolveAppealResult:
+    try:
+        return await appeal_repo.resolve(
+            session,
+            appeal_id=appeal_id,
+            action=payload.action,
+            note=payload.note,
+            actor=actor,
+        )
+    except appeal_domain.AppealNotFound:
+        raise HTTPException(status_code=404, detail=f"申诉不存在：{appeal_id}") from None
+    except (appeal_domain.AppealClosed, appeal_domain.RestoreError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None

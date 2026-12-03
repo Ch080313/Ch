@@ -70,7 +70,7 @@ def main() -> int:
         r[0]
         for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
     }
-    check("表数量", len(tables - {"sqlite_sequence"}), 12)  # 第 9 步 audit_logs、第 10 步 guides
+    check("表数量", len(tables - {"sqlite_sequence"}), 13)  # 第 9 步 audit_logs、第 10 步 guides、第 11 步 appeals
     check("含 reports", "reports" in tables, True)
     check("含 notifications", "notifications" in tables, True)
 

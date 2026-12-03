@@ -167,7 +167,7 @@ def main() -> int:
     print("\n[工程约束]")
     schema = (ROOT / "apps" / "api" / "app" / "db" / "schema.sql").read_text(encoding="utf-8")
     check("schema 有 audit_logs", "CREATE TABLE IF NOT EXISTS audit_logs" in schema)
-    check("audit 有 target_type CHECK", "target_type IN ('report', 'item')" in schema)
+    check("audit 有 target_type CHECK", "target_type IN ('report', 'item', 'appeal')" in schema)
     migration = ROOT / "apps" / "api" / "migrations" / "versions" / "0005_audit.py"
     check("迁移 0005 存在", migration.exists())
     check("迁移链正确", 'down_revision = "0004_notifications"' in migration.read_text(encoding="utf-8"))

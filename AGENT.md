@@ -89,6 +89,7 @@ python apps/api/tools/verify_rss.py       # 34 项（RSS 2.0 / Atom 1.0 结构�
 python apps/api/tools/verify_seo.py       # 45 项（sitemap / robots / JSON-LD）
 python apps/api/tools/verify_admin.py     # 57 项（管理口令四态 / 反馈状态机 / 审计 / 后台 SQL）
 python apps/api/tools/verify_guide.py     # 62 项（切行/打分/过滤/摘要/校验/种子/SQL/路由与页面）
+python apps/api/tools/verify_appeal.py    # 61 项（理由校验 / 可申诉状态 / 恢复目标 / 状态机 / 部分唯一索引 / 路由）
 python apps/api/tools/run_verifies.py     # 一次跑完上面全部（每个脚本独立子进程）
 python nicheknow/tools/check_preview_ics.py  # 静态预览的 .ics 生成（需要 node）
 
@@ -182,10 +183,11 @@ pnpm lint && pnpm typecheck
 - 未开始：Meilisearch 真实索引（用户明确暂不接，避免服务器成本）、邮件/微信推送渠道、官网适配器。
 - 已完成（第 9 步，举报处理后台）：`app/services/moderation.py`（纯函数状态机 + 口令判定：`open → handled|rejected`、条目 `draft|published → hidden → removed` 单向收紧、`removed` 终态、审计 id 由 `sha1(actor|target_type|target_id|action|created_at)` 派生可重放）、`app/core/admin.py`（`X-Admin-Token` + `hmac.compare_digest`，未配 `ADMIN_TOKEN` 整组 503）、`app/db/moderation_sql.py` + `moderation_repo.py`（DB / 内存双实现，`UPDATE ... WHERE status = :from_status` 防并发）、`app/routers/admin.py`（`/v1/admin/reports`、`/reports/{id}/resolve`、`/audit`、`/stats`）、`audit_logs` 表 + `0005_audit` 迁移、前端 `/admin`（口令门 + 待处理/已处理/已驳回筛选 + 三动作 + 审计表）；`tools/verify_admin.py` 57 项全过。
 - 已完成（第 10 步，办事指南）：`guides` 表（第 12 张表）+ 种子 10 条 + 迁移 `0006_guides`、`app/services/guide.py`（七档打分：标题 6 / 前缀 2 / 关键词 4 / 部门 2 / 材料 2 / 步骤 1 / 地点 1；`summary` 拼「时长 · 费用 ｜ 地点」；`validate` 校验必填与步骤数，`split_lines` 兼容换行文本与已切好的列表）、`app/db/guide_sql.py` + `guide_repo.py`（只出 `published`）、`app/routers/guides.py`（`/v1/guides`、`/v1/guides/{slug}`）、前端 `/guides` 与 `/guides/[slug]`（步骤时间线 + 材料清单 + 办理信息网格）、预览页「指南」区块；`tools/verify_guide.py` 62 项全过。**注意**：指南内容为演示样例，页面已标注「以官方公告为准」。
-- 下一步候选：官网适配器（60 个来源的真实抓取）、举报后的「申诉」流程、运营看板（来源健康度）、指南与条目互链。
+- 已完成（第 11 步，申诉流程）：`app/services/appeal.py`（纯函数：只有 `hidden`/`removed` 可申诉、`pending → accepted|rejected` 单向、按审计回滚到「被处理前的状态」、理由 10–500 字、`app-` + `sha1(...)[:12]` 可重放 id）、`app/db/appeal_sql.py` + `appeal_repo.py`（部分唯一索引 `idx_appeals_open` 保证同条目同用户仅一条 pending，DB / 内存双实现）、`appeals` 表（第 13 张表）+ 迁移 `0007_appeals`（同时放开 `audit_logs.target_type` 到 `report|item|appeal`）、`app/routers/me.py`（`/v1/me/appeals`）、`app/routers/admin.py`（`/v1/admin/appeals`、`/appeals/{id}/resolve`、`/appeals/stats`）、前端 `/mine` 申诉 tab（表单 + 记录）与 `/admin` 申诉复核区块；`tools/verify_appeal.py` 61 项全过。
+- 下一步候选：官网适配器（60 个来源的真实抓取）、运营看板（来源健康度）、指南与条目互链、申诉超时自动升级。
 - 文档状态：PRD **v1.1**（吸收评审，见其第 0 章）、TECH_DESIGN 已对齐 v1.1、AGENT.md 本节同步。
 - 阻塞项：**机构公众号白名单**（首批 15 个校级 + 25 个院级/社团）尚未确定；公众号内容获取方式（合规 RSS / 授权转载 / 人工录入）需与校方确认。
-- 下一步：**零成本功能**优先——官网适配器、申诉流程、来源健康度看板；Meilisearch 与邮件推送因需要付费服务器/发信额度，暂缓（用户 m02333：能用零成本方式替代就替代，否则跳过）。
+- 下一步：**零成本功能**优先——官网适配器、来源健康度看板、指南互链；Meilisearch 与邮件推送因需要付费服务器/发信额度，暂缓（用户 m02333：能用零成本方式替代就替代，否则跳过）。
 
 ## 12. 文档地图
 

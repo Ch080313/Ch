@@ -23,6 +23,7 @@ SCRIPTS = [
     "verify_seo.py",
     "verify_admin.py",
     "verify_guide.py",
+    "verify_appeal.py",
 ]
 
 

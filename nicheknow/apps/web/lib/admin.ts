@@ -89,3 +89,34 @@ export function resolveReport(
     body: JSON.stringify({ action, note }),
   });
 }
+
+export type AdminAppeal = {
+  id: string;
+  item_id: string;
+  item_title: string;
+  item_status: string;
+  reason: string;
+  evidence: string;
+  status: string;
+  created_at: string | null;
+  handled_at: string | null;
+  handled_by: string | null;
+  resolution_note: string;
+};
+
+export function fetchAppeals(token: string, status?: string): Promise<{ items: AdminAppeal[]; total: number }> {
+  const query = status ? `?status=${encodeURIComponent(status)}` : "";
+  return call(`/admin/appeals${query}`, token);
+}
+
+export function resolveAppeal(
+  token: string,
+  appealId: string,
+  action: "accept" | "reject",
+  note: string,
+): Promise<{ item_status: string; audit_ids: string[] }> {
+  return call(`/admin/appeals/${encodeURIComponent(appealId)}/resolve`, token, {
+    method: "POST",
+    body: JSON.stringify({ action, note }),
+  });
+}

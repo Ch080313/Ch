@@ -103,6 +103,10 @@ docker compose up --build
 | GET | `/v1/admin/stats` | 待办概览（待处理 / 已处理 / 已驳回 / 已隐藏 / 已下架） |
 | GET | `/v1/guides?q=&category=&campus=&page=&page_size=` | 办事指南列表（关键词 + 分类 + 校区，只出已发布） |
 | GET | `/v1/guides/{slug}` | 办事指南详情（步骤 / 材料 / 时间 / 费用），未找到 404 |
+| POST | `/v1/me/appeals` | 提交申诉（仅 hidden / removed 条目，理由 10–500 字） |
+| GET | `/v1/me/appeals` | 我的申诉（匿名标识下的全部记录） |
+| GET | `/v1/admin/appeals?status=` | 后台申诉列表（待处理置顶） |
+| POST | `/v1/admin/appeals/{id}/resolve` | 受理（恢复条目）/ 驳回，写审计 |
 
 个人向接口用**匿名访客标识**：浏览器首次访问生成 UUID 存 `localStorage["nk:client"]`，之后每个请求带
 `X-Client-Id` 头；服务端用 `sha1(client_id)` 派生不可反推的 `user_id`，不写 cookie、不采集设备指纹（PRD §8.4）。
@@ -269,4 +273,28 @@ uvicorn app.main:app --reload --port 8000
 ```bash
 # 单跑（本机离线可跑）
 python tools\verify_guide.py
+```
+
+
+## 15. 申诉流程（第 11 步）
+
+举报处理是管理员单方面的动作，被处理方应当有申辩的机会——所以补上「举报 → 处理 → 申诉 → 复核」的闭环。
+
+- **谁能申诉**：只有条目处于 `hidden`（已隐藏）或 `removed`（已下架）时才能提交；`published` 的条目没人拦你，不需要申诉。
+- **流转**：`pending` 只能出边到 `accepted` / `rejected`，出边后再处理返回 409；同一条目同一用户只允许一条
+  `pending`（`appeals` 表的部分唯一索引 `idx_appeals_open` 兜底）。
+- **恢复到哪**：受理时按审计日志里「被隐藏/下线之前的真实状态」回滚（`hidden → published`，
+  `removed → hidden|published`），取不到历史时保守处理（`hidden → published`、`removed → hidden`）。不做「一律恢复 published」。
+- **理由校验**：10–500 字（`app/services/appeal.py` 的 `validate_reason`），太短敷衍、太长当留言板都不行。
+- **审计**：受理写两条（申诉 + 条目），驳回写一条；`audit_logs.target_type` 扩展为 `report|item|appeal`。
+- **接口**：
+  - 用户侧 `POST /v1/me/appeals`（`X-Client-Id` 匿名标识）、`GET /v1/me/appeals`
+  - 后台 `GET /v1/admin/appeals?status=`、`POST /v1/admin/appeals/{id}/resolve`、`GET /v1/admin/appeals/stats`
+- **页面**：`/mine` 的「申诉」tab（提交表单 + 我的申诉记录）、`/admin` 的「申诉复核」区块（受理 / 驳回）。
+- **自检**：`python tools\verify_appeal.py`（61 项：理由校验、可申诉状态、恢复目标、id 可重放、
+  状态机、SQL 在 sqlite 上真执行、部分唯一索引拒绝重复、路由与页面断言）。
+
+```bash
+# 单跑（本机离线可跑）
+python tools\verify_appeal.py
 ```

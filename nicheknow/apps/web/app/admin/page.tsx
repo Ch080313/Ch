@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   clearToken,
+  fetchAppeals,
   fetchAudit,
   fetchReports,
   fetchStats,
   loadToken,
+  resolveAppeal,
   resolveReport,
   saveToken,
+  type AdminAppeal,
   type AdminReport,
   type AuditLog,
 } from "@/lib/admin";
@@ -56,6 +59,7 @@ export default function AdminPage() {
   const [reports, setReports] = useState<AdminReport[]>([]);
   const [stats, setStats] = useState<Record<string, number>>({});
   const [audit, setAudit] = useState<AuditLog[]>([]);
+  const [appeals, setAppeals] = useState<AdminAppeal[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [toast, setToast] = useState("");
@@ -72,10 +76,16 @@ export default function AdminPage() {
     async (status: string) => {
       setError("");
       try {
-        const [list, s, a] = await Promise.all([fetchReports(token, status), fetchStats(token), fetchAudit(token)]);
+        const [list, s, a, pendingAppeals] = await Promise.all([
+          fetchReports(token, status),
+          fetchStats(token),
+          fetchAudit(token),
+          fetchAppeals(token, "pending"),
+        ]);
         setReports(list.items);
         setStats(s);
         setAudit(a.items);
+        setAppeals(pendingAppeals.items);
         setAuthed(true);
       } catch (err) {
         setAuthed(false);
@@ -98,6 +108,29 @@ export default function AdminPage() {
     try {
       const res = await resolveReport(token, report.id, action, note.trim());
       setToast(`已处理：条目状态 → ${ITEM_STATUS_LABEL[res.item_status] ?? res.item_status}`);
+      await reload(tab);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "处理失败");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function handleAppeal(appeal: AdminAppeal, action: "accept" | "reject") {
+    const note = window.prompt(
+      action === "accept" ? "受理理由（写进审计日志）" : "驳回理由（写进审计日志）",
+      "",
+    );
+    if (note === null) return;
+    setBusy(appeal.id);
+    setError("");
+    try {
+      const res = await resolveAppeal(token, appeal.id, action, note.trim());
+      setToast(
+        action === "accept"
+          ? `已受理：条目状态 → ${ITEM_STATUS_LABEL[res.item_status] ?? res.item_status}`
+          : "已驳回申诉",
+      );
       await reload(tab);
     } catch (err) {
       setError(err instanceof Error ? err.message : "处理失败");
@@ -226,6 +259,54 @@ export default function AdminPage() {
         ))}
       </ul>
 
+      <h2 className="admin-subtitle">申诉复核（待处理 {appeals.length} 条）</h2>
+      <ul className="admin-list">
+        {appeals.length === 0 && <li className="empty-state">没有待处理的申诉</li>}
+        {appeals.map((appeal) => (
+          <li key={appeal.id} className="admin-row">
+            <div className="admin-row-main">
+              <div className="admin-row-title">
+                <span className="badge badge-cat">申诉</span>
+                <Link href={`/item/${appeal.item_id}`} target="_blank">
+                  {appeal.item_title || appeal.item_id}
+                </Link>
+                <span className="admin-meta">
+                  条目{ITEM_STATUS_LABEL[appeal.item_status] ?? appeal.item_status} · 待复核
+                </span>
+              </div>
+              <p className="admin-detail">{appeal.reason}</p>
+              {appeal.evidence && (
+                <p className="admin-meta">
+                  证据：
+                  <a href={appeal.evidence} target="_blank" rel="noreferrer noopener">
+                    {appeal.evidence}
+                  </a>
+                </p>
+              )}
+              <p className="admin-meta">
+                {appeal.created_at} · {appeal.id}
+              </p>
+            </div>
+            <div className="admin-actions">
+              <button
+                className="btn btn-ghost"
+                disabled={busy === appeal.id}
+                onClick={() => void handleAppeal(appeal, "accept")}
+              >
+                受理恢复
+              </button>
+              <button
+                className="btn btn-danger"
+                disabled={busy === appeal.id}
+                onClick={() => void handleAppeal(appeal, "reject")}
+              >
+                驳回
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+
       <h2 className="admin-subtitle">审计日志（最近 20 条）</h2>
       <table className="admin-table">
         <thead>
@@ -252,7 +333,8 @@ export default function AdminPage() {
               <td>{row.actor}</td>
               <td>{row.action}</td>
               <td>
-                {row.target_type === "item" ? "条目" : "反馈"} {row.target_id}
+                {row.target_type === "item" ? "条目" : row.target_type === "appeal" ? "申诉" : "反馈"}{" "}
+                {row.target_id}
               </td>
               <td>
                 {row.from_status ?? "—"} → {row.to_status ?? "—"}

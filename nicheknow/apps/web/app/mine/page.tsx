@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 
 import { ItemCard } from "@/components/item-card";
 import {
   downloadFeedIcs,
+  loadAppeals,
   loadFavorites,
   loadNotifications,
   loadSubscriptions,
@@ -13,19 +14,22 @@ import {
   markNotificationRead,
   removeSubscription,
   runReminders,
+  submitAppeal,
+  type AppealView,
   type FavoriteView,
   type NotificationView,
   type ReportView,
   type SubscriptionView,
 } from "@/lib/me";
 
-type Tab = "favorites" | "reminders" | "subscriptions" | "reports";
+type Tab = "favorites" | "reminders" | "subscriptions" | "reports" | "appeals";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "favorites", label: "我的收藏" },
   { key: "reminders", label: "提醒" },
   { key: "subscriptions", label: "我的订阅" },
   { key: "reports", label: "反馈记录" },
+  { key: "appeals", label: "申诉" },
 ];
 
 const REASON_LABEL: Record<string, string> = {
@@ -42,15 +46,26 @@ export default function MinePage() {
   const [subscriptions, setSubscriptions] = useState<SubscriptionView[]>([]);
   const [reports, setReports] = useState<ReportView[]>([]);
   const [notifications, setNotifications] = useState<NotificationView[]>([]);
+  const [appeals, setAppeals] = useState<AppealView[]>([]);
+  const [appealItem, setAppealItem] = useState("");
+  const [appealReason, setAppealReason] = useState("");
+  const [appealEvidence, setAppealEvidence] = useState("");
+  const [appealHint, setAppealHint] = useState("");
   const [ready, setReady] = useState(false);
   const [hint, setHint] = useState("");
 
   const refresh = async () => {
-    const [fav, subs, notes] = await Promise.all([loadFavorites(), loadSubscriptions(), loadNotifications()]);
+    const [fav, subs, notes, appealRows] = await Promise.all([
+      loadFavorites(),
+      loadSubscriptions(),
+      loadNotifications(),
+      loadAppeals(),
+    ]);
     setFavorites(fav);
     setSubscriptions(subs);
     setReports(localReports());
     setNotifications(notes);
+    setAppeals(appealRows);
     setReady(true);
   };
 
@@ -84,6 +99,22 @@ export default function MinePage() {
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, status: "read" } : n)));
   };
 
+  const sendAppeal = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!appealItem.trim() || !appealReason.trim()) {
+      setAppealHint("请填写条目编号与申诉理由");
+      return;
+    }
+    const result = await submitAppeal(appealItem.trim(), appealReason.trim(), appealEvidence.trim());
+    setAppealHint(result.ok ? "已提交，等待复核" : (result.detail ?? "提交失败"));
+    if (result.ok) {
+      setAppealItem("");
+      setAppealReason("");
+      setAppealEvidence("");
+      setAppeals(await loadAppeals());
+    }
+  };
+
   return (
     <div className="container page">
       <header className="page-head">
@@ -112,7 +143,9 @@ export default function MinePage() {
                   ? notifications.filter((n) => n.status !== "read").length
                   : item.key === "subscriptions"
                     ? subscriptions.length
-                    : reports.length}
+                    : item.key === "appeals"
+                      ? appeals.length
+                      : reports.length}
             </span>
           </button>
         ))}
@@ -250,7 +283,84 @@ export default function MinePage() {
         </section>
       )}
 
-      {!ready && <p className="muted small">加载中…</p>}
-    </div>
+      {tab === "appeals" && (
+        <section aria-label="我的申诉">
+          <form className="report-form" onSubmit={sendAppeal} style={{ marginBottom: 18 }}>
+            <p className="muted small">
+              条目被隐藏或下线后，可以在 7 天内提交一次申诉。请说明为什么应当恢复，附上能自证的链接更好。
+            </p>
+            <label className="field">
+              <span>条目编号</span>
+              <input
+                value={appealItem}
+                onChange={(event) => setAppealItem(event.target.value)}
+                placeholder="例如 evt-1004"
+                required
+              />
+            </label>
+            <label className="field">
+              <span>申诉理由（10–500 字）</span>
+              <textarea
+                rows={4}
+                value={appealReason}
+                onChange={(event) => setAppealReason(event.target.value)}
+                placeholder="这条信息由学院官方发布，时间地点经核实无误……"
+                required
+              />
+            </label>
+            <label className="field">
+              <span>证据链接（可选）</span>
+              <input
+                value={appealEvidence}
+                onChange={(event) => setAppealEvidence(event.target.value)}
+                placeholder="https://…"
+              />
+            </label>
+            <button type="submit" className="btn btn-primary">
+              提交申诉
+            </button>
+            {appealHint && (
+              <span className="sub-hint" role="status">
+                {appealHint}
+              </span>
+            )}
+          </form>
+
+          {appeals.length === 0 ? (
+            <div className="empty-state">
+              <p>还没有申诉记录。</p>
+              <p className="muted">只有被隐藏或下线的条目才能申诉，处理结果会在这里显示。</p>
+            </div>
+          ) : (
+            <ul className="sub-list">
+              {appeals.map((appeal) => (
+                <li key={appeal.id} className="sub-row" data-unread={appeal.status === "pending"}>
+                  <div>
+                    <p className="sub-title">
+                      {appeal.itemTitle || appeal.itemId}
+                      <span className="badge badge-status">
+                        {appeal.status === "pending" ? "待复核" : appeal.status === "accepted" ? "已受理" : "已驳回"}
+                      </span>
+                    </p>
+                    <p className="muted small">{appeal.reason}</p>
+                    {appeal.resolutionNote && (
+                      <p className="muted small">处理说明：{appeal.resolutionNote}</p>
+                    )}
+                    <p className="muted small">
+                      申诉编号 {appeal.id}
+                      {appeal.createdAt ? ` · ${appeal.createdAt.slice(0, 16).replace("T", " ")}` : ""}
+                    </p>
+                  </div>
+                  <Link className="btn btn-ghost" href={`/item/${appeal.itemId}`}>
+                    查看条目
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {!ready && <p className="muted small">加载中…</p>}    </div>
   );
 }

@@ -8,9 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.identity import ClientId
-from ..db import user_repo
+from ..db import appeal_repo, user_repo
 from ..db.session import get_session
 from ..schemas import (
+    Appeal,
+    AppealIn,
+    AppealList,
     FavoriteList,
     FavoriteState,
     MeSummary,
@@ -24,6 +27,7 @@ from ..schemas import (
     SubscriptionList,
 )
 from ..services import reminder
+from ..services import appeal as appeal_domain
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -167,3 +171,44 @@ async def read_notification(client_id: ClientId, notification_id: str, session: 
 async def run_notifications(client_id: ClientId, session: Session) -> dict[str, object]:
     result = await reminder.run_digest(session)
     return result
+
+
+# ---- 申诉（条目被隐藏/下线后的申辩） ----
+
+
+@router.post(
+    "/appeals",
+    response_model=Appeal,
+    status_code=status.HTTP_201_CREATED,
+    summary="对已隐藏/下线的条目提交申诉",
+)
+async def create_appeal(
+    client_id: ClientId, payload: AppealIn, session: Session
+) -> Appeal:
+    user_id = user_repo.client_user_id(client_id)
+    try:
+        row = await appeal_repo.create_appeal(
+            session,
+            user_id=user_id,
+            client_id=client_id,
+            item_id=payload.item_id,
+            reason=payload.reason,
+            evidence=payload.evidence,
+        )
+    except appeal_domain.AppealNotFound as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except appeal_domain.AppealBlocked as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
+    return row
+
+
+@router.get("/appeals", response_model=AppealList, summary="我的申诉")
+async def list_my_appeals(
+    client_id: ClientId, session: Session, page: int = 1, page_size: int = 20
+) -> AppealList:
+    user_id = user_repo.client_user_id(client_id)
+    return await appeal_repo.list_for_user(
+        session, user_id=user_id, page=max(page, 1), page_size=min(max(page_size, 1), 100)
+    )

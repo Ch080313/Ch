@@ -155,7 +155,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     id          TEXT PRIMARY KEY,
     actor       TEXT NOT NULL,
     action      TEXT NOT NULL,
-    target_type TEXT NOT NULL CHECK (target_type IN ('report', 'item')),
+    target_type TEXT NOT NULL CHECK (target_type IN ('report', 'item', 'appeal')),
     target_id   TEXT NOT NULL,
     from_status TEXT,
     to_status   TEXT,
@@ -192,3 +192,26 @@ CREATE TABLE IF NOT EXISTS guides (
 
 CREATE INDEX IF NOT EXISTS idx_guides_category ON guides (category, status);
 CREATE INDEX IF NOT EXISTS idx_guides_campus ON guides (campus, status);
+
+
+-- 申诉（第 11 步）：被隐藏 / 下线的条目可以申辩一次，管理员受理或驳回
+-- handled_at / handled_by / resolution_note 记录处理痕迹；reason 10–500 字由服务层校验
+CREATE TABLE IF NOT EXISTS appeals (
+    id              TEXT PRIMARY KEY,
+    item_id         TEXT NOT NULL REFERENCES items (id) ON DELETE CASCADE,
+    report_id       TEXT,
+    client_id       TEXT NOT NULL,
+    user_id         TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    reason          TEXT NOT NULL,
+    evidence        TEXT NOT NULL DEFAULT '',
+    status          TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'rejected')),
+    created_at      TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00',
+    handled_at      TEXT,
+    handled_by      TEXT,
+    resolution_note TEXT NOT NULL DEFAULT ''
+);
+
+-- 同一条目同一用户只能有一条待处理申诉（部分唯一索引，PostgreSQL / SQLite 均支持）
+CREATE UNIQUE INDEX IF NOT EXISTS idx_appeals_open ON appeals (item_id, user_id) WHERE status = 'pending';
+CREATE INDEX IF NOT EXISTS idx_appeals_user ON appeals (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_appeals_status ON appeals (status, created_at DESC);

@@ -213,7 +213,7 @@ class AuditLog(BaseModel):
     id: str
     actor: str
     action: str
-    target_type: Literal["report", "item"]
+    target_type: Literal["report", "item", "appeal"]
     target_id: str
     from_status: str | None = None
     to_status: str | None = None
@@ -268,4 +268,55 @@ class GuideList(BaseModel):
     page: int = 1
     page_size: int = 20
     query: str = ""
+
+
+# ---------------------------------------------------------------- 申诉
+
+AppealStatus = Literal["pending", "accepted", "rejected"]
+
+
+class AppealIn(BaseModel):
+    """提交申诉：说清楚为什么该恢复，附上能自证的链接更好。"""
+
+    reason: str
+    evidence: str = ""
+
+
+class Appeal(BaseModel):
+    id: str
+    item_id: str
+    item_title: str = ""
+    item_status: str = "published"
+    report_id: str | None = None
+    reason: str
+    evidence: str = ""
+    status: AppealStatus = "pending"
+    created_at: str | None = None
+    handled_at: str | None = None
+    handled_by: str | None = None
+    resolution_note: str = ""
+
+
+class AppealList(BaseModel):
+    items: list[Appeal] = []
+    total: int = 0
+    page: int = 1
+    page_size: int = 20
+
+
+class ResolveAppealIn(BaseModel):
+    action: Literal["accept", "reject"]
+    note: str = ""
+
+
+class ResolveAppealResult(BaseModel):
+    appeal: Appeal
+    item_status: str
+    audit_ids: list[str] = []
+
+
+class AppealStats(BaseModel):
+    pending_appeals: int = 0
+    accepted_appeals: int = 0
+    rejected_appeals: int = 0
 
