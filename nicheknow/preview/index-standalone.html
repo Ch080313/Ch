@@ -1,0 +1,1740 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>泥车知道 · 静态预览</title>
+    <!-- 直接复用 Next 应用的样式，保证预览与真实页面同源 -->
+    <style>
+:root {
+  --green-900: #0b5d3b;
+  --green-800: #0f6b45;
+  --green-700: #127a4b;
+  --green-600: #2e8b57;
+  --green-050: #e7f1ea;
+  --gold: #e8b23a;
+  --gold-050: #fdf6e3;
+  --bg: #fafbf7;
+  --ink: #1c2b22;
+  --muted: #5b6b61;
+  --line: #dce7de;
+  --white: #ffffff;
+  /* 品牌色阶别名：黄（#E8B23A）绿（#0B5D3B）两色，组件统一引用变量，
+     换 VI 时只改这一处（PRD §6.2 / §6.14） */
+  --green-100: #d7e9de;
+  --green-200: #cfe2d6;
+  --green-300: #a6d3b8;
+  --green-400: #7bb894;
+  --green-500: #4a9a6c;
+  --gold-100: #fdf3dc;
+  --gold-400: #e8b23a;
+  --gold-500: #d29a1f;
+  --ink-500: #5b6b62;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(11, 93, 59, 0.06), 0 8px 24px rgba(11, 93, 59, 0.06);
+  --font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC",
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.container {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---------- 顶栏 ---------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(250, 251, 247, 0.92);
+  backdrop-filter: saturate(140%) blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header::after {
+  content: "";
+  display: block;
+  height: 2px;
+  background: linear-gradient(90deg, var(--green-900), var(--gold) 55%, var(--green-700));
+  opacity: 0.55;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 68px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.seal {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--green-900);
+  color: var(--green-900);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: var(--white);
+  box-shadow: inset 0 0 0 2px var(--white), inset 0 0 0 3px var(--green-050);
+}
+
+.seal small {
+  display: block;
+  font-size: 7px;
+  letter-spacing: 0.14em;
+  color: var(--green-700);
+}
+
+/* 正式校徽图片（NEXT_PUBLIC_SEU_MARK 指向 VI 授权文件时启用） */
+.seal-img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brand-uni {
+  font-size: 13px;
+  color: var(--green-900);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.main-nav {
+  display: flex;
+  gap: 4px;
+  margin-left: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.main-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.main-nav a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.main-nav a:hover {
+  color: var(--green-900);
+  background: var(--green-050);
+}
+
+.main-nav a[aria-current="page"] {
+  color: var(--green-900);
+  background: var(--green-050);
+  font-weight: 600;
+}
+
+.wordmark {
+  margin-left: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--green-900);
+  white-space: nowrap;
+}
+
+.wordmark .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: inline-block;
+  margin-left: 2px;
+  align-self: flex-end;
+  margin-bottom: 5px;
+}
+
+/* ---------- 首页 hero ---------- */
+
+.hero {
+  padding: 56px 0 36px;
+  background-image: radial-gradient(circle at 15% 0%, rgba(232, 178, 58, 0.1), transparent 45%),
+    radial-gradient(circle at 85% 10%, rgba(11, 93, 59, 0.1), transparent 50%);
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--green-700);
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 999px;
+  padding: 4px 12px;
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(26px, 3.6vw, 38px);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--green-900);
+}
+
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(180deg, transparent 62%, rgba(232, 178, 58, 0.45) 62%);
+}
+
+.hero p {
+  margin: 0 0 24px;
+  color: var(--muted);
+  max-width: 620px;
+}
+
+/* ---------- 搜索框 ---------- */
+
+.search-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--white);
+  border: 2px solid var(--green-900);
+  border-radius: 999px;
+  padding: 6px 6px 6px 18px;
+  box-shadow: var(--shadow);
+  max-width: 720px;
+}
+
+.search-form:focus-within {
+  box-shadow: 0 0 0 4px rgba(232, 178, 58, 0.35);
+}
+
+.search-form input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 15px;
+  color: var(--ink);
+  padding: 8px 0;
+}
+
+.search-form input::placeholder {
+  color: #93a49a;
+}
+
+.search-form button {
+  border: 0;
+  cursor: pointer;
+  background: var(--green-900);
+  color: #fff;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-weight: 600;
+  transition: background 0.15s ease;
+}
+
+.search-form button:hover {
+  background: var(--green-700);
+}
+
+/* ---------- 搜索建议下拉 ---------- */
+
+.search-wrap {
+  position: relative;
+  max-width: 720px;
+}
+
+.search-wrap .search-form {
+  max-width: none;
+}
+
+.suggest-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--white);
+  border: 1px solid #d8e3da;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(11, 93, 59, 0.16);
+}
+
+.suggest-panel li {
+  margin: 0;
+}
+
+.suggest-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggest-item[data-active="true"] {
+  background: #e7f1ea;
+}
+
+.suggest-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggest-kind {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 18px;
+  color: #5f6b64;
+  background: #f1f5f2;
+}
+
+.suggest-kind[data-kind="hot"] {
+  color: #8a6212;
+  background: #fbf1d8;
+}
+
+.suggest-kind[data-kind="category"] {
+  color: #0b5d3b;
+  background: #e2efe6;
+}
+
+.suggest-kind[data-kind="campus"] {
+  color: #1f5f6b;
+  background: #e3f1f3;
+}
+
+.suggest-kind[data-kind="recent"] {
+  color: #6b5f8a;
+  background: #ece8f6;
+}
+
+.suggest-hint {
+  padding: 6px 12px 4px;
+  margin-top: 4px;
+  border-top: 1px dashed #e3ebe5;
+  font-size: 11px;
+  color: #93a49a;
+}
+
+.hot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+  align-items: center;
+}
+
+.hot a {
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 999px;
+  padding: 2px 10px;
+  color: var(--green-800);
+}
+
+.hot a:hover {
+  border-color: var(--gold);
+  background: var(--gold-050);
+}
+
+/* ---------- 通用区块 ---------- */
+
+.section {
+  padding: 28px 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--green-900);
+  letter-spacing: 0.01em;
+}
+
+.section-head .more {
+  font-size: 13px;
+  color: var(--green-700);
+}
+
+.section-head .more:hover {
+  color: var(--gold);
+}
+
+.page-title {
+  margin: 0 0 6px;
+  font-size: 28px;
+  color: var(--green-900);
+}
+
+.page-lede {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+.page-head {
+  padding: 40px 0 8px;
+}
+
+/* ---------- 分类卡 ---------- */
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 16px 14px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  border-top: 3px solid var(--green-900);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.cat-card .cat-name {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.cat-card .cat-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.cat-card .cat-count {
+  margin-top: auto;
+  font-size: 12px;
+  color: var(--green-700);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 列表 ---------- */
+
+.item-list {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.item-card:hover {
+  border-color: #bfd6c6;
+  box-shadow: var(--shadow);
+}
+
+.item-title {
+  margin: 6px 0 8px;
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+.item-title a:hover {
+  color: var(--green-700);
+}
+
+.item-summary {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.badge-cat {
+  color: var(--green-900);
+  background: var(--green-050);
+}
+
+.badge-signup {
+  color: #7a5a00;
+  background: var(--gold-050);
+  border-color: rgba(232, 178, 58, 0.55);
+}
+
+.badge-official {
+  color: var(--green-700);
+  border-color: #cfe3d6;
+  background: var(--white);
+}
+
+.badge-campus {
+  color: var(--muted);
+  border-color: var(--line);
+  background: var(--white);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.meta .dot-sep::before {
+  content: "·";
+  margin-right: 10px;
+  color: #b9c9bf;
+}
+
+mark.hl {
+  background: rgba(232, 178, 58, 0.38);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+/* ---------- 筛选 ---------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 16px 0 20px;
+}
+
+.filters .label {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.chip {
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: #bfd6c6;
+  color: var(--green-900);
+}
+
+.chip[data-on="true"] {
+  background: var(--green-900);
+  border-color: var(--green-900);
+  color: #fff;
+}
+
+.result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.empty {
+  border: 1px dashed #c9dbd0;
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty strong {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+/* ---------- 详情 ---------- */
+
+.detail {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 32px clamp(20px, 4vw, 44px);
+  margin-top: 18px;
+}
+
+.detail h1 {
+  margin: 10px 0 14px;
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.35;
+  color: var(--green-900);
+}
+
+.detail .lede {
+  color: var(--muted);
+  font-size: 15px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 28px;
+  margin: 22px 0;
+}
+
+.detail-grid dt {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.detail-grid dd {
+  margin: 0;
+  font-size: 14.5px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--green-900);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--green-700);
+}
+
+.btn-ghost {
+  border-color: var(--line);
+  background: var(--white);
+  color: var(--green-900);
+}
+
+.btn-ghost:hover {
+  border-color: var(--gold);
+}
+
+.notice-strip {
+  margin-top: 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: var(--green-050);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+/* ---------- 日历 ---------- */
+
+.cal {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.cal-head,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.cal-head div {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--line);
+  background: #f6faf7;
+}
+
+.cal-cell {
+  min-height: 92px;
+  padding: 8px 10px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.cal-cell:nth-child(7n) {
+  border-right: 0;
+}
+
+.cal-cell.is-muted {
+  background: #fbfdfb;
+  color: #b8c7be;
+}
+
+.cal-cell .d {
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.cal-events {
+  margin-top: 6px;
+  display: grid;
+  gap: 3px;
+}
+
+.cal-events a {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.35;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--green-050);
+  color: var(--green-900);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 页脚 ---------- */
+
+.site-footer {
+  margin-top: 56px;
+  background: var(--green-900);
+  color: #d7e6dc;
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 28px;
+  padding: 44px 0 30px;
+}
+
+.site-footer h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+
+.site-footer p,
+.site-footer li {
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: #b8d0c2;
+}
+
+.site-footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-footer a {
+  color: #d7e6dc;
+}
+
+.site-footer a:hover {
+  color: var(--gold);
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 14px 0 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #9dbcad;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.footer-brand .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 980px) {
+  .cat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .header-inner {
+    min-height: 60px;
+    gap: 12px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .main-nav {
+    order: 3;
+    width: 100%;
+    margin: 0 0 8px;
+  }
+  .header-inner {
+    flex-wrap: wrap;
+    padding-top: 10px;
+  }
+  .wordmark {
+    font-size: 18px;
+  }
+  .hero {
+    padding: 36px 0 26px;
+  }
+  .cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-inner {
+    grid-template-columns: 1fr;
+    padding-top: 32px;
+  }
+  .search-form button {
+    padding: 10px 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .cat-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero h1 {
+    font-size: 24px;
+  }
+  .cal-cell {
+    min-height: 70px;
+    padding: 6px;
+  }
+}
+
+/* ===== 个人向：收藏 / 订阅 / 举报 / 我的 ===== */
+.muted {
+  color: var(--ink-500, #5b6b62);
+}
+.small {
+  font-size: 12.5px;
+}
+
+.fav-wrap,
+.sub-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--green-200, #cfe2d6);
+  background: #fff;
+  color: var(--green-800, #0b5d3b);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.fav-btn:hover {
+  border-color: var(--green-400, #7bb894);
+  background: var(--green-50, #e7f1ea);
+}
+.fav-btn[data-on="true"] {
+  background: var(--gold-100, #fdf3dc);
+  border-color: var(--gold-400, #e8b23a);
+  color: #8a6400;
+}
+.fav-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.fav-hint,
+.sub-hint {
+  font-size: 12px;
+  color: var(--green-700, #127a4b);
+  animation: hint-in 0.18s ease;
+}
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+.card-fav {
+  margin-left: auto;
+}
+.card-fav .fav-btn {
+  padding: 2px 8px;
+}
+
+.result-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--green-100, #e3eee7);
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.tab {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 10px 4px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  color: var(--ink-500, #5b6b62);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab[data-active="true"] {
+  color: var(--green-800, #0b5d3b);
+  border-bottom-color: var(--gold-500, #e8b23a);
+  font-weight: 600;
+}
+.tab-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--green-50, #e7f1ea);
+  color: var(--green-700, #127a4b);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.sub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-radius: 12px;
+  background: #fff;
+}
+.sub-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.badge-status {
+  background: var(--gold-100, #fdf3dc);
+  color: #8a6400;
+  font-weight: 500;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  border: 1px dashed var(--green-200, #cfe2d6);
+  border-radius: 14px;
+  background: #fff;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.empty-state p {
+  margin: 0;
+}
+
+.report-form {
+  display: grid;
+  gap: 18px;
+  max-width: 720px;
+  background: #fff;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-radius: 14px;
+  padding: 22px;
+}
+.report-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.report-form legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.radio-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.field textarea,
+.field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--green-200, #cfe2d6);
+  border-radius: 10px;
+  font: inherit;
+  background: #fbfcfb;
+  resize: vertical;
+}
+.field textarea:focus,
+.field input:focus {
+  outline: 2px solid var(--green-300, #a6d3b8);
+  outline-offset: 1px;
+  background: #fff;
+}
+.form-error {
+  margin: 0;
+  color: #b3261e;
+  font-size: 13px;
+}
+.report-done {
+  max-width: 640px;
+  background: #fff;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-radius: 14px;
+  padding: 26px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.report-id {
+  color: var(--ink-500, #5b6b62);
+  font-size: 12px;
+}
+
+    </style>
+    <style>
+      .preview-bar {
+        background: #0b5d3b;
+        color: #e7f1ea;
+        font-size: 12px;
+        padding: 6px 0;
+      }
+      .preview-bar .container {
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .preview-bar a {
+        color: #e8b23a;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preview-bar">
+      <div class="container">
+        <span>静态预览 · 无构建依赖 · 交互仅为演示</span>
+        <span>正式版：apps/web（Next.js 15）</span>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#">
+          <span class="seal" aria-hidden="true">SEU<small>1902</small></span>
+          <span class="brand-text">
+            <span class="brand-uni">东南大学 · 信息聚合</span>
+            <span class="brand-sub">Southeast University</span>
+          </span>
+        </a>
+        <nav class="main-nav">
+          <a href="#" aria-current="page">首页</a>
+          <a href="#cats">活动</a>
+          <a href="#list">通知</a>
+          <a href="#list">日历</a>
+          <a href="#" id="mine-link" onclick="showMine(); return false">我的</a>
+          <a href="#" onclick="downloadIcs(); return false">导出日历</a>
+          <a href="#list">关于</a>
+        </nav>
+        <a class="wordmark" href="#">泥车知道<span class="dot"></span></a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <span class="hero-kicker">止于至善 · 信息也该如此</span>
+          <h1>东大的活动与通知，<em>搜一次就够</em></h1>
+          <p>
+            讲座、社团、文体、就业、教务、奖学金、办事指南——12 类信息来自机构公众号与学校官网，
+            按校区、时间、是否需报名筛选，关键词、简称、错别字都能找到。
+          </p>
+
+          <div class="search-wrap">
+            <form class="search-form" onsubmit="event.preventDefault(); pick(document.getElementById('q').value, true);">
+              <input id="q" placeholder="搜索讲座、社团、奖学金、选课…" aria-label="站内搜索"
+                     role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list"
+                     autocomplete="off" oninput="showSuggest()" onfocus="showSuggest()" onkeydown="suggestKey(event)" />
+              <button type="submit">搜索</button>
+            </form>
+            <ul class="suggest-panel" id="suggest" role="listbox" hidden></ul>
+          </div>
+
+          <div class="hot">
+            <span>大家在搜：</span>
+            <a href="#" onclick="quick('讲座'); return false">讲座</a>
+            <a href="#" onclick="quick('奖学金'); return false">奖学金</a>
+            <a href="#" onclick="quick('选课'); return false">选课</a>
+            <a href="#" onclick="quick('校车'); return false">校车</a>
+            <a href="#" onclick="quick('社团'); return false">社团招新</a>
+            <a href="#" onclick="quick('简历'); return false">简历</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="cats">
+        <div class="container">
+          <div class="section-head">
+            <h2>按分类浏览</h2>
+            <a class="more" href="#list">12 个分类</a>
+          </div>
+          <div class="cat-grid" id="cats-grid"></div>
+        </div>
+      </section>
+
+      <section class="section" id="list">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="list-title">最新内容</h2>
+            <a class="more" href="#" onclick="runSearch(''); return false">清空搜索</a>
+          </div>
+          <div class="result-head">
+            <span id="count">共 0 条</span>
+            <span>演示数据 · 非真实活动</span>
+          </div>
+          <ul class="item-list" id="items"></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-inner">
+          <div>
+            <div class="footer-brand">泥车知道<span class="dot"></span></div>
+            <p style="margin-top: 10px">
+              东南大学校园信息聚合。把讲座、社团、文体、就业、教务、奖学金等 12 类信息收拢到一处。
+            </p>
+            <p style="margin-top: 8px">本站为非官方公益项目，与东南大学无隶属关系。</p>
+          </div>
+          <div>
+            <h3>浏览</h3>
+            <ul id="footer-cats"></ul>
+          </div>
+          <div>
+            <h3>说明</h3>
+            <ul>
+              <li><a href="#">关于本站与数据来源</a></li>
+              <li><a href="#">内容更正与下架</a></li>
+              <li><a href="#">隐私与 Cookie</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 泥车知道 · nicheknow.cn</span>
+          <span>内容版权归原作者与发布单位所有，本站仅保留标题、摘要与原文链接</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const CATEGORIES = [
+        ["arts", "文体活动", "晚会、比赛、演出、展览", "#0B5D3B"],
+        ["recruitment", "社团招新", "社团、学生组织、志愿服务", "#127A4B"],
+        ["lectures", "讲座论坛", "学术讲座、人文沙龙、论坛", "#0F6B45"],
+        ["skills", "学习培训", "工作坊、技能培训、朋辈辅导", "#2E8B57"],
+        ["careers", "就业实习", "宣讲会、双选会、实习内推", "#1F7A5C"],
+        ["campus", "校园通知", "校务、后勤、安全、放假安排", "#3F7D5A"],
+        ["research", "科研学术", "项目申报、基金、成果与答辩", "#0B5D3B"],
+        ["departments", "院系动态", "各学院通知、教学安排", "#127A4B"],
+        ["life", "生活服务", "食堂、宿舍、校车、一卡通", "#2E8B57"],
+        ["academics", "学业教务", "选课、考试、成绩、学籍", "#0F6B45"],
+        ["scholarships", "奖助学金", "奖学金、助学金、助学贷款", "#B8860B"],
+        ["services", "办事指南", "证明开具、场馆预约、流程指引", "#3F7D5A"],
+      ];
+
+      const ITEMS = [
+        { id: "evt-1001", title: "人工智能与城市计算：从大模型到城市治理", cat: "lectures", kind: "event", campus: "九龙湖", date: "12月5日 19:00", venue: "教三-105", org: "计算机科学与工程学院", signup: false, official: true, summary: "计算机学院学术讲座，介绍大模型在城市计算中的应用，含提问环节，面向全校师生开放。" },
+        { id: "evt-1002", title: "2027 新年音乐会：梧桐树下", cat: "arts", kind: "event", campus: "四牌楼", date: "12月20日 19:30", venue: "大礼堂", org: "校团委", signup: true, official: true, summary: "校交响乐团与合唱团联合演出，凭学生证入场，座位有限先到先得。" },
+        { id: "evt-1003", title: "百团大战：2026 学生社团招新嘉年华", cat: "recruitment", kind: "event", campus: "九龙湖", date: "12月6日 09:00", venue: "李文正图书馆前广场", org: "学生社团联合会", signup: false, official: true, summary: "全校 120 余个社团集中摆摊，现场可登记加入。" },
+        { id: "evt-1004", title: "简历门诊：秋招最后一公里", cat: "skills", kind: "event", campus: "九龙湖", date: "12月8日 14:00", venue: "大学生活动中心 204", org: "就业指导中心", signup: true, official: true, summary: "一对一简历修改，需提前预约时段，携带纸质简历。" },
+        { id: "evt-1005", title: "华为南京研究所 2027 届校园宣讲会", cat: "careers", kind: "event", campus: "九龙湖", date: "12月10日 18:30", venue: "焦廷标馆报告厅", org: "华为南京研究所", signup: true, official: true, summary: "介绍校招岗位与笔面试流程，现场收简历，面向 2027 届毕业生。" },
+        { id: "ntc-2001", title: "关于 2027 年元旦放假安排及调课的通知", cat: "campus", kind: "notice", campus: "全校", date: "12月1日 发布", venue: "全校", org: "校长办公室", signup: false, official: true, summary: "1 月 1 日至 3 日放假，1 月 4 日正常上课；原 1 月 2 日课程调至 1 月 9 日。" },
+        { id: "ntc-2005", title: "2026-2027 学年第二学期选课工作安排", cat: "academics", kind: "notice", campus: "线上", date: "12月2日 发布", venue: "教务系统", org: "教务处", signup: false, official: true, summary: "第一轮选课 12 月 15 日 12:00 开放，12 月 19 日 12:00 截止。" },
+        { id: "ntc-2006", title: "2025-2026 学年国家奖学金获奖学生名单公示", cat: "scholarships", kind: "notice", campus: "线上", date: "11月27日 发布", venue: "线上公示", org: "学生资助管理中心", signup: false, official: true, summary: "共 236 名学生拟获国家奖学金，公示期 5 个工作日。" },
+        { id: "ntc-2004", title: "冬季校车运行时刻调整及九龙湖—四牌楼班次说明", cat: "life", kind: "notice", campus: "各校区", date: "12月1日 发布", venue: "各校区", org: "后勤管理处", signup: false, official: true, summary: "自 12 月 7 日起执行冬季时刻表，工作日早班提前 10 分钟。" },
+        { id: "ntc-2007", title: "校园一卡通补办与挂失办理指南（2026 版）", cat: "services", kind: "notice", campus: "各校区", date: "11月20日 发布", venue: "各校区卡务中心", org: "信息化建设与管理中心", signup: false, official: true, summary: "挂失可线上办理；补办需携带身份证至卡务中心，工本费 20 元。" },
+        { id: "ntc-2008", title: "李文正图书馆考试周延长开放时间", cat: "life", kind: "notice", campus: "各校区", date: "12月2日 发布", venue: "各校区图书馆", org: "图书馆", signup: false, official: true, summary: "12 月 15 日至 1 月 10 日，九龙湖校区图书馆开放至 23:30。" },
+        { id: "ntc-2003", title: "关于开展 2026-2027 学年第一学期期中教学检查的通知", cat: "departments", kind: "notice", campus: "各院系", date: "11月25日 发布", venue: "各院系", org: "教务处", signup: false, official: true, summary: "第 14-15 周开展期中教学检查，含课堂听课、学生座谈与材料抽查。" },
+      ];
+
+      const catName = (slug) => (CATEGORIES.find((c) => c[0] === slug) || ["", slug])[1];
+
+      function renderCats() {
+        const counts = {};
+        ITEMS.forEach((i) => (counts[i.cat] = (counts[i.cat] || 0) + 1));
+        document.getElementById("cats-grid").innerHTML = CATEGORIES.map(
+          ([slug, name, desc, color]) => `
+          <a class="cat-card" href="#" style="border-top-color:${color}" onclick="filterCat('${slug}'); return false">
+            <span class="cat-name">${name}</span>
+            <span class="cat-desc">${desc}</span>
+            <span class="cat-count">${counts[slug] || 0} 条</span>
+          </a>`,
+        ).join("");
+        document.getElementById("footer-cats").innerHTML = CATEGORIES.slice(0, 6)
+          .map(([slug, name]) => `<li><a href="#" onclick="filterCat('${slug}'); return false">${name}</a></li>`)
+          .join("");
+      }
+
+      function renderItems(rows, q) {
+        const hl = (text) => {
+          if (!q) return text;
+          const esc = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          return text.replace(new RegExp(`(${esc})`, "gi"), '<mark class="hl">$1</mark>');
+        };
+        document.getElementById("count").textContent = `共 ${rows.length} 条`;
+        document.getElementById("items").innerHTML = rows.length
+          ? rows
+              .map(
+                (i) => `
+          <li class="item-card">
+            <div class="badges">
+              <span class="badge badge-cat">${catName(i.cat)}</span>
+              ${i.signup ? '<span class="badge badge-signup">需报名</span>' : ""}
+              ${i.official ? '<span class="badge badge-official">官方来源</span>' : ""}
+              <span class="badge badge-campus">${i.campus}</span>
+            </div>
+            <h3 class="item-title"><a href="#" onclick="return false">${hl(i.title)}</a></h3>
+            <p class="item-summary">${hl(i.summary)}</p>
+            <div class="meta">
+              <span>${i.date}</span>
+              <span class="dot-sep">${i.venue}</span>
+              <span class="dot-sep">${i.org}</span>
+              <span class="card-fav">
+                <button class="fav-btn" type="button" data-on="${favIds().includes(i.id)}" onclick="toggleFav('${i.id}')">${favIds().includes(i.id) ? "★ 已收藏" : "☆ 收藏"}</button>
+              </span>
+            </div>
+          </li>`,
+              )
+              .join("")
+          : `<div class="empty"><strong>没有找到相关内容</strong>试试更换关键词或清空筛选。</div>`;
+      }
+
+      let catFilter = "";
+      let lastRows = ITEMS;
+      let lastQ = "";
+
+      function runSearch(value) {
+        const q = (value ?? document.getElementById("q").value).trim();
+        let rows = ITEMS;
+        if (catFilter) rows = rows.filter((i) => i.cat === catFilter);
+        if (q) {
+          const n = q.toLowerCase();
+          rows = rows.filter((i) =>
+            `${i.title} ${i.summary} ${i.org} ${i.venue}`.toLowerCase().includes(n),
+          );
+        }
+        document.getElementById("list-title").textContent = q
+          ? `“${q}” 的演示结果`
+          : catFilter
+            ? catName(catFilter)
+            : "最新内容";
+        lastRows = rows;
+        lastQ = q;
+        renderItems(rows, q);
+      }
+
+      // ---- 收藏（localStorage；与 apps/web 的 lib/me.ts 同一套 key） ----
+      const FAV_KEY = "nk:fav";
+
+      function favIds() {
+        try {
+          const raw = localStorage.getItem(FAV_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function paintMineCount() {
+        const link = document.getElementById("mine-link");
+        const n = favIds().length;
+        link.textContent = n ? `我的(${n})` : "我的";
+      }
+
+      function toggleFav(id) {
+        const ids = new Set(favIds());
+        if (ids.has(id)) ids.delete(id);
+        else ids.add(id);
+        try {
+          localStorage.setItem(FAV_KEY, JSON.stringify([...ids]));
+        } catch {
+          /* 隐私模式：忽略 */
+        }
+        paintMineCount();
+        renderItems(lastRows, lastQ);
+      }
+
+      function showMine() {
+        const rows = ITEMS.filter((i) => favIds().includes(i.id));
+        document.getElementById("list-title").textContent = `我的收藏（${rows.length}）`;
+        lastRows = rows;
+        lastQ = "";
+        renderItems(rows, "");
+        document.getElementById("list").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      // ---- 日历导出（与后端 app/services/ics.py 的格式一致，纯前端生成） ----
+      function icsEscape(text) {
+        return String(text || "")
+          .replace(/\\/g, "\\\\")
+          .replace(/;/g, "\\;")
+          .replace(/,/g, "\\,")
+          .replace(/\r?\n/g, "\\n");
+      }
+
+      function icsFold(line) {
+        const bytes = new TextEncoder().encode(line);
+        if (bytes.length <= 75) return line;
+        const out = [];
+        let current = "";
+        let used = 0;
+        for (const ch of line) {
+          const size = new TextEncoder().encode(ch).length;
+          const budget = out.length ? 74 : 75;
+          if (current && used + size > budget) {
+            out.push(current);
+            current = ch;
+            used = size;
+          } else {
+            current += ch;
+            used += size;
+          }
+        }
+        if (current) out.push(current);
+        return out.join("\r\n ");
+      }
+
+      function icsLocal(iso) {
+        // 后端存的是 +08:00 的 ISO 字符串，直接取本地时间部分
+        const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(iso || "");
+        return m ? `${m[1]}${m[2]}${m[3]}T${m[4]}${m[5]}00` : null;
+      }
+
+      function buildIcs(rows) {
+        const stamp =
+          new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+        const lines = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//nicheknow//泥车知道//CN",
+          "CALSCALE:GREGORIAN",
+          "METHOD:PUBLISH",
+          "X-WR-CALNAME:泥车知道 · 东南大学",
+          "X-WR-TIMEZONE:Asia/Shanghai",
+          "BEGIN:VTIMEZONE",
+          "TZID:Asia/Shanghai",
+          "BEGIN:STANDARD",
+          "DTSTART:19700101T000000",
+          "TZOFFSETFROM:+0800",
+          "TZOFFSETTO:+0800",
+          "TZNAME:CST",
+          "END:STANDARD",
+          "END:VTIMEZONE",
+        ];
+        for (const row of rows) {
+          const start = icsLocal(row.startsAt);
+          if (!start) continue;
+          const end = icsLocal(row.endsAt) || start.replace(/T(\d{2})(\d{2})/, (_, h, m) => {
+            const total = Number(h) * 60 + Number(m) + 120;
+            return `T${String(Math.floor(total / 60) % 24).padStart(2, "0")}${String(total % 60).padStart(2, "0")}`;
+          });
+          lines.push(
+            "BEGIN:VEVENT",
+            `UID:${row.id}@nicheknow.cn`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART;TZID=Asia/Shanghai:${start}`,
+            `DTEND;TZID=Asia/Shanghai:${end}`,
+            `SUMMARY:${icsEscape(row.title)}`,
+            `DESCRIPTION:${icsEscape(`主办：${row.organizer || "—"}\n原文：${row.sourceUrl || ""}`)}`,
+            `LOCATION:${icsEscape([row.campusName || "", row.venue || ""].filter(Boolean).join(" · "))}`,
+            "STATUS:CONFIRMED",
+            "END:VEVENT",
+          );
+        }
+        lines.push("END:VCALENDAR");
+        return lines.map(icsFold).join("\r\n") + "\r\n";
+      }
+
+      function downloadIcs() {
+        const rows = lastRows && lastRows.length ? lastRows : ITEMS;
+        const text = buildIcs(rows);
+        const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "nicheknow.ics";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      paintMineCount();
+
+      // ---- 搜索建议（与 apps/web/components/search-box.tsx 行为一致） ----
+      const HOT_WORDS = ["讲座", "奖学金", "选课", "校车", "社团招新", "四六级", "简历", "大礼堂"];
+      const KEY_WORDS = ["教务处", "国家奖学金", "助学金", "保研", "志愿者", "招聘会", "开题", "校医院"];
+      const KIND_LABEL = { hot: "热搜", category: "分类", campus: "校区", keyword: "词条", recent: "最近" };
+      // 拼音 → 中文：与后端 app/search/pinyin.py 保持同一份词表（这里只列演示需要的子集）
+      const PINYIN = [
+        ["讲座", "jiangzuo", "jz"],
+        ["奖学金", "jiangxuejin", "jxj"],
+        ["国家奖学金", "guojiajiangxuejin", "gjjxj"],
+        ["助学金", "zhuxuejin", "zxj"],
+        ["九龙湖", "jiulonghu", "jlh"],
+        ["四牌楼", "sipailou", "spl"],
+        ["丁家桥", "dingjiaqiao", "djq"],
+        ["选课", "xuanke", "xk"],
+        ["校车", "xiaoche", "xc"],
+        ["社团招新", "shetuanzhaoxin", "stzx"],
+        ["简历", "jianli", "jl"],
+        ["图书馆", "tushuguan", "tsg"],
+        ["教务处", "jiaowuchu", "jwc"],
+        ["招聘", "zhaopin", "zp"],
+        ["保研", "baoyan", "by"],
+        ["志愿者", "zhiyuanzhe", "zyz"],
+        ["大礼堂", "dalitang", "dlt"],
+        ["校医院", "xiaoyiyuan", "xyy"],
+        ["体测", "tice", "tc"],
+        ["军训", "junxun", "jx"],
+      ];
+      const SUGGEST_POOL = (() => {
+        const out = [];
+        const seen = new Set();
+        const add = (text, kind) => {
+          if (text && !seen.has(text)) {
+            seen.add(text);
+            out.push({ text, kind });
+          }
+        };
+        HOT_WORDS.forEach((t) => add(t, "hot"));
+        CATEGORIES.forEach(([, name]) => add(name, "category"));
+        [...new Set(ITEMS.map((i) => i.campus))].forEach((c) => add(c, "campus"));
+        KEY_WORDS.forEach((t) => add(t, "keyword"));
+        return out;
+      })();
+
+      let suggestRows = [];
+      let suggestActive = -1;
+
+      function matchSuggest(value) {
+        const kw = value.trim().toLowerCase();
+        if (!kw) return SUGGEST_POOL.slice(0, 8);
+        // 拼音输入（jiangzuo / jz）先还原成中文词条
+        if (/^[a-z0-9]+$/.test(kw)) {
+          const py = PINYIN.filter(([, full, initials]) => full.startsWith(kw) || initials.startsWith(kw))
+            .slice(0, 8)
+            .map(([text]) => ({ text, kind: "keyword" }));
+          if (py.length) return py;
+        }
+        const starts = SUGGEST_POOL.filter((s) => s.text.toLowerCase().startsWith(kw));
+        const contains = SUGGEST_POOL.filter(
+          (s) => !s.text.toLowerCase().startsWith(kw) && s.text.toLowerCase().includes(kw),
+        );
+        const titles = ITEMS.filter((i) => i.title.toLowerCase().includes(kw))
+          .slice(0, 2)
+          .map((i) => ({ text: i.title, kind: "keyword" }));
+        return [...starts, ...contains, ...titles].slice(0, 8);
+      }
+
+      function paintSuggest() {
+        const box = document.getElementById("suggest");
+        box.innerHTML =
+          suggestRows
+            .map(
+              (s, i) => `
+          <li role="option" aria-selected="${i === suggestActive}">
+            <button type="button" class="suggest-item" data-active="${i === suggestActive}" data-i="${i}"
+                    onmousedown="event.preventDefault()" onmouseenter="suggestHover(${i})" onclick="pick(this.dataset.text || '')">
+              <span class="suggest-text">${s.text}</span>
+              <span class="suggest-kind" data-kind="${s.kind}">${KIND_LABEL[s.kind] || "词条"}</span>
+            </button>
+          </li>`,
+            )
+            .join("") + `<li class="suggest-hint">↑↓ 选择 · Enter 搜索 · Esc 关闭</li>`;
+        suggestRows.forEach((s, i) => {
+          const btn = box.querySelector(`[data-i="${i}"]`);
+          if (btn) btn.dataset.text = s.text;
+        });
+      }
+
+      function showSuggest() {
+        const input = document.getElementById("q");
+        suggestRows = matchSuggest(input.value);
+        suggestActive = -1;
+        const box = document.getElementById("suggest");
+        if (!suggestRows.length) {
+          box.hidden = true;
+          input.setAttribute("aria-expanded", "false");
+          return;
+        }
+        paintSuggest();
+        box.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+      }
+
+      function hideSuggest() {
+        document.getElementById("suggest").hidden = true;
+        document.getElementById("q").setAttribute("aria-expanded", "false");
+        suggestActive = -1;
+      }
+
+      function suggestHover(i) {
+        suggestActive = i;
+        paintSuggest();
+      }
+
+      function suggestKey(event) {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          if (!suggestRows.length) showSuggest();
+          const step = event.key === "ArrowDown" ? 1 : -1;
+          suggestActive = Math.min(Math.max(suggestActive + step, 0), suggestRows.length - 1);
+          paintSuggest();
+        } else if (event.key === "Enter") {
+          if (!document.getElementById("suggest").hidden && suggestActive >= 0) {
+            event.preventDefault();
+            pick(suggestRows[suggestActive].text);
+          }
+        } else if (event.key === "Escape") {
+          hideSuggest();
+        }
+      }
+
+      document.addEventListener("mousedown", (event) => {
+        if (!event.target.closest(".search-wrap")) hideSuggest();
+      });
+
+      function pick(text) {
+        hideSuggest();
+        const value = (text || "").trim();
+        document.getElementById("q").value = value;
+        if (value) quick(value);
+        else runSearch("");
+      }
+
+      function quick(word) {
+        document.getElementById("q").value = word;
+        runSearch(word);
+        document.getElementById("list").scrollIntoView({ behavior: "smooth" });
+      }
+
+      function filterCat(slug) {
+        catFilter = slug;
+        document.getElementById("q").value = "";
+        runSearch("");
+        document.getElementById("list").scrollIntoView({ behavior: "smooth" });
+      }
+
+      renderCats();
+      runSearch("");
+
+      // 截图/分享用：?q=讲座 直接带上搜索词并展开建议面板
+      const preset = new URLSearchParams(location.search).get("q");
+      if (preset) {
+        document.getElementById("q").value = preset;
+        runSearch(preset);
+        showSuggest();
+      }
+    </script>
+  </body>
+</html>

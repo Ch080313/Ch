@@ -3,6 +3,8 @@ import { CATEGORIES, SITE_NAME } from "@nicheknow/shared";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
+  // 站内接口与页面同源部署时用相对路径；本地开发/分离部署时走 NEXT_PUBLIC_API_BASE
+  const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "";
 
   return (
     <footer className="site-footer">
@@ -41,6 +43,17 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link href="/about#privacy">隐私与 Cookie</Link>
+              </li>
+              <li>
+                {/* 零成本的「推送」：用户丢进任意 RSS 阅读器即可收更新 */}
+                <a href={`${apiBase}/v1/feeds/rss.xml`} type="application/rss+xml">
+                  RSS 订阅
+                </a>
+              </li>
+              <li>
+                <a href={`${apiBase}/v1/feeds/atom.xml`} type="application/atom+xml">
+                  Atom 订阅
+                </a>
               </li>
             </ul>
           </div>

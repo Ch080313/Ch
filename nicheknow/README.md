@@ -19,14 +19,14 @@ nicheknow/
 │  │  ├─ lib/api.ts         统一取数：优先真实 API，1.2s 超时后回落 mock
 │  │  └─ app/globals.css    设计系统（色板、排版、组件、响应式）
 │  └─ api/                  FastAPI 后端
-│     ├─ app/routers/       /v1/categories、/v1/items、/v1/search、/v1/suggest、/v1/recent、/v1/calendar（+ .ics）、/v1/me
+│     ├─ app/routers/       /v1/categories、/v1/items、/v1/search、/v1/suggest、/v1/recent、/v1/calendar（+ .ics）、/v1/feeds（RSS/Atom）、/v1/me
 │     ├─ app/db/            schema.sql、参数化 SQL、仓库层、种子数据、Alembic 迁移
 │     ├─ app/ingest/        采集：合规策略 → 解析 → 分类 → 去重 → 入库
 │     ├─ app/worker.py      采集 worker（run_once / run_forever）
 │     ├─ app/notify.py      提醒任务 CLI（--once / --dry-run / --json）
 │     ├─ app/search/        查询理解、拼音、BM25 + 向量混合检索、建议词、黄金集
 │     ├─ app/services/      检索打分（骨架期）+ ics 日历 + reminder 提醒
-│     ├─ tools/             verify_db / verify_ingest / verify_search / verify_user / verify_calendar / verify_vi
+│     ├─ tools/             verify_db / verify_ingest / verify_search / verify_user / verify_calendar / verify_vi / verify_rss
 │     ├─ migrations/        Alembic：0002_init 复用 schema.sql，0003 匿名访客，0004 提醒表
 │     └─ app/mock.py        14 条演示数据，与前端共用同一套字段
 ├─ packages/shared/         类型、分类枚举、演示数据（前后端单一事实源）
@@ -93,6 +93,8 @@ docker compose up --build
 | GET | `/v1/items/{item_id}.ics` | 单场活动加入日历 |
 | GET | `/v1/me/feed.ics?days=` | 「我的订阅」合并日历（需 `X-Client-Id` 头） |
 | GET / POST | `/v1/me/notifications[/{id}/read][/run]` | 提醒列表、标记已读、手动跑一次提醒任务 |
+| GET | `/v1/feeds/rss.xml?category=&campus=&q=&limit=` | RSS 2.0 订阅源（零成本替代邮件推送，默认 20 条、上限 50） |
+| GET | `/v1/feeds/atom.xml?category=&campus=&q=&limit=` | Atom 1.0 订阅源（字段同上） |
 
 个人向接口用**匿名访客标识**：浏览器首次访问生成 UUID 存 `localStorage["nk:client"]`，之后每个请求带
 `X-Client-Id` 头；服务端用 `sha1(client_id)` 派生不可反推的 `user_id`，不写 cookie、不采集设备指纹（PRD §8.4）。
@@ -116,6 +118,7 @@ python tools\verify_search.py      # 黄金集 + 同义词/错别字 + 拼音 + 
 python tools\verify_user.py        # 匿名身份 + 收藏/订阅/举报 + 内存回落，31 项断言
 python tools\verify_calendar.py    # ICS 转义/折叠/时区 + 日历 SQL + 提醒去重 + notifications 表，94 项断言
 python tools\verify_vi.py          # 校徽组件 / 图标 / PWA 清单 / 品牌色，30 项断言
+python tools\verify_rss.py         # RSS 2.0 / Atom 1.0 结构与转义，34 项断言
 ```
 
 真实数据库（本地 sqlite 起步，生产换 Postgres）：
@@ -173,3 +176,20 @@ python -m app.worker --db dev.db --once            # worker 单轮（--interval 
 - **前端**：详情页「加入日历」、日历页「订阅全部活动 / 导出我的订阅日历」、「我的 → 提醒」可手动生成并标记已读；
   静态预览 `preview/index.html` 的「导出日历」是纯前端生成同一格式的 `.ics`，免装依赖即可体验。
 - **边界**：只做「生成 + 落库」，邮件/微信推送渠道未接；没有订阅时导出接口返回 404 并给出中文提示。
+
+## 11. 订阅源 RSS / Atom（第 7 步）
+
+为什么不接邮件：SMTP 要账号、要发信额度、还容易进垃圾箱——对「想第一时间知道讲座」的用户，
+**RSS 是零成本的等价物**。任何阅读器（Feedly / Inoreader / NetNewsWire / 手机自带）粘一个地址即可。
+
+- **两个出口**：`/v1/feeds/rss.xml`（RSS 2.0）与 `/v1/feeds/atom.xml`（Atom 1.0），
+  都支持 `category` / `campus` / `q` 过滤——「只要九龙湖的讲座」就是
+  `/v1/feeds/rss.xml?category=lectures&campus=jiulonghu`。
+- **为什么手写生成器**：只有两种格式、字段固定，一百多行即可；关键是 XML 转义必须自己兜住
+  （标题里一个 `&` 或 `]]>` 就能让整份 feed 静默解析失败）。`app/services/rss.py` 里
+  `xml()` / `attr()` / `cdata()` 三个函数各管一段，并清掉 XML 1.0 非法控制字符。
+- **空结果返回 200 空 channel**，不返 404：阅读器对 404 的处理普遍不友好（会标成订阅失效）。
+- **发现机制**：`app/layout.tsx` 的 `alternates.types` 让浏览器/阅读器自动发现订阅源，页脚也给了
+  「RSS 订阅 / Atom 订阅」两个入口。
+- **自检**：`python tools\verify_rss.py`（34 项，`xml.etree` 真解析后逐字段比对，含转义、控制字符、
+  空 feed、时间格式）。

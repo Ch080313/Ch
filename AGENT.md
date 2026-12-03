@@ -85,6 +85,7 @@ python apps/api/tools/verify_search.py    # 96 项
 python apps/api/tools/verify_user.py      # 31 项（匿名身份 + 收藏/订阅/举报 + 内存回落）
 python apps/api/tools/verify_calendar.py  # 94 项（ICS 转义/折叠/时区 + 日历 SQL + 提醒去重 + notifications 表）
 python apps/api/tools/verify_vi.py        # 30 项（校徽组件 / 图标 / PWA 清单 / 品牌色）
+python apps/api/tools/verify_rss.py       # 34 项（RSS 2.0 / Atom 1.0 结构与转义）
 python nicheknow/tools/check_preview_ics.py  # 静态预览的 .ics 生成（需要 node）
 
 # 质量（未验证）
@@ -172,10 +173,11 @@ pnpm lint && pnpm typecheck
 - 已推送：`https://github.com/Ch080313/Ch`（最新 `40f6444`，101 个文件；`cc9449a` 合并初始化 README、`810c2f5` 拼音、`40f6444` 收藏/订阅/举报）。本机 DNS 污染 + `github.com:443` 被 RST，推送走 `push_github.py` 的 Git Data API（`api.github.com` 可用；个别文件 base64 会 400，已做 utf8/base64 双编码回退）。
 - 已完成（第 5 步，VI 与品牌）：`components/school-mark.tsx`（`NEXT_PUBLIC_SEU_MARK` 一键换成授权校徽，`onError` 回退字母占位）、`app/icon.svg`（站点图标）、`app/manifest.ts`（PWA 主题色 `#0B5D3B`）、`globals.css` 色板别名收敛到 `:root`、`assets/vi/README.md`（素材规格、替换步骤、合规边界）。
 - 已完成（第 6 步，ICS 日历 + 订阅提醒）：`app/services/ics.py`（RFC 5545：75 字节折叠、`TZID=Asia/Shanghai`、`\,`/`\;`/`\n` 转义、`UID={event_id}@nicheknow.cn`）、`app/services/reminder.py`（24h 窗口 + 分类/校区/关键词匹配 + 去重）、`app/routers/feeds.py`（`/v1/calendar.ics`、`/v1/items/{id}.ics`、`/v1/me/feed.ics`）、`/v1/me/notifications*`、`app/notify.py` CLI、`notifications` 表 + 迁移 `0004_notifications`；前端详情页「加入日历」、日历页两个导出按钮、「我的 → 提醒」；`tools/verify_calendar.py` 94 项全过。
-- 未开始：Meilisearch 真实索引、邮件/微信推送渠道、举报处理后台、官网适配器、RSS 输出、办事卡片。
+- 已完成（第 7 步，RSS / Atom 订阅源）：`app/services/rss.py`（手写 RSS 2.0 + Atom 1.0：`xml()/attr()/cdata()` 三层转义、清 XML 1.0 非法控制字符、RFC 822 / ISO 8601 时间、空结果返 200 空 channel）、`app/routers/feeds.py` 增 `/v1/feeds/rss.xml` 与 `/v1/feeds/atom.xml`（支持 `category`/`campus`/`q` 过滤，默认 20 条上限 50）、前端页脚「RSS 订阅 / Atom 订阅」+ `layout.tsx` 的 `alternates.types` 自动发现；`tools/verify_rss.py` 34 项全过。
+- 未开始：Meilisearch 真实索引（用户明确暂不接，避免服务器成本）、邮件/微信推送渠道、举报处理后台、官网适配器、办事卡片、SEO（sitemap/JSON-LD）。
 - 文档状态：PRD **v1.1**（吸收评审，见其第 0 章）、TECH_DESIGN 已对齐 v1.1、AGENT.md 本节同步。
 - 阻塞项：**机构公众号白名单**（首批 15 个校级 + 25 个院级/社团）尚未确定；公众号内容获取方式（合规 RSS / 授权转载 / 人工录入）需与校方确认。
-- 下一步：Meilisearch 真实索引与生产适配器（用户已定「先 B 后 A」，B 已完成）。
+- 下一步：**零成本功能**优先——SEO（`sitemap.xml` / `robots.txt` / JSON-LD 结构化数据）、举报处理后台（ADM）、官网适配器；Meilisearch 与邮件推送因需要付费服务器/发信额度，暂缓（用户 m02333：能用零成本方式替代就替代，否则跳过）。
 
 ## 12. 文档地图
 
