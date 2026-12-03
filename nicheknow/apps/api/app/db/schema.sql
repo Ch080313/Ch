@@ -127,3 +127,24 @@ CREATE TABLE IF NOT EXISTS reports (
 
 CREATE INDEX IF NOT EXISTS idx_reports_item ON reports (item_id);
 CREATE INDEX IF NOT EXISTS idx_reports_status ON reports (status, created_at DESC);
+
+-- 订阅提醒（站内信）：同一订阅 + 同一场次只投递一次，靠唯一索引去重
+CREATE TABLE IF NOT EXISTS notifications (
+    id              TEXT PRIMARY KEY,
+    user_id         TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    subscription_id TEXT REFERENCES subscriptions (id) ON DELETE CASCADE,
+    event_id        TEXT,
+    item_id         TEXT NOT NULL,
+    occur_date      TEXT,
+    title           TEXT NOT NULL,
+    body            TEXT NOT NULL DEFAULT '',
+    channel         TEXT NOT NULL DEFAULT 'inapp' CHECK (channel IN ('inapp', 'email')),
+    status          TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'sent', 'failed', 'read')),
+    created_at      TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00',
+    sent_at         TEXT
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_dedupe
+    ON notifications (subscription_id, event_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_user
+    ON notifications (user_id, status, created_at DESC);

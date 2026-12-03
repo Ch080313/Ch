@@ -19,14 +19,15 @@ nicheknow/
 │  │  ├─ lib/api.ts         统一取数：优先真实 API，1.2s 超时后回落 mock
 │  │  └─ app/globals.css    设计系统（色板、排版、组件、响应式）
 │  └─ api/                  FastAPI 后端
-│     ├─ app/routers/       /v1/categories、/v1/items、/v1/search、/v1/suggest、/v1/recent、/v1/calendar、/v1/me
+│     ├─ app/routers/       /v1/categories、/v1/items、/v1/search、/v1/suggest、/v1/recent、/v1/calendar（+ .ics）、/v1/me
 │     ├─ app/db/            schema.sql、参数化 SQL、仓库层、种子数据、Alembic 迁移
 │     ├─ app/ingest/        采集：合规策略 → 解析 → 分类 → 去重 → 入库
 │     ├─ app/worker.py      采集 worker（run_once / run_forever）
+│     ├─ app/notify.py      提醒任务 CLI（--once / --dry-run / --json）
 │     ├─ app/search/        查询理解、拼音、BM25 + 向量混合检索、建议词、黄金集
-│     ├─ app/services/      检索打分与过滤（骨架期实现）
-│     ├─ tools/             verify_db / verify_ingest / verify_search / verify_user（离线自检，不需要装依赖）
-│     ├─ migrations/        Alembic：0002_init 复用 schema.sql，0003 匿名访客身份
+│     ├─ app/services/      检索打分（骨架期）+ ics 日历 + reminder 提醒
+│     ├─ tools/             verify_db / verify_ingest / verify_search / verify_user / verify_calendar / verify_vi
+│     ├─ migrations/        Alembic：0002_init 复用 schema.sql，0003 匿名访客，0004 提醒表
 │     └─ app/mock.py        14 条演示数据，与前端共用同一套字段
 ├─ packages/shared/         类型、分类枚举、演示数据（前后端单一事实源）
 ├─ assets/vi/               校徽与品牌素材放置说明（授权文件、色板、替换方法）
@@ -88,6 +89,10 @@ docker compose up --build
 | GET / POST | `/v1/me/subscriptions` | 订阅列表、新建订阅（分类 / 校区 / 关键词至少填一个） |
 | DELETE | `/v1/me/subscriptions/{sub_id}` | 取消订阅，成功 204 |
 | GET / POST | `/v1/me/reports` | 反馈记录、提交反馈（信息有误 / 过期 / 重复 / 版权 / 其他） |
+| GET | `/v1/calendar.ics?start=&end=&category=&campus=&q=` | 活动日历导出（RFC 5545，默认今天起 60 天，上限 366 天） |
+| GET | `/v1/items/{item_id}.ics` | 单场活动加入日历 |
+| GET | `/v1/me/feed.ics?days=` | 「我的订阅」合并日历（需 `X-Client-Id` 头） |
+| GET / POST | `/v1/me/notifications[/{id}/read][/run]` | 提醒列表、标记已读、手动跑一次提醒任务 |
 
 个人向接口用**匿名访客标识**：浏览器首次访问生成 UUID 存 `localStorage["nk:client"]`，之后每个请求带
 `X-Client-Id` 头；服务端用 `sha1(client_id)` 派生不可反推的 `user_id`，不写 cookie、不采集设备指纹（PRD §8.4）。
@@ -105,10 +110,12 @@ docker compose up --build
 ```powershell
 cd apps/api
 $env:PYTHONIOENCODING = 'utf-8'
-python tools\verify_db.py          # 建表 + 种子 + 外键 + 浏览/搜索/分页/日历，29 项断言
+python tools\verify_db.py          # 建表 + 种子 + 外键 + 浏览/搜索/分页/日历，30 项断言
 python tools\verify_ingest.py      # 合规拒绝 + 解析 + 分类 + 去重 + CLI 与 worker 端到端，41 项断言
 python tools\verify_search.py      # 黄金集 + 同义词/错别字 + 拼音 + 下拉建议，96 项断言
 python tools\verify_user.py        # 匿名身份 + 收藏/订阅/举报 + 内存回落，31 项断言
+python tools\verify_calendar.py    # ICS 转义/折叠/时区 + 日历 SQL + 提醒去重 + notifications 表，94 项断言
+python tools\verify_vi.py          # 校徽组件 / 图标 / PWA 清单 / 品牌色，30 项断言
 ```
 
 真实数据库（本地 sqlite 起步，生产换 Postgres）：
@@ -143,7 +150,7 @@ python -m app.worker --db dev.db --once            # worker 单轮（--interval 
 1. ~~接 PostgreSQL：Alembic 迁移、把 mock 换成真实查询~~（已完成：`schema.sql` + 仓库层 + `0002_init` 迁移，DB 不可用时自动回落演示数据）。
 2. ~~采集流水线：白名单 → 解析 → 去重 → 入库~~（已完成离线闭环：`app/ingest/*` + `app/worker.py`；下一步接真实官网/机构号适配器与 Celery）。
 3. ~~搜索替换为 Meilisearch + pgvector，补齐东大词典与同义词表~~（已完成离线内核：`app/search/*` + 96 项自检；生产索引待 Meili 上线后切换）。
-4. ~~日历订阅（ICS）、收藏、订阅提醒、举报下架后台~~（收藏 / 订阅 / 举报已端到端打通，见 `/v1/me/*` 与「我的」页；ICS 导出与消息推送待接）。
+4. ~~日历订阅（ICS）、收藏、订阅提醒、举报下架后台~~（收藏 / 订阅 / 举报 / **ICS 导出 / 24h 提醒** 已端到端打通，见 `/v1/me/*`、`/v1/calendar.ics` 与「我的 → 提醒」；邮件与微信推送渠道待接）。
 5. ~~校徽等 VI 素材按授权文件替换 `preview` 与 `site-header` 中的占位标识~~（已完成：`components/school-mark.tsx` 支持 `NEXT_PUBLIC_SEU_MARK` 一键替换 + 失败回退；`app/icon.svg` 站点图标、`app/manifest.ts` 主题色；素材与合规说明见 `assets/vi/README.md`）。
 6. 内容与运营：真实来源适配器（60 官网 + 20 授权号）、来源健康度看板、D1–D30 冷启动内容补齐。
 
@@ -154,3 +161,15 @@ python -m app.worker --db dev.db --once            # worker 单轮（--interval 
 - **配色**：深绿 `#0B5D3B`、中绿 `#127A4B`、浅绿 `#E7F1EA`、金黄 `#E8B23A`、米白 `#FAFBF7`，全部在 `apps/web/app/globals.css` 的 `:root` 中定义为变量。
 - **合规**：不自行重绘校徽；站点名与域名不含「东南大学」字样；页脚保留「非官方」声明与侵权下架入口。
 - 素材放置与替换步骤见 [`assets/vi/README.md`](assets/vi/README.md)。
+
+## 10. 日历订阅与提醒（第 6 步）
+
+- **导出**：`/v1/calendar.ics`（全站，可按 `category`/`campus`/`q` 过滤）、`/v1/items/{id}.ics`（单场）、
+  `/v1/me/feed.ics`（按订阅合并）三条出口，都是标准 RFC 5545：`TZID=Asia/Shanghai`、75 字节折叠、
+  `\,`/`\;`/`\n` 转义、`UID` 用 `{event_id}@nicheknow.cn` 保证手机端去重。
+- **提醒**：`app/worker.py` / `app/notify.py` 扫未来 24 小时的活动，按「分类 / 校区 / 关键词」匹配活跃订阅，
+  写 `notifications` 表；唯一索引 `(subscription_id, event_id)` 保证重复运行不重复提醒。
+  生产环境用 systemd timer 或 APScheduler 每 15 分钟跑一次（MVP 不引入 Celery）。
+- **前端**：详情页「加入日历」、日历页「订阅全部活动 / 导出我的订阅日历」、「我的 → 提醒」可手动生成并标记已读；
+  静态预览 `preview/index.html` 的「导出日历」是纯前端生成同一格式的 `.ics`，免装依赖即可体验。
+- **边界**：只做「生成 + 落库」，邮件/微信推送渠道未接；没有订阅时导出接口返回 404 并给出中文提示。

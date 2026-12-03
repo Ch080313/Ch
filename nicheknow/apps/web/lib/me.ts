@@ -250,3 +250,65 @@ export async function submitReport(input: ReportInput): Promise<ReportView> {
 export function localReports(): ReportView[] {
   return readLocal<ReportView[]>(REPORT_KEY, []);
 }
+
+// ---- 提醒与日历 ----
+
+export interface NotificationView {
+  id: string;
+  title: string;
+  body: string;
+  status: string;
+  occurDate: string;
+  createdAt?: string | null;
+}
+
+function toNotification(row: Record<string, unknown>): NotificationView {
+  return {
+    id: String(row.id ?? ""),
+    title: String(row.title ?? ""),
+    body: String(row.body ?? ""),
+    status: String(row.status ?? "pending"),
+    occurDate: String(row.occur_date ?? row.occurDate ?? ""),
+    createdAt: (row.created_at ?? row.createdAt ?? null) as string | null,
+  };
+}
+
+export async function loadNotifications(): Promise<NotificationView[]> {
+  const raw = await api<{ items?: Record<string, unknown>[] }>("/v1/me/notifications");
+  return (raw?.items ?? []).map(toNotification);
+}
+
+export async function markNotificationRead(id: string): Promise<void> {
+  await api(`/v1/me/notifications/${encodeURIComponent(id)}/read`, { method: "POST" });
+}
+
+export async function runReminders(): Promise<{ created: number; skipped: number } | null> {
+  const raw = await api<Record<string, unknown>>("/v1/me/notifications/run", { method: "POST" });
+  if (!raw) return null;
+  return { created: Number(raw.created ?? 0), skipped: Number(raw.skipped ?? 0) };
+}
+
+/** 下载「我的订阅」日历（.ics）：需要带匿名标识，所以用 fetch 拿文本再落盘 */
+export async function downloadFeedIcs(): Promise<boolean> {
+  const clientId = getClientId();
+  if (!clientId) return false;
+  try {
+    const res = await fetch(`${API_BASE}/v1/me/feed.ics`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { "X-Client-Id": clientId },
+    });
+    if (!res.ok) return false;
+    const text = await res.text();
+    const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "nicheknow.ics";
+    link.click();
+    URL.revokeObjectURL(url);
+    return true;
+  } catch {
+    return false;
+  }
+}

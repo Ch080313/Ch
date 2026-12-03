@@ -78,11 +78,14 @@ alembic upgrade head               # 已实现；未验证
 python -m app.ingest.run --fixture --db dev.db   # 已验证（verify_ingest.py 内端到端）
 python -m app.worker --db dev.db --once          # 已验证
 
-# 离线自检（不需要任何第三方依赖，改数据层/采集/搜索/个人向接口后必跑）
-python apps/api/tools/verify_db.py        # 29 项
+# 离线自检（不需要任何第三方依赖，改数据层/采集/搜索/个人向接口/日历后必跑）
+python apps/api/tools/verify_db.py        # 30 项
 python apps/api/tools/verify_ingest.py    # 41 项
 python apps/api/tools/verify_search.py    # 96 项
 python apps/api/tools/verify_user.py      # 31 项（匿名身份 + 收藏/订阅/举报 + 内存回落）
+python apps/api/tools/verify_calendar.py  # 94 项（ICS 转义/折叠/时区 + 日历 SQL + 提醒去重 + notifications 表）
+python apps/api/tools/verify_vi.py        # 30 项（校徽组件 / 图标 / PWA 清单 / 品牌色）
+python nicheknow/tools/check_preview_ics.py  # 静态预览的 .ics 生成（需要 node）
 
 # 质量（未验证）
 uv run ruff check . && uv run pytest -q
@@ -160,18 +163,19 @@ pnpm lint && pnpm typecheck
 ## 11. 当前状态与下一步
 
 - 已完成：PRD v1.0（12 章 + 2 附录）、TECH_DESIGN.md、AGENT.md、DOCX 生成脚本 `build_prd_docx.py`。
-- 已完成（第 1 步，数据层）：`nicheknow/apps/api/app/db/` —— `schema.sql`（9 表）、`sql.py`（参数化查询）、`repo.py`（DB 优先 + 演示数据回落）、`seed_data.py`（12 类 / 13 来源 / 14 条目 / 7 场次）、`seed_rows.py`、`seed.py`、Alembic `0002_init`；路由已切到仓库层，`DATABASE_URL` 留空即离线模式。
+- 已完成（第 1 步，数据层）：`nicheknow/apps/api/app/db/` —— `schema.sql`（10 表，含 `notifications`）、`sql.py`（参数化查询）、`repo.py`（DB 优先 + 演示数据回落）、`seed_data.py`（12 类 / 13 来源 / 14 条目 / 7 场次）、`seed_rows.py`、`seed.py`、Alembic `0002_init`；路由已切到仓库层，`DATABASE_URL` 留空即离线模式。
 - 已完成（第 2 步，采集闭环）：`nicheknow/apps/api/app/ingest/` —— `policy.py`（个人号/社交平台硬拒、摘要 200 字）、`normalize.py`（HTML→文本、h1/h2 标题、中文日期、校区/地点/主办）、`categorize.py`（12 类关键词规则）、`dedup.py`（标题归一 + SimHash）、`pipeline.py`、`run.py`、`fixtures.py`；`app/worker.py` 提供 `run_once/run_forever`。
-- 离线自检（本机无需安装任何依赖、无需网络）：`python apps/api/tools/verify_db.py`（29 项全过）、`python apps/api/tools/verify_ingest.py`（41 项全过）；因无网络，`pnpm install` / `pip install` / `next build` / `pytest` 均未执行过，涉及这些的命令视为**未验证**。
+- 离线自检（本机无需安装任何依赖、无需网络）：`verify_db`（30 项）、`verify_ingest`（41 项）、`verify_search`（96 项）、`verify_user`（31 项）、`verify_calendar`（94 项）、`verify_vi`（30 项）全过；因无网络，`pnpm install` / `pip install` / `next build` / `pytest` 均未执行过，涉及这些的命令视为**未验证**。
 - 已完成（第 3 步，搜索内核，纯 Python 可离线验证）：`nicheknow/apps/api/app/search/` —— 查询理解、BM25、向量替身、RRF、精排、建议词；`tools/verify_search.py` 75 项全过。生产环境替换点为 Meili 索引 + `title_pinyin/title_initials` 派生字段。
 - 已完成（第 4 步，搜索建议 + 拼音/纠错）：`/v1/suggest`（热词/分类/校区/词条/标题五类 kind，前缀 > 包含 > 模糊）、`app/search/pinyin.py`（词表级全拼 `jiangzuo`、首字母 `jz`、拼错 `jiangzhuo`、错别字 `九聋湖→九龙湖`；生产换 pypinyin）、前端 combobox（`components/search-box.tsx`）与静态预览同步；`tools/verify_search.py` 96 项全过。
 - 已完成（第 4 步，个人向：收藏 / 订阅 / 举报）：`app/routers/me.py` + `app/db/user_sql.py` / `user_memory.py` / `user_repo.py` + `app/core/identity.py`（`X-Client-Id` 匿名身份，`user_id = sha1(client_id)[:16]`，不写 cookie、不采指纹）；前端 `lib/client-id.ts`、`lib/me.ts`、`components/favorite-button.tsx`、`components/subscribe-button.tsx`、`components/report-form.tsx` 与 `/mine`、`/report` 页；`tools/verify_user.py` 31 项全过。
 - 已推送：`https://github.com/Ch080313/Ch`（最新 `40f6444`，101 个文件；`cc9449a` 合并初始化 README、`810c2f5` 拼音、`40f6444` 收藏/订阅/举报）。本机 DNS 污染 + `github.com:443` 被 RST，推送走 `push_github.py` 的 Git Data API（`api.github.com` 可用；个别文件 base64 会 400，已做 utf8/base64 双编码回退）。
 - 已完成（第 5 步，VI 与品牌）：`components/school-mark.tsx`（`NEXT_PUBLIC_SEU_MARK` 一键换成授权校徽，`onError` 回退字母占位）、`app/icon.svg`（站点图标）、`app/manifest.ts`（PWA 主题色 `#0B5D3B`）、`globals.css` 色板别名收敛到 `:root`、`assets/vi/README.md`（素材规格、替换步骤、合规边界）。
-- 未开始：Meilisearch 真实索引、ICS 日历导出与消息推送、举报处理后台、官网适配器、RSS 输出、办事卡片。
+- 已完成（第 6 步，ICS 日历 + 订阅提醒）：`app/services/ics.py`（RFC 5545：75 字节折叠、`TZID=Asia/Shanghai`、`\,`/`\;`/`\n` 转义、`UID={event_id}@nicheknow.cn`）、`app/services/reminder.py`（24h 窗口 + 分类/校区/关键词匹配 + 去重）、`app/routers/feeds.py`（`/v1/calendar.ics`、`/v1/items/{id}.ics`、`/v1/me/feed.ics`）、`/v1/me/notifications*`、`app/notify.py` CLI、`notifications` 表 + 迁移 `0004_notifications`；前端详情页「加入日历」、日历页两个导出按钮、「我的 → 提醒」；`tools/verify_calendar.py` 94 项全过。
+- 未开始：Meilisearch 真实索引、邮件/微信推送渠道、举报处理后台、官网适配器、RSS 输出、办事卡片。
 - 文档状态：PRD **v1.1**（吸收评审，见其第 0 章）、TECH_DESIGN 已对齐 v1.1、AGENT.md 本节同步。
 - 阻塞项：**机构公众号白名单**（首批 15 个校级 + 25 个院级/社团）尚未确定；公众号内容获取方式（合规 RSS / 授权转载 / 人工录入）需与校方确认。
-- 下一步：Meilisearch 真实索引与生产适配器；或先做 ISS 日历导出/消息推送。
+- 下一步：Meilisearch 真实索引与生产适配器（用户已定「先 B 后 A」，B 已完成）。
 
 ## 12. 文档地图
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatDateTime } from "@nicheknow/shared";
+import { FeedButtons } from "@/components/feed-buttons";
 import { getItems } from "@/lib/api";
 
 export const metadata: Metadata = {
@@ -49,6 +50,8 @@ export default async function CalendarPage() {
           2026 年 12 月 · 共 {events.length} 场活动。点日期下的条目直达详情。
         </p>
       </div>
+
+      <FeedButtons />
 
       <div className="cal">
         <div className="cal-head">

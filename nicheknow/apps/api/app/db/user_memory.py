@@ -82,6 +82,17 @@ def remove_subscription(user_id: str, sub_id: str) -> bool:
         return len(kept) != len(bucket)
 
 
+def all_subscriptions() -> list[dict[str, Any]]:
+    """提醒任务用：所有用户的订阅（带 user_id），演示模式也能跑通。"""
+    with _LOCK:
+        rows: list[dict[str, Any]] = []
+        for user_id, bucket in _SUBSCRIPTIONS.items():
+            for sub in bucket:
+                if sub.get("is_active", 1):
+                    rows.append({**dict(sub), "user_id": user_id})
+        return rows
+
+
 # ---- 举报 ----
 
 

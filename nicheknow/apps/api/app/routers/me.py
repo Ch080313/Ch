@@ -14,6 +14,8 @@ from ..schemas import (
     FavoriteList,
     FavoriteState,
     MeSummary,
+    Notification,
+    NotificationList,
     Report,
     ReportIn,
     ReportList,
@@ -21,6 +23,7 @@ from ..schemas import (
     SubscriptionIn,
     SubscriptionList,
 )
+from ..services import reminder
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -129,3 +132,38 @@ async def create_report(client_id: ClientId, payload: ReportIn, session: Session
 async def list_reports(client_id: ClientId, session: Session) -> ReportList:
     rows = await user_repo.list_reports(session, client_id)
     return ReportList.model_validate({"items": rows})
+
+
+# ---- 提醒（订阅的投递结果） ----
+
+
+@router.get("/notifications", response_model=NotificationList, summary="我的提醒（站内信）")
+async def list_notifications(
+    client_id: ClientId, session: Session, limit: int = 50, unread_only: bool = False
+) -> NotificationList:
+    user_id = user_repo.client_user_id(client_id)
+    rows = await reminder.list_for_user(session, user_id, limit=limit)
+    if unread_only:
+        rows = [row for row in rows if row.get("status") in ("pending", "sent")]
+    unread = await reminder.unread_count(session, user_id)
+    items = [Notification.model_validate(row) for row in rows]
+    return NotificationList(items=items, total=len(items), unread=unread)
+
+
+@router.post("/notifications/{notification_id}/read", response_model=Notification, summary="标记已读")
+async def read_notification(client_id: ClientId, notification_id: str, session: Session) -> Notification:
+    user_id = user_repo.client_user_id(client_id)
+    ok = await reminder.mark_read(session, user_id, notification_id)
+    if not ok:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="提醒不存在或已读")
+    rows = await reminder.list_for_user(session, user_id, limit=200)
+    row = next((item for item in rows if item["id"] == notification_id), None)
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="提醒不存在")
+    return Notification.model_validate(row)
+
+
+@router.post("/notifications/run", summary="立即生成一轮提醒（演示/自检用）")
+async def run_notifications(client_id: ClientId, session: Session) -> dict[str, object]:
+    result = await reminder.run_digest(session)
+    return result

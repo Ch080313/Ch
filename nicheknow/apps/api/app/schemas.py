@@ -147,3 +147,25 @@ class MeSummary(BaseModel):
     favorites: int = 0
     subscriptions: int = 0
     reports: int = 0
+
+
+class Notification(BaseModel):
+    """订阅提醒（站内信）。status: pending / sent / read / failed。"""
+
+    id: str
+    subscription_id: str | None = None
+    event_id: str | None = None
+    item_id: str
+    occur_date: str | None = None
+    title: str
+    body: str = ""
+    channel: str = "inapp"
+    status: str = "pending"
+    created_at: str
+    sent_at: str | None = None
+
+
+class NotificationList(BaseModel):
+    items: list[Notification] = []
+    total: int = 0
+    unread: int = 0

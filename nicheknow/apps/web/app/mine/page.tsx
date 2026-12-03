@@ -5,19 +5,25 @@ import Link from "next/link";
 
 import { ItemCard } from "@/components/item-card";
 import {
-  localReports,
+  downloadFeedIcs,
   loadFavorites,
+  loadNotifications,
   loadSubscriptions,
+  localReports,
+  markNotificationRead,
   removeSubscription,
+  runReminders,
   type FavoriteView,
+  type NotificationView,
   type ReportView,
   type SubscriptionView,
 } from "@/lib/me";
 
-type Tab = "favorites" | "subscriptions" | "reports";
+type Tab = "favorites" | "reminders" | "subscriptions" | "reports";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "favorites", label: "我的收藏" },
+  { key: "reminders", label: "提醒" },
   { key: "subscriptions", label: "我的订阅" },
   { key: "reports", label: "反馈记录" },
 ];
@@ -35,13 +41,16 @@ export default function MinePage() {
   const [favorites, setFavorites] = useState<FavoriteView[]>([]);
   const [subscriptions, setSubscriptions] = useState<SubscriptionView[]>([]);
   const [reports, setReports] = useState<ReportView[]>([]);
+  const [notifications, setNotifications] = useState<NotificationView[]>([]);
   const [ready, setReady] = useState(false);
+  const [hint, setHint] = useState("");
 
   const refresh = async () => {
-    const [fav, subs] = await Promise.all([loadFavorites(), loadSubscriptions()]);
+    const [fav, subs, notes] = await Promise.all([loadFavorites(), loadSubscriptions(), loadNotifications()]);
     setFavorites(fav);
     setSubscriptions(subs);
     setReports(localReports());
+    setNotifications(notes);
     setReady(true);
   };
 
@@ -52,6 +61,27 @@ export default function MinePage() {
   const dropSubscription = async (id: string) => {
     await removeSubscription(id);
     setSubscriptions((prev) => prev.filter((s) => s.id !== id));
+  };
+
+  const generateReminders = async () => {
+    const result = await runReminders();
+    if (!result) {
+      setHint("后端未启动，提醒任务不可用");
+    } else {
+      setHint(result.created > 0 ? `新生成 ${result.created} 条提醒` : "近期没有新提醒");
+      setNotifications(await loadNotifications());
+    }
+    window.setTimeout(() => setHint(""), 2600);
+  };
+
+  const exportCalendar = async () => {
+    setHint((await downloadFeedIcs()) ? "日历已开始下载" : "还没有可导出的订阅");
+    window.setTimeout(() => setHint(""), 2600);
+  };
+
+  const readNotification = async (id: string) => {
+    await markNotificationRead(id);
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, status: "read" } : n)));
   };
 
   return (
@@ -78,13 +108,64 @@ export default function MinePage() {
             <span className="tab-count">
               {item.key === "favorites"
                 ? favorites.length
-                : item.key === "subscriptions"
-                  ? subscriptions.length
-                  : reports.length}
+                : item.key === "reminders"
+                  ? notifications.filter((n) => n.status !== "read").length
+                  : item.key === "subscriptions"
+                    ? subscriptions.length
+                    : reports.length}
             </span>
           </button>
         ))}
       </div>
+
+      {tab === "reminders" && (
+        <section aria-label="提醒">
+          <div className="filters" style={{ marginBottom: 14 }}>
+            <button type="button" className="btn btn-ghost" onClick={() => void generateReminders()}>
+              生成提醒
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => void exportCalendar()}>
+              导出日历（.ics）
+            </button>
+            {hint && (
+              <span className="sub-hint" role="status">
+                {hint}
+              </span>
+            )}
+          </div>
+
+          {notifications.length === 0 ? (
+            <div className="empty-state">
+              <p>还没有提醒。</p>
+              <p className="muted">
+                提醒来自你的订阅：未来 24 小时内有符合条件的活动时，这里会出现一条消息，也可以一键加进手机日历。
+              </p>
+              <Link className="btn btn-primary" href="/calendar">
+                看看日历
+              </Link>
+            </div>
+          ) : (
+            <ul className="sub-list">
+              {notifications.map((note) => (
+                <li key={note.id} className="sub-row" data-unread={note.status !== "read"}>
+                  <div>
+                    <p className="sub-title">
+                      {note.title}
+                      {note.status !== "read" && <span className="badge badge-status">未读</span>}
+                    </p>
+                    <p className="muted small">{note.body}</p>
+                  </div>
+                  {note.status !== "read" && (
+                    <button type="button" className="btn btn-ghost" onClick={() => void readNotification(note.id)}>
+                      标为已读
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {tab === "favorites" && (
         <section aria-label="我的收藏">

@@ -47,6 +47,7 @@
           <a href="#list">通知</a>
           <a href="#list">日历</a>
           <a href="#" id="mine-link" onclick="showMine(); return false">我的</a>
+          <a href="#" onclick="downloadIcs(); return false">导出日历</a>
           <a href="#list">关于</a>
         </nav>
         <a class="wordmark" href="#">泥车知道<span class="dot"></span></a>
@@ -285,6 +286,102 @@
         lastQ = "";
         renderItems(rows, "");
         document.getElementById("list").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      // ---- 日历导出（与后端 app/services/ics.py 的格式一致，纯前端生成） ----
+      function icsEscape(text) {
+        return String(text || "")
+          .replace(/\\/g, "\\\\")
+          .replace(/;/g, "\\;")
+          .replace(/,/g, "\\,")
+          .replace(/\r?\n/g, "\\n");
+      }
+
+      function icsFold(line) {
+        const bytes = new TextEncoder().encode(line);
+        if (bytes.length <= 75) return line;
+        const out = [];
+        let current = "";
+        let used = 0;
+        for (const ch of line) {
+          const size = new TextEncoder().encode(ch).length;
+          const budget = out.length ? 74 : 75;
+          if (current && used + size > budget) {
+            out.push(current);
+            current = ch;
+            used = size;
+          } else {
+            current += ch;
+            used += size;
+          }
+        }
+        if (current) out.push(current);
+        return out.join("\r\n ");
+      }
+
+      function icsLocal(iso) {
+        // 后端存的是 +08:00 的 ISO 字符串，直接取本地时间部分
+        const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(iso || "");
+        return m ? `${m[1]}${m[2]}${m[3]}T${m[4]}${m[5]}00` : null;
+      }
+
+      function buildIcs(rows) {
+        const stamp =
+          new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+        const lines = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//nicheknow//泥车知道//CN",
+          "CALSCALE:GREGORIAN",
+          "METHOD:PUBLISH",
+          "X-WR-CALNAME:泥车知道 · 东南大学",
+          "X-WR-TIMEZONE:Asia/Shanghai",
+          "BEGIN:VTIMEZONE",
+          "TZID:Asia/Shanghai",
+          "BEGIN:STANDARD",
+          "DTSTART:19700101T000000",
+          "TZOFFSETFROM:+0800",
+          "TZOFFSETTO:+0800",
+          "TZNAME:CST",
+          "END:STANDARD",
+          "END:VTIMEZONE",
+        ];
+        for (const row of rows) {
+          const start = icsLocal(row.startsAt);
+          if (!start) continue;
+          const end = icsLocal(row.endsAt) || start.replace(/T(\d{2})(\d{2})/, (_, h, m) => {
+            const total = Number(h) * 60 + Number(m) + 120;
+            return `T${String(Math.floor(total / 60) % 24).padStart(2, "0")}${String(total % 60).padStart(2, "0")}`;
+          });
+          lines.push(
+            "BEGIN:VEVENT",
+            `UID:${row.id}@nicheknow.cn`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART;TZID=Asia/Shanghai:${start}`,
+            `DTEND;TZID=Asia/Shanghai:${end}`,
+            `SUMMARY:${icsEscape(row.title)}`,
+            `DESCRIPTION:${icsEscape(`主办：${row.organizer || "—"}\n原文：${row.sourceUrl || ""}`)}`,
+            `LOCATION:${icsEscape([row.campusName || "", row.venue || ""].filter(Boolean).join(" · "))}`,
+            "STATUS:CONFIRMED",
+            "END:VEVENT",
+          );
+        }
+        lines.push("END:VCALENDAR");
+        return lines.map(icsFold).join("\r\n") + "\r\n";
+      }
+
+      function downloadIcs() {
+        const rows = lastRows && lastRows.length ? lastRows : ITEMS;
+        const text = buildIcs(rows);
+        const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "nicheknow.ics";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
       }
 
       paintMineCount();

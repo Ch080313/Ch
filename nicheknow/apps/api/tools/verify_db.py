@@ -70,8 +70,9 @@ def main() -> int:
         r[0]
         for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
     }
-    check("表数量", len(tables - {"sqlite_sequence"}), 9)
+    check("表数量", len(tables - {"sqlite_sequence"}), 10)
     check("含 reports", "reports" in tables, True)
+    check("含 notifications", "notifications" in tables, True)
 
     print("2) 灌种子数据（按外键顺序）")
     for name, insert_sql, rows_fn in seed_rows.SEED_PLAN:

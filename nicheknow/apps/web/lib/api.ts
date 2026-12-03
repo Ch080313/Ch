@@ -6,7 +6,7 @@ import type {
   SearchResult,
 } from "@nicheknow/shared";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
+export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 const TIMEOUT_MS = 1200;
 
 /** 统一的后端访问：API 不可用时回落到本地演示数据，保证骨架可独立运行 */
