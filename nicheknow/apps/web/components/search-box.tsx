@@ -9,6 +9,35 @@ const KEYWORDS = ["教务处", "国家奖学金", "助学金", "保研", "志愿
 const RECENT_KEY = "nk:recent";
 const MAX_RECENT = 4;
 
+/**
+ * 拼音 → 中文：与后端 app/search/pinyin.py 同一份词表（这里只放演示子集）。
+ * 生产环境由索引里的 title_pinyin / title_initials 字段承担，前端不用维护词表。
+ */
+const PINYIN: ReadonlyArray<readonly [text: string, full: string, initials: string]> = [
+  ["讲座", "jiangzuo", "jz"],
+  ["奖学金", "jiangxuejin", "jxj"],
+  ["国家奖学金", "guojiajiangxuejin", "gjjxj"],
+  ["助学金", "zhuxuejin", "zxj"],
+  ["九龙湖", "jiulonghu", "jlh"],
+  ["四牌楼", "sipailou", "spl"],
+  ["丁家桥", "dingjiaqiao", "djq"],
+  ["选课", "xuanke", "xk"],
+  ["校车", "xiaoche", "xc"],
+  ["社团招新", "shetuanzhaoxin", "stzx"],
+  ["简历", "jianli", "jl"],
+  ["图书馆", "tushuguan", "tsg"],
+  ["教务处", "jiaowuchu", "jwc"],
+  ["招聘", "zhaopin", "zp"],
+  ["保研", "baoyan", "by"],
+  ["志愿者", "zhiyuanzhe", "zyz"],
+  ["大礼堂", "dalitang", "dlt"],
+  ["校医院", "xiaoyiyuan", "xyy"],
+  ["体测", "tice", "tc"],
+  ["军训", "junxun", "jx"],
+];
+
+const PINYIN_QUERY = /^[a-z0-9]+$/;
+
 type Kind = "hot" | "category" | "campus" | "keyword" | "recent";
 
 type Suggestion = { text: string; kind: Kind };
@@ -45,6 +74,13 @@ function match(pool: Suggestion[], q: string, recents: string[]): Suggestion[] {
     .map((text) => ({ text, kind: "recent" as Kind }));
   if (!kw) {
     return [...fresh, ...pool].slice(0, 8);
+  }
+  // 拼音输入（jiangzuo / jz）先还原成中文词条，再走常规匹配
+  if (PINYIN_QUERY.test(kw)) {
+    const py = PINYIN.filter(([, full, initials]) => full.startsWith(kw) || initials.startsWith(kw))
+      .slice(0, 8)
+      .map(([text]) => ({ text, kind: "keyword" as Kind }));
+    if (py.length) return py;
   }
   const starts = pool.filter((s) => s.text.toLowerCase().startsWith(kw));
   const contains = pool.filter((s) => !s.text.toLowerCase().startsWith(kw) && s.text.toLowerCase().includes(kw));

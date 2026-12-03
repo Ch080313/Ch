@@ -22,6 +22,7 @@ from datetime import datetime, timedelta, timezone
 from ..db.seed_data import SOURCES_RAW
 from ..schemas import CategorySlug, CampusSlug, Item, SearchResult
 from . import dictionary
+from . import pinyin
 from .lexical import LexicalIndex
 from .tokenize import normalize, query_tokens, split_terms
 from .vector import VectorIndex
@@ -102,6 +103,25 @@ class SearchEngine:
                     seen.add(alias)
                     weighted.append((alias, 0.7 * base))
         highlight = [t for t in split_terms(query) if len(t) >= 2]
+        # 拼音查询：拼音串本身不可能出现在中文语料里，先还原成中文词再参与召回
+        pinyin_terms: list[str] = []
+        pin_category: str | None = None
+        pin_campus: str | None = None
+        if pinyin.is_pinyin_query(query.strip()):
+            pinyin_terms = pinyin.expand(query)
+            if not pinyin_terms:
+                pinyin_terms = pinyin.fuzzy_words(query, limit=2)
+            for term in pinyin_terms:
+                if term not in seen:
+                    seen.add(term)
+                    weighted.append((term, 1.0))
+                # 还原出来的如果是分类名/校区名，顺带把槽位也填上：
+                # jlh → 九龙湖校区，jiangzuo → 讲座分类
+                for slug, name in CATEGORY_NAMES.items():
+                    if term == name and pin_category is None:
+                        pin_category = slug
+                pin_campus = pin_campus or dictionary.campus_of(term)
+            highlight.extend(pinyin_terms)
         # 同义扩展只在确实命中语料时参与高亮，避免把无关词描黄
         for alias in list(dictionary.expand(query.strip()))[:4]:
             if any(alias in doc["title"] or alias in doc["summary"] for doc in self.docs):
@@ -111,8 +131,8 @@ class SearchEngine:
             tokens=tokens,
             weighted_terms=weighted,
             highlight=list(dict.fromkeys(highlight)),
-            category=category or slots.category,
-            campus=campus or slots.campus,
+            category=category or slots.category or pin_category,
+            campus=campus or slots.campus or pin_campus,
             need_signup=need_signup if need_signup is not None else slots.need_signup,
             hints=slots.hints,
         )
@@ -265,6 +285,15 @@ class SearchEngine:
     # ---- 零结果兜底 ----
 
     def suggest(self, query: str) -> str | None:
+        raw = query.strip()
+        # 拼音：jiangzuo → 讲座；jiangzhuo 也能猜出来
+        if pinyin.is_pinyin_query(raw):
+            exact = pinyin.expand(raw, limit=1)
+            if exact:
+                return exact[0]
+            fuzzy = pinyin.fuzzy_words(raw, limit=1)
+            if fuzzy:
+                return fuzzy[0]
         pool = dictionary.vocabulary()
         for term in split_terms(query) or [query.strip()]:
             match = difflib.get_close_matches(term, pool, n=1, cutoff=0.6)

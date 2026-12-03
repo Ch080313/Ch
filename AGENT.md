@@ -1,0 +1,185 @@
+# AGENT.md — 泥车知道（nicheknow.cn）AI 协作说明
+
+> 这是给 AI 编码代理的**入口文件**。每次进入本仓库，先读本文件，再按需读 `泥车知道-PRD-v1.0.md`（需求）与 `TECH_DESIGN.md`（实现）。三者的关系：**PRD 定义做什么，TECH_DESIGN 定义怎么做，本文件定义不能违反什么、从哪下手、怎么验证**。
+>
+> 冲突处理顺序：`AGENT.md` 硬约束 > `PRD` > `TECH_DESIGN` > 代码现状。发现事实性冲突，不要自行取一边，先改文档再改代码，并在回复里说明。
+
+---
+
+## 1. 项目是什么
+
+**泥车知道**（nicheknow.cn）是东南大学的校园信息聚合站：把散落在机构公众号、学校/学院官网、教务处与学工系统里的**活动**与**通知**收拢到一个站点，核心卖点是"懂东大的关键词搜索"。
+
+- 信息结构参考 `pkuknow.cn`（北大知道）：12 个分类、活动日历、需报名标记、来源标注。
+- 品牌："泥车"取自东大昵称"车大"的谐音梗；域名 `nicheknow.cn` = niche + know。
+- 目标用户：东大在校生（本科生为主）、研究生、教职工、校友。
+- 阶段：**MVP 尚未开工**，当前仓库只有 PRD、TECH_DESIGN 与文档构建脚本。
+
+## 2. 十条硬约束（改代码前逐条对照）
+
+1. **分类固定 12 个，不多不少**：活动 5（`arts` 文体 / `recruitment` 社团 / `lectures` 讲座 / `skills` 学习 / `careers` 就业）+ 通知 7（`campus` 校园 / `research` 科研 / `departments` 院系 / `life` 生活 / `academics` 学业 / `scholarships` 奖学金 / `services` 服务）。**没有留学（exchange）**，不要"顺手补回"。新增分类必须走 PRD 变更。
+2. **只接入机构认证号与官网**：学校/学院/部处/学生组织的认证公众号、官网栏目、人工录入。**禁止**采集个人公众号、个人号文章、朋友圈、群聊内容；来源清单必须可审计（白名单配置 `sources` 表，`org_required = true`）。
+3. **内容按三级授权落地**（PRD 2.3）：`content_access ∈ {public, licensed, none}` 对应 L1/L2/L3。L1 只存标题、摘要（≤200 字）、封面、原文链接；L2 才允许正文入库并可建向量；L3 官网正文只用于生成摘要与片段索引，**不落全文**。图片注明来源；侵权投诉 48 小时内下架。
+4. **品牌露出**：右上角固定"泥车知道"字标，左上角校徽 + "东南大学"；两者不得互相替代。移动端保留校徽 + 字标。
+5. **配色只用 VI 色板**：深绿 `#0B5D3B`（主）、`#127A4B`（辅助）、`#E7F1EA`（浅底）、校徽金 `#E8B23A`（强调）、`#FAFBF7`（页面底）。不要引入第三个主色系。
+6. **校徽**：只用学校官方 VI 文件，不改色、不拉伸、不加特效，四周留白 ≥ 0.5 倍直径，最小 24px。校徽/校名使用**已确认（2026-12）获得书面授权**，授权文件归档在 `docs/legal/`，改动品牌露出前先看该文件。
+7. **非官方声明**必须在页脚常驻；学校要求时 24 小时内可下线校徽或调整露出。
+8. **搜索是核心能力**，不是附属功能：任何"只搜标题"的退化实现都算未完成需求。检索覆盖标题、摘要、L2 正文、标签、主办方、地点，并支持纠错/拼音/同义词/筛选组合。**拼音与首字母必须靠索引期派生字段**（`title_pinyin`、`title_initials`）与应用层候选生成，不能假定 Meilisearch 自带中文拼音或纠错能力。
+9. **数据可追溯**：每条 `items` 必须能回溯到 `raw_docs` 与 `sources`；`item_sources` 保留多来源映射，删除走软删（`deleted_at`），不做物理删除。
+10. **中文优先**：所有用户可见文案中文；日期时区 `Asia/Shanghai`；存储用 `timestamptz`（UTC），展示层转换。
+
+## 3. 目录结构（目标态，与 TECH_DESIGN 一致）
+
+```text
+nicheknow/
+├── AGENT.md                  # 本文件
+├── 泥车知道-PRD-v1.0.md      # 需求（唯一需求源）
+├── TECH_DESIGN.md            # 技术设计（唯一实现源）
+├── apps/
+│   ├── web/                  # Next.js 15 App Router
+│   │   ├── app/              # 路由：/ /search /category/[slug] /item/[id] /calendar /about
+│   │   ├── components/       # ui（shadcn 派生）/ layout / search / item / calendar
+│   │   └── lib/              # api client、seo、format、analytics
+│   ├── api/                  # FastAPI
+│   │   └── app/
+│   │       ├── api/v1/       # search items categories calendar subscriptions favorites reports admin
+│   │       ├── services/     # search/ ingest/ notify/
+│   │       ├── models/       # SQLAlchemy 2.0
+│   │       └── core/         # config, db, security, logging
+│   └── worker/               # 采集循环：crawl / extract / index / notify（MVP 不用 Celery）
+├── packages/
+│   ├── ui/                   # 共享组件与 design tokens
+│   ├── shared/               # 类型、常量、枚举（前后端同源）
+│   └── dict/                 # 东大词典、同义词表、停用词、简称映射
+├── infra/                    # docker-compose.yml、Caddyfile、迁移与备份脚本
+├── scripts/                  # eval_search.py、seed.py、reindex.py
+└── docs/                     # adr/、legal/、runbook/
+```
+
+**边界纪律**：前端不直接连数据库/Meilisearch；所有检索经 `apps/api` 的 `/v1/search`；枚举与分类常量只放 `packages/shared`，后端从同一份生成，禁止双写。
+
+## 4. 常用命令（当前机器：无 pnpm/uv/网络；已在下方标注哪些真跑过）
+
+```bash
+# 依赖
+pnpm install                       # 未验证（无网络）
+pip install -r apps/api/requirements.txt   # 未验证（无网络）
+
+# 本地起服务
+pnpm --filter @nicheknow/web dev   # 未验证
+uvicorn app.main:app --reload --port 8000   # 需先装依赖；未验证
+
+# 数据库（sqlite 起步）
+$env:DATABASE_URL="sqlite+aiosqlite:///./dev.db"
+python -m app.db.seed              # 已实现；未在有依赖的环境跑过
+alembic upgrade head               # 已实现；未验证
+
+# 采集
+python -m app.ingest.run --fixture --db dev.db   # 已验证（verify_ingest.py 内端到端）
+python -m app.worker --db dev.db --once          # 已验证
+
+# 离线自检（不需要任何第三方依赖，改数据层/采集后必跑）
+python apps/api/tools/verify_db.py        # 29 项
+python apps/api/tools/verify_ingest.py    # 41 项
+
+# 质量（未验证）
+uv run ruff check . && uv run pytest -q
+pnpm lint && pnpm typecheck
+```
+
+## 5. 技术栈（锁版本，不要擅自替换）
+
+| 层 | 选型 | 约束 |
+|---|---|---|
+| 前端 | Next.js 15（App Router, RSC）、React 19、TypeScript 5.6 strict | 不引入 Redux/MobX；状态用 URL（nuqs）+ RSC；样式 Tailwind 4 + shadcn/Radix |
+| 后端 | FastAPI、SQLAlchemy 2.0 async、asyncpg、Alembic、Pydantic v2 | 全异步；禁止同步 DB 调用混进请求路径 |
+| 搜索 | Meilisearch 1.10（MVP）+ pgvector 0.8（V1.2） | 不用 Elasticsearch/OpenSearch；Meili 只存检索所需字段；MVP 不部署向量 |
+| 语义 | bge-small-zh-v1.5（512 维）、HNSW（m=16, ef_construction=64） | **V1.2 才启用**；走 API 或独立节点，不在 4C8G 应用机本地推理 |
+| 数据 | PostgreSQL 16（pg_trgm）、Redis 7.4 | Redis 只做缓存/限流，不做持久主存、MVP 不做 broker |
+| 任务 | APScheduler / systemd timer + worker 循环（MVP）；Celery 5.4（日增 > 5 万条再引入） | 采集与索引任务必须幂等、可重放；Redis 只做缓存/限流 |
+| 部署 | Docker Compose（8 容器）、Caddy、阿里云 | 单机起步，先不加 K8s |
+
+**禁止清单**：Prisma、MongoDB、Elasticsearch、Redux、jQuery、运行时 `any`、把密钥写进代码、在 `apps/web` 里直连数据库。
+
+## 6. 数据模型要点
+
+- 枚举：`item_kind`（event/notice）、`category_slug`（12 个，见 §2）、`item_status`（draft/published/expired/removed）、`source_tier`（A 官方/B 校级机构/C 学生组织）、`source_type`（website/wechat_org/rss/manual）、`campus_slug`（sipailou/jiulonghu/dingjiaqiao/wuxi/suzhou/online/other）。
+- `sources.org_required`：`wechat_org` 类型必须为 true，DB 层 CHECK 兜底，防个人号混入。
+- `raw_docs` 保留 30 天用于重放与追溯；`items` 只存结构化结果 + 摘要。
+- `search_logs` 按月分区，`search_clicks` 记点击位次；`item_embeddings` 与 `items` 同步更新。
+- 软删除：`deleted_at`；管理端"删除"= 软删 + 从 Meili 移除文档。
+- 所有表带 `created_at/updated_at`，时间统一 `timestamptz`。
+
+## 7. 搜索实现约定
+
+处理链（顺序固定）：
+
+```text
+归一化(全半角/繁简/去噪) → 东大词典与简称 → 拼音/首字母候选 + 错别字纠错 → 同义词扩展
+→ 意图与槽位(分类/校区/时间/是否报名) → 三路词法召回(原串/全拼/首字母, Meili) ∥ 向量召回(pgvector, V1.2)
+→ RRF 融合(k=60, w_key=1.0, w_vec=0.6) → 应用层精排(Top 200 → Top 20) → 高亮 → 缓存 60s
+```
+
+- 排序分：`score = 0.55*相关性 + 0.20*时效 + 0.15*权威度 + 0.10*字段完整度`，权重改动必须过黄金集。
+- Meili 索引字段：`title/summary/body/tags/organizer/venue/category`；`filterable`：`category, campus, kind, need_signup, starts_at`；`sortable`：`starts_at, published_at, authority`。
+- 黄金集：`data/golden_queries.jsonl` 300 条（头部 40%/腰部 40%/长尾 20%），标注 0–3 相关性；**首轮门槛 nDCG@10 ≥ 0.55，V1.1 达 0.75**；`Recall@20 ≥ 0.90`；零结果率内测 ≤ 8%、上线 3 个月 ≤ 5%；新增 Top200 高频查询覆盖率 ≥ 90%；**nDCG 较基线下降 > 2% 阻止发布**。
+- 快路径端到端 P95 ≤ 300ms（引擎 ≤ 150ms），慢路径 P95 ≤ 2s 且异步返回；任一路超时降级为纯关键词召回并提示"已切换为基础检索"，不返回 5xx。
+- 词典与同义词只改 `packages/dict/`，改完跑评估脚本并附前后指标。
+
+## 8. 采集约定
+
+- 白名单：`sources` 表 + `infra/allowlist.yaml` 双份，代码以 DB 为准，启动时校验一致性。
+- 频率：机构公众号 15–30 分钟；官网 60 分钟；遵守 robots 与频控，UA 标标识与联系方式。
+- 单源失败不影响其他源；连续失败 3 次进 `source_health` 告警，不自动删源。
+- 抽取：规则（正则/模板）优先，LLM 只在规则低置信时兜底；LLM 输出必须过 schema 校验，成本上限与缓存 key 见 TECH_DESIGN。
+- 去重：标题 simhash + 时间地点比对；同活动多源合并为事件，保留 `item_sources`。
+- 新增源必须先在 `docs/sources/<name>.md` 记录：主体性质（机构/个人）、授权依据、抓取方式、字段映射、抽样 20 条验收结果。
+
+## 9. 代码与协作约定
+
+- Python：ruff + black 语义、行宽 100、全量 type hints、公共函数 docstring 中文；禁止裸 `except:`。
+- TS：strict、`noUncheckedIndexedAccess`、禁止 `any`（必要时 `unknown` + 收窄）；组件默认 Server Component，交互才 `"use client"`。
+- 命名：DB snake_case、API JSON snake_case、TS 内部 camelCase、URL kebab-case。
+- 提交：Conventional Commits（`feat(search): ...`），一个 PR 只做一件事，> 400 行需拆分说明。
+- 每个 PR 必须：过 lint/typecheck/test；涉及搜索的附黄金集前后指标；涉及 UI 的附截图；涉及采集的附 20 条抽样。
+- 决策记录：架构级选择写 `docs/adr/NNNN-title.md`（背景/选项/结论/代价），不要只留在聊天里。
+
+## 10. 容易踩的坑
+
+1. **Meilisearch 默认 `maxTotalHits = 1000`**，分页到 1000 之后要改配置或改用游标，别在前端"加载更多"里死循环。
+2. **中文分词**：Meili 对中文按字切分效果一般，关键词召回要配 `packages/dict` 的自定义词典与同义词，别指望默认分词。
+3. **日期歧义**："周三""下周五""10.25"必须做相对时间解析并以 `Asia/Shanghai` 落地；跨年、跨学期要测。
+4. **重复活动**：同一讲座被学院号与校级号同时发，去重失败会污染首页与日历；simhash 阈值调整必须回归黄金集与抽样。
+5. **校徽资源**：不要从第三方站点下载 logo；只用 `docs/legal/` 归档的官方文件。
+6. **全文检索与版权**：未经授权的正文不得写入 `body` 字段，宁可不召回也不能整段转载。
+7. **时区**：DB 存 UTC，展示与"今天/本周"判断用东八区；服务器时区不要假设。
+8. **缓存**：搜索缓存 key 必须含筛选条件与分页，否则会出现"翻页串结果"。
+
+## 11. 当前状态与下一步
+
+- 已完成：PRD v1.0（12 章 + 2 附录）、TECH_DESIGN.md、AGENT.md、DOCX 生成脚本 `build_prd_docx.py`。
+- 已完成（第 1 步，数据层）：`nicheknow/apps/api/app/db/` —— `schema.sql`（9 表）、`sql.py`（参数化查询）、`repo.py`（DB 优先 + 演示数据回落）、`seed_data.py`（12 类 / 13 来源 / 14 条目 / 7 场次）、`seed_rows.py`、`seed.py`、Alembic `0002_init`；路由已切到仓库层，`DATABASE_URL` 留空即离线模式。
+- 已完成（第 2 步，采集闭环）：`nicheknow/apps/api/app/ingest/` —— `policy.py`（个人号/社交平台硬拒、摘要 200 字）、`normalize.py`（HTML→文本、h1/h2 标题、中文日期、校区/地点/主办）、`categorize.py`（12 类关键词规则）、`dedup.py`（标题归一 + SimHash）、`pipeline.py`、`run.py`、`fixtures.py`；`app/worker.py` 提供 `run_once/run_forever`。
+- 离线自检（本机无需安装任何依赖、无需网络）：`python apps/api/tools/verify_db.py`（29 项全过）、`python apps/api/tools/verify_ingest.py`（41 项全过）；因无网络，`pnpm install` / `pip install` / `next build` / `pytest` 均未执行过，涉及这些的命令视为**未验证**。
+- 已完成（第 3 步，搜索内核，纯 Python 可离线验证）：`nicheknow/apps/api/app/search/` —— 查询理解、BM25、向量替身、RRF、精排、建议词；`tools/verify_search.py` 75 项全过。生产环境替换点为 Meili 索引 + `title_pinyin/title_initials` 派生字段。
+- 已完成（第 4 步，搜索建议 + 拼音/纠错）：`/v1/suggest`（热词/分类/校区/词条/标题五类 kind，前缀 > 包含 > 模糊）、`app/search/pinyin.py`（词表级全拼 `jiangzuo`、首字母 `jz`、拼错 `jiangzhuo`、错别字 `九聋湖→九龙湖`；生产换 pypinyin）、前端 combobox（`components/search-box.tsx`）与静态预览同步；`tools/verify_search.py` 96 项全过。
+- 已推送：`https://github.com/Ch080313/Ch`（`cc9449a` 合并初始化 README；后续功能提交追加在同一条 main 上）。本机 DNS 污染，推送走 `gh_proxy.py`（127.0.0.1:8123 → `github.com:443` 固定 `140.82.112.4`）。
+- 未开始：Meilisearch 真实索引、日历订阅/收藏/提醒/举报后台、官网适配器、RSS 输出、办事卡片与 VI 素材替换。
+- 文档状态：PRD **v1.1**（吸收评审，见其第 0 章）、TECH_DESIGN 已对齐 v1.1、AGENT.md 本节同步。
+- 阻塞项：**机构公众号白名单**（首批 15 个校级 + 25 个院级/社团）尚未确定；公众号内容获取方式（合规 RSS / 授权转载 / 人工录入）需与校方确认。
+- 下一步：第 4 步——日历、订阅/收藏、举报与后台（见 PRD 第 3 章对应 FR 编号）；Meili 真实索引与生产适配器随后接。
+
+## 12. 文档地图
+
+| 想知道 | 看哪里 |
+|---|---|
+| 为什么做、给谁做、指标 | `泥车知道-PRD-v1.0.md` §1 |
+| 每个功能的验收标准 | 同上 §3（HOME/CAT/SRCH/DET/CAL/SUB/USR/UGC/ADM） |
+| 搜索怎么设计、怎么评估 | 同上 §4 + `TECH_DESIGN.md` §4.4 |
+| 版本排期与成本 | 同上 §5 |
+| 视觉规范、线框 | 同上 §6 |
+| 表结构、接口 | `TECH_DESIGN.md` §3 |
+| 部署、监控 | `TECH_DESIGN.md` §4.10–4.11 |
+| 授权文件 | `docs/legal/`（校徽书面授权） |
+
+**改文档的规矩**：需求变化先改 PRD 并在文末变更记录加一行日期；实现变化同步 TECH_DESIGN；两者都改完再动代码。不要出现"代码里有、PRD 里没有"的功能。

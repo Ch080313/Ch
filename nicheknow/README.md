@@ -96,7 +96,7 @@ cd apps/api
 $env:PYTHONIOENCODING = 'utf-8'
 python tools\verify_db.py          # 建表 + 种子 + 外键 + 浏览/搜索/分页/日历，29 项断言
 python tools\verify_ingest.py      # 合规拒绝 + 解析 + 分类 + 去重 + CLI 与 worker 端到端，41 项断言
-python tools\verify_search.py      # 黄金集 + 同义词/错别字 + 下拉建议，85 项断言
+python tools\verify_search.py      # 黄金集 + 同义词/错别字 + 拼音 + 下拉建议，96 项断言
 ```
 
 真实数据库（本地 sqlite 起步，生产换 Postgres）：

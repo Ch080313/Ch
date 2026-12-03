@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 from app.mock import ITEMS  # noqa: E402
 from app.search import clear_cache, get_engine  # noqa: E402
 from app.search import dictionary  # noqa: E402
+from app.search import pinyin  # noqa: E402
 from app.search.golden import GOLDEN, ZERO_CASES  # noqa: E402
 
 CHECKS: list[tuple[bool, str]] = []
@@ -161,6 +162,26 @@ def main() -> int:
     dedup = engine.suggest_many("讲座")
     check(len({s["text"] for s in dedup}) == len(dedup), "建议不重复")
     check(all(s["text"] != "讲座" or s["kind"] != "title" for s in dedup), "建议 kind 合法")
+
+    # 8.6) 拼音检索与纠错
+    check(pinyin.full("讲座") == "jiangzuo", "拼音表：讲座→jiangzuo")
+    check(pinyin.initials("九龙湖") == "jlh", "拼音表：九龙湖→jlh")
+    check(pinyin.expand("jz")[:3] and "讲座" in pinyin.expand("jz"), "首字母 jz→讲座")
+
+    res = engine.search("jiangzuo")
+    check(res.total > 0, "全拼 jiangzuo 有结果")
+    check(any("讲座" in i.title or "讲座" in " ".join(i.tags) for i in res.items), "全拼 jiangzuo 命中讲座类条目")
+
+    res = engine.search("jlh")
+    check(res.total > 0 and all(i.campus == "jiulonghu" for i in res.items), "首字母 jlh 自动限定九龙湖")
+
+    res = engine.search("jiangzhuo")
+    check(res.total > 0, "拼错 jiangzhuo 仍能命中")
+
+    check(engine.suggest("jiulonghu") == "九龙湖", f"拼音建议 jiulonghu→{engine.suggest('jiulonghu')}")
+    check(engine.suggest("jiangzhuo") == "讲座", f"拼错建议 jiangzhuo→{engine.suggest('jiangzhuo')}")
+    check(engine.search("九聋湖").suggestion == "九龙湖", "错别字建议 九聋湖→九龙湖")
+    check(engine.search("jiangzuo").terms and "讲座" in engine.search("jiangzuo").terms, "拼音查询高亮还原成中文")
 
     # 9) 延迟 P95
     timings: list[float] = []

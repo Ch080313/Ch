@@ -239,6 +239,29 @@
       const HOT_WORDS = ["讲座", "奖学金", "选课", "校车", "社团招新", "四六级", "简历", "大礼堂"];
       const KEY_WORDS = ["教务处", "国家奖学金", "助学金", "保研", "志愿者", "招聘会", "开题", "校医院"];
       const KIND_LABEL = { hot: "热搜", category: "分类", campus: "校区", keyword: "词条", recent: "最近" };
+      // 拼音 → 中文：与后端 app/search/pinyin.py 保持同一份词表（这里只列演示需要的子集）
+      const PINYIN = [
+        ["讲座", "jiangzuo", "jz"],
+        ["奖学金", "jiangxuejin", "jxj"],
+        ["国家奖学金", "guojiajiangxuejin", "gjjxj"],
+        ["助学金", "zhuxuejin", "zxj"],
+        ["九龙湖", "jiulonghu", "jlh"],
+        ["四牌楼", "sipailou", "spl"],
+        ["丁家桥", "dingjiaqiao", "djq"],
+        ["选课", "xuanke", "xk"],
+        ["校车", "xiaoche", "xc"],
+        ["社团招新", "shetuanzhaoxin", "stzx"],
+        ["简历", "jianli", "jl"],
+        ["图书馆", "tushuguan", "tsg"],
+        ["教务处", "jiaowuchu", "jwc"],
+        ["招聘", "zhaopin", "zp"],
+        ["保研", "baoyan", "by"],
+        ["志愿者", "zhiyuanzhe", "zyz"],
+        ["大礼堂", "dalitang", "dlt"],
+        ["校医院", "xiaoyiyuan", "xyy"],
+        ["体测", "tice", "tc"],
+        ["军训", "junxun", "jx"],
+      ];
       const SUGGEST_POOL = (() => {
         const out = [];
         const seen = new Set();
@@ -261,6 +284,13 @@
       function matchSuggest(value) {
         const kw = value.trim().toLowerCase();
         if (!kw) return SUGGEST_POOL.slice(0, 8);
+        // 拼音输入（jiangzuo / jz）先还原成中文词条
+        if (/^[a-z0-9]+$/.test(kw)) {
+          const py = PINYIN.filter(([, full, initials]) => full.startsWith(kw) || initials.startsWith(kw))
+            .slice(0, 8)
+            .map(([text]) => ({ text, kind: "keyword" }));
+          if (py.length) return py;
+        }
         const starts = SUGGEST_POOL.filter((s) => s.text.toLowerCase().startsWith(kw));
         const contains = SUGGEST_POOL.filter(
           (s) => !s.text.toLowerCase().startsWith(kw) && s.text.toLowerCase().includes(kw),
@@ -362,6 +392,14 @@
 
       renderCats();
       runSearch("");
+
+      // 截图/分享用：?q=讲座 直接带上搜索词并展开建议面板
+      const preset = new URLSearchParams(location.search).get("q");
+      if (preset) {
+        document.getElementById("q").value = preset;
+        runSearch(preset);
+        showSuggest();
+      }
     </script>
   </body>
 </html>
