@@ -92,6 +92,7 @@ python apps/api/tools/verify_guide.py     # 62 项（切行/打分/过滤/摘要
 python apps/api/tools/verify_appeal.py    # 61 项（理由校验 / 可申诉状态 / 恢复目标 / 状态机 / 部分唯一索引 / 路由）
 python apps/api/tools/verify_health.py    # 78 项（分级阈值 / 状态判定 / 打分 / SQL 真执行 / 采集回写 / 接线）
 python apps/api/tools/verify_related.py   # 54 项（打分 / 理由 / 排序 / 三向推荐 / 回落 / 接线）
+python apps/api/tools/verify_escalation.py   # 51 项（时限四档 / 幂等 id / 审计 / 内存回落 / 接线）
 python apps/api/tools/run_verifies.py     # 一次跑完上面全部（每个脚本独立子进程）
 python nicheknow/tools/check_preview_ics.py  # 静态预览的 .ics 生成（需要 node）
 
@@ -188,7 +189,8 @@ pnpm lint && pnpm typecheck
 - 已完成（第 11 步，申诉流程）：`app/services/appeal.py`（纯函数：只有 `hidden`/`removed` 可申诉、`pending → accepted|rejected` 单向、按审计回滚到「被处理前的状态」、理由 10–500 字、`app-` + `sha1(...)[:12]` 可重放 id）、`app/db/appeal_sql.py` + `appeal_repo.py`（部分唯一索引 `idx_appeals_open` 保证同条目同用户仅一条 pending，DB / 内存双实现）、`appeals` 表（第 13 张表）+ 迁移 `0007_appeals`（同时放开 `audit_logs.target_type` 到 `report|item|appeal`）、`app/routers/me.py`（`/v1/me/appeals`）、`app/routers/admin.py`（`/v1/admin/appeals`、`/appeals/{id}/resolve`、`/appeals/stats`）、前端 `/mine` 申诉 tab（表单 + 记录）与 `/admin` 申诉复核区块；`tools/verify_appeal.py` 61 项全过。
 - 已完成（第 12 步，来源健康度）：`app/services/health.py`（纯函数：A/B/C 级分别 3/7/14 天无成功即 stale，连续失败 3 次 failing、5 次自动暂停）、`app/db/health_sql.py` + `health_repo.py`（`TOUCH_SUCCESS` 清零失败、`TOUCH_FAILURE` 累加并在阈值处停用，DB / 内存双实现）、`sources` 表新增 `last_ok_at/last_tried_at/last_error/consecutive_failures/last_item_count`（迁移 `0008_source_health`）、采集 CLI 每轮回写（整批被拒才算失败）、`/v1/admin/sources` + `/stats` + `/{id}/active`、`/admin` 页面「来源健康度」表格；`tools/verify_health.py` 78 项全过。
 - 已完成（第 13 步，相关推荐）：`app/services/related.py`（纯函数：同类目 3 / 共同标签 2 封顶 6 / 标题二元组 0.5 封顶 2 / 同校区 1 / 同来源 0.5，分数 > 0 才返回并附理由）、`app/db/related_repo.py`（顶层不 import SQLAlchemy，`session=None` 走种子数据）、`/v1/items/{id}/related`、`/v1/items/{id}/guides`、`/v1/guides/{slug}/related`、条目详情与指南详情新增相关区块；`tools/verify_related.py` 54 项全过。
-- 下一步候选：官网适配器（60 个来源的真实抓取）、申诉超时自动升级、预览补相关推荐与后台区块。
+- 已完成（第 14 步，申诉时限与自动升级）：`app/services/escalation.py`（纯函数：24h 临近 / 48h 超时 / 72h 升级，级别由时间算出、不落库不改状态）、`app/db/escalation_repo.py`（SQL / 内存双实现，审计 id `esc-` + sha1 保证幂等）、`python -m app.escalate --once`、`POST /v1/admin/appeals/escalate`、后台每条申诉显示 `age_hours` / `sla_level` 徽标、`/appeals/stats` 加 `overdue_appeals`；`tools/verify_escalation.py` 51 项全过。
+- 下一步候选：官网适配器（60 个来源的真实抓取）、预览补相关推荐与后台区块、申报/看板类只读页。
 - 文档状态：PRD **v1.1**（吸收评审，见其第 0 章）、TECH_DESIGN 已对齐 v1.1、AGENT.md 本节同步。
 - 阻塞项：**机构公众号白名单**（首批 15 个校级 + 25 个院级/社团）尚未确定；公众号内容获取方式（合规 RSS / 授权转载 / 人工录入）需与校方确认。
 - 下一步：**零成本功能**优先——官网适配器、来源健康度看板、指南互链；Meilisearch 与邮件推送因需要付费服务器/发信额度，暂缓（用户 m02333：能用零成本方式替代就替代，否则跳过）。

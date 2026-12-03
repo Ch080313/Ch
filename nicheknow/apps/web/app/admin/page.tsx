@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -11,6 +11,7 @@ import {
   fetchStats,
   loadToken,
   resolveAppeal,
+  runEscalation,
   resolveReport,
   saveToken,
   setSourceActive,
@@ -76,6 +77,7 @@ export default function AdminPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [toast, setToast] = useState("");
+  const [escalationNote, setEscalationNote] = useState("");
 
   useEffect(() => {
     const saved = loadToken();
@@ -126,6 +128,22 @@ export default function AdminPage() {
       await reload(tab);
     } catch (err) {
       setError(err instanceof Error ? err.message : "处理失败");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function handleEscalate() {
+    setBusy("escalate");
+    setEscalationNote("");
+    try {
+      const result = await runEscalation(token, false);
+      setEscalationNote(
+        `扫描 ${result.scanned} 条：${result.summary}；本次写入 ${result.written} 条升级记录（时限 ${result.sla_hours}h，${result.escalate_hours}h 升级）`,
+      );
+      await reload(tab);
+    } catch (err) {
+      setEscalationNote(err instanceof Error ? err.message : "扫描失败");
     } finally {
       setBusy("");
     }
@@ -289,7 +307,13 @@ export default function AdminPage() {
         ))}
       </ul>
 
-      <h2 className="admin-subtitle">申诉复核（待处理 {appeals.length} 条）</h2>
+      <div className="admin-head-row">
+        <h2 className="admin-subtitle">申诉复核（待处理 {appeals.length} 条）</h2>
+        <button className="btn btn-ghost btn-sm" disabled={busy === "escalate"} onClick={() => void handleEscalate()}>
+          {busy === "escalate" ? "扫描中…" : "扫描超时申诉"}
+        </button>
+      </div>
+      {escalationNote && <p className="admin-meta">{escalationNote}</p>}
       <ul className="admin-list">
         {appeals.length === 0 && <li className="empty-state">没有待处理的申诉</li>}
         {appeals.map((appeal) => (
@@ -314,7 +338,13 @@ export default function AdminPage() {
                 </p>
               )}
               <p className="admin-meta">
-                {appeal.created_at} · {appeal.id}
+                {appeal.created_at} · 已等待 {Math.round(appeal.age_hours ?? 0)} 小时 · {appeal.id}
+                {(appeal.sla_level === "overdue" || appeal.sla_level === "escalated") && (
+                  <span className={`sla-tag sla-${appeal.sla_level}`}>
+                    {appeal.sla_level === "escalated" ? "已超 72 小时" : "已超 48 小时"}
+                  </span>
+                )}
+                {appeal.sla_level === "warn" && <span className="sla-tag sla-warn">临近超时</span>}
               </p>
             </div>
             <div className="admin-actions">

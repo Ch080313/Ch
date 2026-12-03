@@ -310,6 +310,8 @@ class Appeal(BaseModel):
     handled_at: str | None = None
     handled_by: str | None = None
     resolution_note: str = ""
+    age_hours: float = 0.0
+    sla_level: Literal["none", "warn", "overdue", "escalated"] = "none"
 
 
 class AppealList(BaseModel):
@@ -334,6 +336,7 @@ class AppealStats(BaseModel):
     pending_appeals: int = 0
     accepted_appeals: int = 0
     rejected_appeals: int = 0
+    overdue_appeals: int = 0
 
 
 class SourceHealth(BaseModel):

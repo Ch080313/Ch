@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..schemas import Appeal, AppealList, AppealStats, ResolveAppealResult
 from ..services import appeal as domain
+from ..services import escalation
 from . import appeal_sql as sql
 from . import seed_data
 
@@ -77,9 +78,17 @@ def reset_memory() -> None:
     }
 
 
+def _with_sla(appeal: Appeal) -> Appeal:
+    """时限等级是算出来的（不落库），所以读的时候统一补上。"""
+    row = escalation.assess(appeal.id, appeal.item_id, appeal.created_at)
+    return appeal.model_copy(
+        update={"age_hours": row.age_hours, "sla_level": row.level}
+    )
+
+
 def _row(raw: Any) -> Appeal:
     m = raw._mapping  # type: ignore[attr-defined]
-    return Appeal(
+    return _with_sla(Appeal(
         id=m["id"],
         item_id=m["item_id"],
         item_title=m["item_title"] or "",
@@ -92,7 +101,7 @@ def _row(raw: Any) -> Appeal:
         handled_at=str(m["handled_at"]) if m["handled_at"] else None,
         handled_by=m["handled_by"],
         resolution_note=m["resolution_note"] or "",
-    )
+    ))
 
 
 def _mem_sorted(status: str | None) -> list[dict[str, Any]]:
@@ -114,7 +123,7 @@ async def list_appeals(
     if session is None:
         rows = _mem_sorted(status)
         start = (page - 1) * page_size
-        return [Appeal(**r) for r in rows[start : start + page_size]], len(rows)
+        return [_with_sla(Appeal(**r)) for r in rows[start : start + page_size]], len(rows)
 
     total = int(
         (await session.execute(text(sql.COUNT_SQL), {"status": status})).scalar_one()
@@ -129,7 +138,7 @@ async def list_appeals(
 async def get_appeal(session: AsyncSession | None, appeal_id: str) -> Appeal | None:
     if session is None:
         raw = _MEM_APPEALS.get(appeal_id)
-        return Appeal(**raw) if raw else None
+        return _with_sla(Appeal(**raw)) if raw else None
     row = (await session.execute(text(sql.BY_ID_SQL), {"appeal_id": appeal_id})).first()
     return _row(row) if row else None
 
@@ -145,7 +154,7 @@ async def list_for_user(
         rows = [a for a in _MEM_APPEALS.values() if a["user_id"] == user_id]
         rows.sort(key=lambda a: str(a["created_at"]), reverse=True)
         start = (page - 1) * page_size
-        return AppealList(items=[Appeal(**r) for r in rows[start : start + page_size]], total=len(rows), page=page, page_size=page_size)
+        return AppealList(items=[_with_sla(Appeal(**r)) for r in rows[start : start + page_size]], total=len(rows), page=page, page_size=page_size)
 
     total = int(
         (await session.execute(text(sql.BY_USER_COUNT_SQL), {"user_id": user_id})).scalar_one()

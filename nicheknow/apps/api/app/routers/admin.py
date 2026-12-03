@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.admin import AdminUser
 from ..db import appeal_repo
+from ..db import escalation_repo
 from ..db import health_repo
 from ..db import moderation_repo as repo
 from ..db.session import get_session
@@ -33,6 +34,7 @@ from ..schemas import (
     SourceToggleIn,
 )
 from ..services import appeal as appeal_domain
+from ..services import escalation
 from ..services import health
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -118,7 +120,9 @@ async def stats(_: AdminUser, session: SessionDep) -> AdminStats:
 
 @router.get("/appeals/stats", summary="申诉概览", response_model=AppealStats)
 async def appeal_stats(_: AdminUser, session: SessionDep) -> AppealStats:
-    return await appeal_repo.stats(session)
+    stats = await appeal_repo.stats(session)
+    overdue = await escalation_repo.overdue_count(session)
+    return stats.model_copy(update={"overdue_appeals": overdue})
 
 
 @router.get("/appeals", summary="申诉列表（待处理优先）", response_model=AppealList)
@@ -138,6 +142,26 @@ async def list_appeals(
         session, status=status_filter, page=page, page_size=page_size
     )
     return AppealList(items=items, total=total, page=page, page_size=page_size)
+
+
+@router.post("/appeals/escalate", summary="扫描超时申诉并升级（可重复执行）")
+async def escalate_appeals(
+    _: AdminUser,
+    session: SessionDep,
+    dry_run: Annotated[bool, Query()] = False,
+) -> dict[str, object]:
+    """把等待超过 72 小时的待处理申诉写一条审计；同一条申诉重复扫描不会重复写。"""
+    result = await escalation_repo.run(session, dry_run=dry_run)
+    return {
+        "scanned": result["scanned"],
+        "escalated": result["escalated"],
+        "written": result["written"],
+        "dry_run": result["dry_run"],
+        "counts": result["counts"],
+        "summary": result["summary"],
+        "sla_hours": escalation.SLA_HOURS,
+        "escalate_hours": escalation.ESCALATE_HOURS,
+    }
 
 
 @router.post(

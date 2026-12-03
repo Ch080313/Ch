@@ -106,6 +106,7 @@ docker compose up --build
 | GET | `/v1/items/{id}/related?limit=` | 相关条目（同类目 / 同标签 / 同校区，带推荐理由），未找到 404 |
 | GET | `/v1/items/{id}/guides?limit=` | 相关办事指南（同类目 / 关键词命中），未找到 404 |
 | GET | `/v1/guides/{slug}/related?limit=` | 相关通知与活动（同类目 / 关键词命中），未找到 404 |
+| POST | `/v1/admin/appeals/escalate?dry_run=` | 扫描超时申诉并写升级审计（幂等，可重复执行） |
 | POST | `/v1/me/appeals` | 提交申诉（仅 hidden / removed 条目，理由 10–500 字） |
 | GET | `/v1/me/appeals` | 我的申诉（匿名标识下的全部记录） |
 | GET | `/v1/admin/appeals?status=` | 后台申诉列表（待处理置顶） |
@@ -387,4 +388,32 @@ python tools/verify_health.py    # 78 项：阈值 / 判定 / 打分 / SQL 真�
 ```bash
 cd apps/api
 python tools/verify_related.py   # 54 项：标签/打分/理由/排序/排除/指南三向/取数回落/接线
+```
+
+## 18. 申诉时限与自动升级（第 14 步）
+
+申诉提上来最怕「没人管」：条目还被隐藏着，用户等三天也没回音。这一步给申诉加一条时间线，
+到点自动升级提醒，把「沉底的申诉」变成后台一眼能看见的红色条目。
+
+### 时限
+
+| 已等待 | 级别 | 含义 | 后台表现 |
+|---|---|---|---|
+| < 24 小时 | 正常 | 在时限内 | 无标记 |
+| ≥ 24 小时 | 临近超时 | 该看了 | 金色「临近超时」徽标 |
+| ≥ 48 小时 | 已超时 | 超出承诺时限（SLA） | 红色「已超 48 小时」 |
+| ≥ 72 小时 | 已升级 | 定时任务写一条 `action=escalate` 审计 | 实心红「已超 72 小时」+ 计入统计 |
+
+- **级别是算出来的，不落库、不改状态**：申诉状态仍然只有 `pending / accepted / rejected`，
+  升级不会让用户误以为「已经被处理了」；
+- 定时任务 `python -m app.escalate --once`（生产用 systemd timer 每小时一次）；
+- **幂等**：审计 id = `esc-` + `sha1(申诉id|级别)[:12]`，重复扫描不会刷重复记录；
+- 后台 `POST /v1/admin/appeals/escalate` 可手动触发（带 `dry_run=true` 只看不写）；
+- `GET /v1/admin/appeals` 的每条记录带 `age_hours` 与 `sla_level`，`/appeals/stats` 多一个 `overdue_appeals`。
+
+### 自检
+
+```bash
+cd apps/api
+python tools/verify_escalation.py   # 51 项：解析/时长/四档/幂等 id/SQL 真执行/内存回落/接线
 ```

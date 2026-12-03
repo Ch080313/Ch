@@ -27,6 +27,8 @@ export type AdminReport = {
   contact: string | null;
   status: string;
   created_at: string | null;
+  age_hours: number;
+  sla_level: "none" | "warn" | "overdue" | "escalated";
 };
 
 export type AuditLog = {
@@ -118,6 +120,22 @@ export function resolveAppeal(
   return call(`/admin/appeals/${encodeURIComponent(appealId)}/resolve`, token, {
     method: "POST",
     body: JSON.stringify({ action, note }),
+  });
+}
+
+export type EscalateResult = {
+  scanned: number;
+  escalated: number;
+  written: number;
+  dry_run: boolean;
+  summary: string;
+  sla_hours: number;
+  escalate_hours: number;
+};
+
+export function runEscalation(token: string, dryRun = false): Promise<EscalateResult> {
+  return call(`/admin/appeals/escalate?dry_run=${dryRun ? "true" : "false"}`, token, {
+    method: "POST",
   });
 }
 

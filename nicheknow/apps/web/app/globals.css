@@ -1607,3 +1607,44 @@ mark.hl {
     font-size: 14.5px;
   }
 }
+
+
+/* ---- 申诉时限（第 14 步） ---- */
+.admin-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 26px 0 8px;
+}
+.admin-head-row .admin-subtitle {
+  margin: 0;
+}
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.sla-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.sla-warn {
+  color: #8a5a10;
+  background: #fdf3dc;
+  border-color: #f0d9a3;
+}
+.sla-overdue {
+  color: #8c2b1f;
+  background: #fbe6e2;
+  border-color: #efbeb6;
+}
+.sla-escalated {
+  color: #fff;
+  background: #b23a27;
+  border-color: #b23a27;
+}
