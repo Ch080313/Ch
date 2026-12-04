@@ -59,3 +59,5 @@ cd /opt/nicheknow/apps/api && .venv/bin/python -m app.ingest.batch --limit 5
 ```cron
 10 6,12,18 * * * cd /opt/nicheknow/apps/api && /opt/nicheknow/.venv/bin/python -m app.ingest.batch --limit 5 >> /var/log/nicheknow-ingest.log 2>&1
 ```
+
+退避：来源连续失败 3 次后会自动跳过（`--max-failures` 可调）；确认站点恢复后用 `--force` 重跑一次。

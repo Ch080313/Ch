@@ -889,3 +889,17 @@ upcoming count 5  还没开始的活动
 与 `renderWeek()` 算出的数字一致——数字和列表不会对不上。
 
 自检：`check_preview_js.py` 的 expect 增加 `week-fact`；`run_verifies.py` 19/19 套。
+
+## 42. 采集退避（第 40 步）
+
+连续失败 3 次的来源，每 6 小时还去撞一次，既没意义也容易被对面当成爬虫。这一轮给批量采集加了「退避」：
+
+- `sources.consecutive_failures`（来源健康度那一步写入）达到 `--max-failures`（默认 3）的来源，本轮**直接跳过**，日志与 JSON 里单独列 `skipped`。
+- 跳过不是永久放弃：人工看过 `last_error`、确认站点恢复后，`--force` 一次性重开。
+- `--max-failures 0` 等于关闭退避（老行为），`--max-failures > N` 也可以把门槛调宽。
+- 全部来源都在退避里时，退出码 1（定时任务能看出「这轮什么都没跑」），并打印「所有来源都在退避中，本轮不跑」。
+- 退避只影响**开始与否**，不影响重试：跑起来的来源如果失败，仍然按 `--retries` 重试。
+
+一个实现取舍：失败次数从 sqlite 直接读一条 `SELECT id, consecutive_failures FROM sources`，不引入 ORM/连接池——批量脚本可能在「表还没建」的首轮运行，读不到就当 0，不让采集因此挂掉。
+
+自检：`verify_schedule.py` → 54 项（新增 12 项：阈值跳过、次数保留、阈值可调、0 关闭、--force 忽略、空库/坏路径不报错、全跳过退出码 1、CLI 参数与 JSON 字段）。

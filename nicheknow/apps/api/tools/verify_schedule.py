@@ -161,6 +161,47 @@ check("文档给了 cron 备选", "crontab" in readme)
 check("文档指向 crawl_runs", "crawl_runs" in readme)
 check("文档说明重试", "重试" in readme)
 
+
+# 退避：连续失败达到 N 次的来源先跳过，--force 才跑
+probe_calls: list[list[str]] = []
+
+
+def probe_main(argv: list[str] | None = None) -> int:
+    probe_calls.append(list(argv or []))
+    return 0
+
+
+rows_all = batch.plan(limit=1)
+run_rows, skipped = batch.split_backoff(rows_all, {"seu_jwc": 3, "seu_lib": 5}, max_failures=3)
+check("失败 3 次的来源被跳过", {s for s, _ in skipped} == {"seu_jwc", "seu_lib"}, str(skipped))
+check("其余来源照跑", len(run_rows) == len(rows_all) - 2, str(len(run_rows)))
+check("跳过项带次数", dict(skipped)["seu_lib"] == 5, str(skipped))
+
+run_rows2, skipped2 = batch.split_backoff(rows_all, {"seu_jwc": 3}, max_failures=5)
+check("阈值可调：3 次在 5 次门槛下不跳过", skipped2 == [] and len(run_rows2) == len(rows_all))
+check("max_failures=0 等于关闭退避", batch.split_backoff(rows_all, {"seu_jwc": 9}, max_failures=0)[1] == [])
+
+forced_rows, forced_skipped = batch.split_backoff(rows_all, {"seu_jwc": 9}, max_failures=3, force=True)
+check("--force 忽略退避", forced_skipped == [] and len(forced_rows) == len(rows_all))
+
+check("空库读失败次数不报错", batch.load_failures("") == {})
+check("不存在的库也不报错", batch.load_failures("no-such-dir/none.db") == {})
+
+orig_load = batch.load_failures
+batch.load_failures = lambda db: {sid: 9 for sid, _, _ in rows_all}  # type: ignore[assignment]
+batch.run_mod.main = probe_main  # type: ignore[assignment]
+try:
+    rc_skip = batch.main(["--dry-run", "--limit", "1", "--retries", "0", "--json"])
+finally:
+    batch.run_mod.main = original  # type: ignore[assignment]
+    batch.load_failures = orig_load  # type: ignore[assignment]
+check("跳过后没有来源时退出码 1", rc_skip == 1, str(rc_skip))
+
+batch_src = (API / "app/ingest/batch.py").read_text(encoding="utf-8")
+check("CLI 暴露 --max-failures", "--max-failures" in batch_src)
+check("CLI 暴露 --force", '"--force"' in batch_src)
+check("JSON 汇总含 skipped", '"skipped"' in batch_src)
+
 # 不引入新依赖
 req = (API / "requirements.txt").read_text(encoding="utf-8")
 check("没有新增调度依赖", "celery" not in req.lower() and "apscheduler" not in req.lower())
