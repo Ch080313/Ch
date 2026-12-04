@@ -221,3 +221,22 @@ CREATE TABLE IF NOT EXISTS appeals (
 CREATE UNIQUE INDEX IF NOT EXISTS idx_appeals_open ON appeals (item_id, user_id) WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS idx_appeals_user ON appeals (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_appeals_status ON appeals (status, created_at DESC);
+
+-- 采集运行记录：每次跑采集留一条（第 22 步）
+CREATE TABLE IF NOT EXISTS crawl_runs (
+    id TEXT PRIMARY KEY,
+    source_id TEXT,
+    trigger TEXT NOT NULL DEFAULT 'cli',
+    started_at TEXT NOT NULL,
+    finished_at TEXT NOT NULL,
+    duration_ms INTEGER NOT NULL DEFAULT 0,
+    fetched INTEGER NOT NULL DEFAULT 0,
+    inserted INTEGER NOT NULL DEFAULT 0,
+    duplicates INTEGER NOT NULL DEFAULT 0,
+    rejected INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL CHECK (status IN ('ok', 'empty', 'failed')),
+    error TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_runs_started ON crawl_runs (started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_runs_source ON crawl_runs (source_id, started_at DESC);

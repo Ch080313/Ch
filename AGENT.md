@@ -91,6 +91,7 @@ python apps/api/tools/verify_admin.py     # 57 项（管理口令四态 / 反馈
 python apps/api/tools/verify_guide.py     # 62 项（切行/打分/过滤/摘要/校验/种子/SQL/路由与页面）
 python apps/api/tools/verify_appeal.py    # 61 项（理由校验 / 可申诉状态 / 恢复目标 / 状态机 / 部分唯一索引 / 路由）
 python apps/api/tools/verify_health.py    # 78 项（分级阈值 / 状态判定 / 打分 / SQL 真执行 / 采集回写 / 接线）
+python apps/api/tools/verify_runs.py     # 39 项（三态判定 / ID 幂等 / 24h 窗口 / sqlite 落库 / 内存回落 / 接线）
 python apps/api/tools/verify_related.py   # 54 项（打分 / 理由 / 排序 / 三向推荐 / 回落 / 接线）
 python apps/api/tools/verify_escalation.py   # 51 项（时限四档 / 幂等 id / 审计 / 内存回落 / 接线）
 python apps/api/tools/verify_adapter.py      # 41 项（双来源夹具解析 / 日期推断 / 策略过滤 / 入库链路；--live 联网 45 项）
@@ -197,6 +198,7 @@ pnpm lint && pnpm typecheck
 - 已完成（第 17 步，官网适配器）：`app/ingest/adapters.py`（`html.parser` 解析教务处首页 `li.msg-text-item`，标题只取 `div.msg-text-title` 的 `a`，`span.msg-text-date` 取日期；`fetch_html()` 直连 + 重试、每条间隔 0.8s；公众号链接经 `policy.check_url()` 进 `rejected`）、`run.py` 新增 `--source seu_jwc --limit N`（列表阶段跳过也计入报告与健康度回写）、`tools/verify_adapter.py` 41 项（`--live` 真抓 45 项）。声明式多来源：`SPECS` 里 `seu_jwc` / `seu_lib` / `seu_arch` 三份结构不同的配置共用同一解析器（标题可来自 `a[title]` / `a.name` / `div.news_title`）（图书馆日期是 `MM-DD`，按不晚于今天推年份；`javascript:` 与问卷星外链在解析阶段丢弃）。实测：教务处 108 条、图书馆 16 条、建筑学院 36 条，各抓 3 条入库，来源健康度 `正常3`。
 - - 第 20 步（搜索按来源）：`/v1/search?source=` 与 `/search?source=`，引擎在候选集阶段收紧，`searchMock` 同步；`verify_sources.py` 55 项。
 - 第 21 步（数据看板）：`/stats` + `GET /v1/stats`，只算 published，7 天窗口；前端 `demoStats()` 回落；`verify_stats.py` 41 项。
+- 第 22 步（采集运行记录）：`crawl_runs` 表（迁移 `0009_runs`）+ `app/services/runs.py`（`run_status/run_id/duration_ms/summarize` 纯函数）+ `app/db/run_repo.py`（sqlite / SQLAlchemy / 内存三态）+ 采集 CLI 每轮落库 + `GET /v1/admin/runs` + 后台「最近采集」表；`verify_runs.py` 39 项。
 下一步候选：官网适配器（60 个来源的真实抓取）、只读看板页、订阅邮件（需成本，暂缓）。
 - 文档状态：PRD **v1.1**（吸收评审，见其第 0 章）、TECH_DESIGN 已对齐 v1.1、AGENT.md 本节同步。
 - 阻塞项：**机构公众号白名单**（首批 15 个校级 + 25 个院级/社团）尚未确定；公众号内容获取方式（合规 RSS / 授权转载 / 人工录入）需与校方确认。

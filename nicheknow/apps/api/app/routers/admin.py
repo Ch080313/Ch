@@ -16,6 +16,7 @@ from ..db import appeal_repo
 from ..db import escalation_repo
 from ..db import health_repo
 from ..db import moderation_repo as repo
+from ..db import run_repo
 from ..db.session import get_session
 from ..schemas import (
     AdminReport,
@@ -230,3 +231,10 @@ async def toggle_source(
     if card is None:
         raise HTTPException(status_code=404, detail=f"来源不存在：{source_id}")
     return SourceHealth(**card)
+
+
+@router.get("/runs")
+async def list_runs(session: Session, limit: int = Query(default=20, ge=1, le=100)) -> dict[str, Any]:
+    """最近几轮采集：什么时候跑的、抓到多少、入了几条、为什么失败。"""
+    rows = await run_repo.list_runs_async(session, limit=limit)
+    return {"items": rows, "total": len(rows), "stats": await run_repo.stats_async(session)}

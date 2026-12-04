@@ -22,6 +22,8 @@ from ..db import health_sql
 from ..db.schema import statements
 from ..db.seed_data import SOURCES_RAW
 from ..db.seed_rows import SEED_PLAN
+from ..db import run_repo
+from ..services import runs as run_svc
 from ..services import health as health_svc
 from . import fixtures
 from .pipeline import (
@@ -131,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     rejected: list[tuple[str, str]] = []
+    started_at = run_svc.now_iso()
     if args.source:
         from . import adapters
 
@@ -166,6 +169,22 @@ def main(argv: list[str] | None = None) -> int:
             health_counts = report_source_health(conn, raws, rows, report.rejected)
     else:
         health_counts = {status: 0 for status in health_svc.HEALTH_STATUSES}
+
+    finished_at = run_svc.now_iso()
+    run_row = run_repo.build_row(
+        source_id=args.source or "fixture",
+        trigger="cli",
+        started_at=started_at,
+        finished_at=finished_at,
+        fetched=len(raws),
+        inserted=len(rows),
+        duplicates=len(report.duplicates),
+        rejected=len(report.rejected),
+        error="; ".join(t for t, _ in report.rejected[:1]) if not rows else "",
+    )
+    if conn is not None:
+        with conn:
+            run_repo.record(conn, run_row)
 
     payload = {
         "raw": len(raws),

@@ -8,6 +8,8 @@ import {
   fetchAudit,
   fetchReports,
   fetchSources,
+  fetchRuns,
+  type AdminRunList,
   fetchStats,
   loadToken,
   resolveAppeal,
@@ -65,6 +67,8 @@ const ACTIONS: { key: "hide" | "remove" | "reject"; label: string; hint: string 
   { key: "reject", label: "驳回反馈", hint: "条目保持不变，仅关闭该反馈" },
 ];
 
+const RUN_STATUS_LABEL: Record<string, string> = { ok: "成功", empty: "无新内容", failed: "失败" };
+
 export default function AdminPage() {
   const [token, setToken] = useState("");
   const [authed, setAuthed] = useState(false);
@@ -78,6 +82,7 @@ export default function AdminPage() {
   const [busy, setBusy] = useState("");
   const [toast, setToast] = useState("");
   const [escalationNote, setEscalationNote] = useState("");
+  const [runs, setRuns] = useState<AdminRunList | null>(null);
 
   useEffect(() => {
     const saved = loadToken();
@@ -91,18 +96,20 @@ export default function AdminPage() {
     async (status: string) => {
       setError("");
       try {
-        const [list, s, a, pendingAppeals, sourceList] = await Promise.all([
+        const [list, s, a, pendingAppeals, sourceList, runList] = await Promise.all([
           fetchReports(token, status),
           fetchStats(token),
           fetchAudit(token),
           fetchAppeals(token, "pending"),
           fetchSources(token),
+          fetchRuns(token),
         ]);
         setReports(list.items);
         setStats(s);
         setAudit(a.items);
         setAppeals(pendingAppeals.items);
         setSources(sourceList);
+        setRuns(runList);
         setAuthed(true);
       } catch (err) {
         setAuthed(false);
@@ -427,6 +434,56 @@ export default function AdminPage() {
                 >
                   {source.is_active ? "暂停" : "恢复"}
                 </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2 className="admin-subtitle">
+        最近采集（24 小时 {runs?.stats.last_24h ?? 0} 次 · 失败{" "}
+        {runs?.stats.failed_24h ?? 0} 次 · 平均耗时 {runs?.stats.avg_ms ?? 0} ms）
+      </h2>
+      <table className="admin-table">
+        <thead>
+          <tr>
+            <th>开始时间</th>
+            <th>来源</th>
+            <th>触发</th>
+            <th>抓取</th>
+            <th>入库</th>
+            <th>重复</th>
+            <th>拒绝</th>
+            <th>耗时</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(runs?.items ?? []).length === 0 && (
+            <tr>
+              <td colSpan={9} className="empty-state">
+                还没有采集记录，跑一次 <code>python -m app.ingest.run --source seu_jwc</code>
+              </td>
+            </tr>
+          )}
+          {(runs?.items ?? []).map((run) => (
+            <tr key={run.id}>
+              <td>{run.started_at.replace("T", " ").slice(0, 16)}</td>
+              <td>
+                {run.source_id || "—"}
+                <div className="admin-meta">{run.id}</div>
+              </td>
+              <td>{run.trigger}</td>
+              <td>{run.fetched}</td>
+              <td>{run.inserted}</td>
+              <td>{run.duplicates}</td>
+              <td>{run.rejected}</td>
+              <td>{run.duration_ms} ms</td>
+              <td>
+                <span className="badge badge-cat" data-health={run.status}>
+                  {RUN_STATUS_LABEL[run.status] ?? run.status}
+                </span>
+                {run.error && <div className="admin-meta">{run.error}</div>}
               </td>
             </tr>
           ))}

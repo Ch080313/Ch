@@ -623,3 +623,26 @@ python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首�
 - 演示模式：后端不可用时 `demoStats()` 用同一套 mock 现算，页面结构与真实环境一致，不会出现空白看板。
 
 自检：`python tools/verify_stats.py` 41 项（口径、7 天窗口边界、时区解析、对象行兼容、路由/页面/样式/导航接线）。
+
+## 26. 采集运行记录（第 22 步）
+
+采集跑没跑、抓到多少、为什么失败——原来只能翻终端输出。现在每跑一次就写一条 `crawl_runs`，后台「最近采集」一眼看完。
+
+| 字段 | 含义 |
+| --- | --- |
+| `started_at / finished_at` | 开始与结束（Asia/Shanghai，秒级） |
+| `fetched` | 候选条数（列表页解析出来的） |
+| `inserted` | 实际入库条数 |
+| `duplicates / rejected` | 去重跳过 / 合规拒收 |
+| `duration_ms` | 历时 |
+| `status` | `ok`（入过库）/ `empty`（抓到了但都是重复）/ `failed`（没抓到或全被拒） |
+
+三条约定：
+
+1. **状态由数据算，不由人填**：`run_status(fetched, inserted, rejected)` 是纯函数，`ok/empty/failed` 三态只有这一个来源，避免「日志里写成功、库里其实没进」。
+2. **ID 可重放**：`run-` + `sha1(source_id|started_at)[:12]`，同一来源同一秒重复跑只留一条（`ON CONFLICT DO NOTHING`）。
+3. **失败也留痕**：抓取异常把原因写进 `error`，后台表格里直接显示——排查时不用再去翻 CI。
+
+接口：`GET /v1/admin/runs?limit=10`（口令同后台），返回 `{ items, total, stats }`，`stats` 是 24 小时次数 / 失败数 / 平均耗时 / 最近一次。
+
+自检：`python tools/verify_runs.py` 39 项（三态判定、ID 幂等、耗时容错、24 小时窗口、sqlite 真落库、内存回落、路由与页面接线）。

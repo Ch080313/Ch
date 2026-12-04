@@ -175,3 +175,35 @@ export function setSourceActive(token: string, sourceId: string, active: boolean
     body: JSON.stringify({ active }),
   });
 }
+
+export type AdminRun = {
+  id: string;
+  source_id: string;
+  trigger: string;
+  started_at: string;
+  finished_at: string;
+  duration_ms: number;
+  fetched: number;
+  inserted: number;
+  duplicates: number;
+  rejected: number;
+  status: "ok" | "empty" | "failed";
+  error: string;
+};
+
+export type AdminRunList = {
+  items: AdminRun[];
+  total: number;
+  stats: {
+    total: number;
+    last_24h: number;
+    failed_24h: number;
+    avg_ms: number;
+    last_run_at: string;
+    last_status: string;
+  };
+};
+
+export function fetchRuns(token: string, limit = 10): Promise<AdminRunList> {
+  return call(`/admin/runs?limit=${limit}`, token);
+}
