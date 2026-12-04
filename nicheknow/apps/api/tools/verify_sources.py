@@ -187,7 +187,7 @@ async def main() -> int:
     check("前端 search 传 source", 'if (query.source) qs.set("source", query.source)' in web_api)
     check("前端有来源名表", "SOURCE_NAME" in web_api)
     check("搜索页读 source 参数", "sp.source" in search_page)
-    check("搜索页把 source 传给搜索", "needSignup, source," in search_page)
+    check("搜索页把 source 传给搜索", "source," in search_page and "needSignup," in search_page)
 
     from app.search.engine import get_engine
 

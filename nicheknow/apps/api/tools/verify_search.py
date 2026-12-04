@@ -218,6 +218,47 @@ def main() -> int:
     api_src = (ROOT.parent / "web" / "lib" / "api.ts").read_text(encoding="utf-8")
     check('qs.set("sort"' in api_src, "前端请求带 sort")
 
+    print("\n8.10) 时间窗筛选（近 7 / 30 天）")
+    from datetime import datetime, timedelta, timezone
+
+    from app.search.engine import _published_moment
+
+    now = datetime.now(timezone.utc)
+    recent = engine.search("讲座", since_days=7)
+    check(recent.total > 0, f"近 7 天有结果（{recent.total} 条）")
+    check(
+        all((now - _published_moment(i)).days <= 8 for i in recent.items),
+        "近 7 天结果都在窗口内",
+    )
+    month = engine.search("讲座", since_days=30)
+    check(month.total >= recent.total, f"近 30 天不少于近 7 天（{month.total} ≥ {recent.total}）")
+    check(
+        all((now - _published_moment(i)).days <= 31 for i in month.items),
+        "近 30 天结果都在窗口内",
+    )
+
+    browse_recent = engine.browse(since_days=7)
+    check(browse_recent.total > 0, "空查询也能按时间窗浏览")
+    check(
+        all((now - _published_moment(i)).days <= 8 for i in browse_recent.items),
+        "浏览分支同样过滤",
+    )
+
+    # 窗口收紧后，能把“只靠时间过滤”和“真的没内容”区分开
+    narrow = engine.search("讲座", since_days=1)
+    check(narrow.total <= recent.total, f"窗口越窄结果越少（{narrow.total} ≤ {recent.total}）")
+
+    router_src = (ROOT / "app" / "routers" / "search.py").read_text(encoding="utf-8")
+    engine_src = (ROOT / "app" / "search" / "engine.py").read_text(encoding="utf-8")
+    page_src = (ROOT.parent / "web" / "app" / "search" / "page.tsx").read_text(encoding="utf-8")
+    api_src = (ROOT.parent / "web" / "lib" / "api.ts").read_text(encoding="utf-8")
+    home_src = (ROOT.parent / "web" / "app" / "page.tsx").read_text(encoding="utf-8")
+    check("路由有 since_days", "since_days" in router_src)
+    check("引擎有 _within_days", "_within_days" in engine_src)
+    check("搜索页有时间 chips", "近 7 天" in page_src and "近 30 天" in page_src)
+    check("前端请求带 since_days", 'qs.set("since_days"' in api_src)
+    check("首页数字可点进筛选", 'href="/search?since=7&sort=latest"' in home_src)
+
     # 9) 延迟 P95
     timings: list[float] = []
     for _ in range(200):

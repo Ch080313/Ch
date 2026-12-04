@@ -48,10 +48,14 @@ export default async function HomePage() {
           <span className="week-label">本周</span>
           <ul className="week-facts">
             <li>
-              <strong>{stats.thisWeek.newItems}</strong> 条新增
+              <Link href="/search?since=7&sort=latest">
+                <strong>{stats.thisWeek.newItems}</strong> 条新增
+              </Link>
             </li>
             <li>
-              <strong>{stats.thisWeek.upcomingEvents}</strong> 场活动即将开始
+              <Link href="/search?sort=upcoming">
+                <strong>{stats.thisWeek.upcomingEvents}</strong> 场活动即将开始
+              </Link>
             </li>
             <li>
               <strong>{CATEGORIES.length}</strong> 个分类 ·{" "}

@@ -856,3 +856,15 @@ checkbox count 3
 实现上沿用「同一句 SQL 跑两种库」的做法：`crawl_runs` 加 `WHERE source_id = :source_id ORDER BY started_at DESC, id DESC LIMIT :limit`，sqlite 与 PostgreSQL 语法一致；内存模式按 `started_at` 倒序过滤。
 
 自检：`python tools/verify_sources.py` → 97 项（新增第 10 节 15 项，含真建表、真插三条记录、按来源过滤、倒序、limit、呈现不含 error、路由 404 文案）。
+
+## 40. 搜索时间窗（近 7 天 / 近 30 天）（第 38 步）
+
+首页「本周」条上写了「N 条新增」「M 场活动即将开始」，但数字点不动——用户看到 12 条新增，没法看是哪 12 条。这一轮把它们接上，并给搜索加了时间窗。
+
+- 接口：`GET /v1/search?since_days=7`（1–90）。引擎在**候选集阶段**就按 `published_at`（缺则 `starts_at`）收紧，和来源筛选同一位置——不能等分页之后再筛，否则会出现「第 1 页 0 条、第 2 页 3 条」。
+- 空关键词也生效：`browse(since_days=...)` 同样过滤，所以「近 7 天 + 某分类」这种浏览可用。
+- 与排序的关系：`since_days` 只裁剪范围，不改变「最佳匹配/最新/即将开始」的排序逻辑，两者正交。
+- 前端：搜索页「排序」后面加了「时间」两枚 chip（近 7 天 / 近 30 天），结果头显示「· 近 7 天」；首页「N 条新增」链到 `/search?since=7&sort=latest`，「M 场活动」链到 `/search?sort=upcoming`。
+- 边界：`since_days=0`、`91` 都会被 FastAPI 挡成 422；时间基准是**条目自己的发布时间**，不是抓取时间——补录的旧通知不会因为「今天入库」而冒充新增。
+
+自检：`verify_search.py` → 138 项（新增 8.10 节 12 项，含窗口内/外断言、窗口越窄结果越少、浏览分支同样过滤、路由/页面/首页接线）。

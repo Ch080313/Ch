@@ -191,6 +191,7 @@ class SearchEngine:
         campus: CampusSlug | None = None,
         need_signup: bool | None = None,
         source: str | None = None,
+        since_days: int | None = None,
         page: int = 1,
         page_size: int = 10,
         sort: str = "relevance",
@@ -203,6 +204,8 @@ class SearchEngine:
                 category=category,
                 campus=campus,
                 need_signup=need_signup,
+                source=source,
+                since_days=since_days,
                 page=page,
                 page_size=page_size,
                 sort=sort,
@@ -224,11 +227,14 @@ class SearchEngine:
         # 只靠单字命中的文档不算数：“奖学经”里那个“学”会和所有“大学”撞上
         strong = self._strong_docs(u.weighted_terms) | {idx for idx, _ in vector_hits}
         candidates = [i for i in fused if i in strong]
-        # 来源筛选先收紧候选，避免“先分页再过滤”出现空页
+        # 来源与时间窗筛选先收紧候选，避免“先分页再过滤”出现空页
+        now_utc = datetime.now(timezone.utc)
         if source:
             candidates = [i for i in candidates if _matches_source(self.items[i], source)]
+        if since_days:
+            candidates = [i for i in candidates if _within_days(self.items[i], since_days, now_utc)]
 
-        filters_on = bool(u.category or u.campus or u.need_signup is not None or source)
+        filters_on = bool(u.category or u.campus or u.need_signup is not None or source or since_days)
         filtered = self._apply_filters(
             candidates, category=u.category, campus=u.campus, need_signup=u.need_signup
         )
@@ -237,7 +243,8 @@ class SearchEngine:
             pool = [
                 i
                 for i in range(len(self.items))
-                if not source or _matches_source(self.items[i], source)
+                if (not source or _matches_source(self.items[i], source))
+                and (not since_days or _within_days(self.items[i], since_days, now_utc))
             ]
             filtered = self._apply_filters(
                 pool, category=u.category, campus=u.campus, need_signup=u.need_signup
@@ -304,15 +311,18 @@ class SearchEngine:
         need_signup: bool | None = None,
         kind: str | None = None,
         source: str | None = None,
+        since_days: int | None = None,
         page: int = 1,
         page_size: int = 10,
         sort: str = "relevance",
     ) -> SearchResult:
         started = time.perf_counter()
+        now_utc = datetime.now(timezone.utc)
         rows = [
             i
             for i, item in enumerate(self.items)
             if (not source or _matches_source(item, source))
+            and (not since_days or _within_days(item, since_days, now_utc))
             and (not category or item.category == category)
             and (not campus or item.campus == campus)
             and (need_signup is None or item.need_signup is need_signup)
@@ -457,6 +467,26 @@ def _moment(item: Item) -> datetime:
     if value.tzinfo is None:
         value = value.replace(tzinfo=timezone(timedelta(hours=8)))
     return value
+
+
+def _published_moment(item: Item) -> datetime:
+    """条目的发布时间（没有就退回活动开始时间），用于「近 7 天」这类窗口筛选。"""
+
+    value = item.published_at or item.starts_at
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value)
+        except ValueError:
+            return datetime.now(timezone.utc)
+    if not isinstance(value, datetime):
+        return datetime.now(timezone.utc)
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone(timedelta(hours=8)))
+    return value
+
+
+def _within_days(item: Item, days: int, now: datetime) -> bool:
+    return _published_moment(item) >= now - timedelta(days=days)
 
 
 def _freshness(item: Item, now: datetime) -> float:

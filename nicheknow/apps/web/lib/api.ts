@@ -34,6 +34,8 @@ export interface ListQuery {
   sort?: "relevance" | "latest" | "upcoming";
   /** 来源 id，例如 seu_jwc */
   source?: string;
+  /** 只看最近 N 天发布/开始的内容（1–90） */
+  since?: number;
 }
 
 type RawRecord = Record<string, unknown>;
@@ -127,6 +129,7 @@ export async function getItems(query: ListQuery = {}): Promise<SearchResult> {
   if (query.campus) qs.set("campus", query.campus);
   if (query.needSignup) qs.set("need_signup", "true");
   if (query.source) qs.set("source", query.source);
+  if (query.since) qs.set("since_days", String(query.since));
   qs.set("page", String(query.page ?? 1));
   qs.set("page_size", String(query.pageSize ?? 10));
   const raw = await safeGet<RawRecord | null>(`/v1/items?${qs.toString()}`, () => null);

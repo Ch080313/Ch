@@ -24,8 +24,18 @@ type Params = {
   signup?: string;
   sort?: string;
   source?: string;
+  since?: string;
   page?: string;
 };
+
+const SINCES = [
+  { key: "7", label: "近 7 天" },
+  { key: "30", label: "近 30 天" },
+] as const;
+
+function readSince(value: string | undefined): "7" | "30" | undefined {
+  return SINCES.some((s) => s.key === value) ? (value as "7" | "30") : undefined;
+}
 
 const SORTS = [
   { key: "relevance", label: "相关度" },
@@ -65,9 +75,19 @@ export default async function SearchPage({
   const needSignup = sp.signup === "1";
   const sort = readSort(sp.sort);
   const source = sp.source?.trim() || undefined;
+  const since = readSince(sp.since);
   const page = Math.max(1, Number(sp.page ?? "1") || 1);
 
-  const result = await search(q, { category, campus, needSignup, source, page, pageSize: 10, sort });
+  const result = await search(q, {
+    category,
+    campus,
+    needSignup,
+    source,
+    since: since ? Number(since) : undefined,
+    page,
+    pageSize: 10,
+    sort,
+  });
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
   // 后端返回的命中词（含同义扩展）与原始查询一起做高亮
   const highlightQuery = [q, ...(result.terms ?? [])].filter(Boolean).join(" ");
@@ -143,6 +163,19 @@ export default async function SearchPage({
             {s.label}
           </Link>
         ))}
+        <span className="label" style={{ marginLeft: 8 }}>
+          时间
+        </span>
+        {SINCES.map((option) => (
+          <Link
+            key={option.key}
+            className="chip"
+            data-on={since === option.key}
+            href={chipHref(sp, { since: since === option.key ? undefined : option.key })}
+          >
+            {option.label}
+          </Link>
+        ))}
         <span className="hint">
           {sort === "upcoming" ? "只看还没开始的活动与通知，按开始时间正序" : ""}
         </span>
@@ -152,6 +185,7 @@ export default async function SearchPage({
         <span>
           共 {result.total} 条{result.tookMs > 0 ? ` · ${result.tookMs} ms` : ""}
           {result.terms && result.terms.length > 0 ? ` · 命中：${result.terms.slice(0, 4).join("、")}` : ""}
+          {since ? ` · 近 ${since} 天` : ""}
         </span>
         <span>
           第 {page} / {totalPages} 页

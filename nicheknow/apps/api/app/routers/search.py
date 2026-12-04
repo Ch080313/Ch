@@ -25,6 +25,9 @@ async def search(
     campus: CampusSlug | None = None,
     need_signup: bool | None = None,
     source: str | None = Query(default=None, max_length=40, description="来源 id"),
+    since_days: int | None = Query(
+        default=None, ge=1, le=90, description="只看最近 N 天发布/开始的内容（1–90）"
+    ),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=50),
     sort: Literal["relevance", "latest", "upcoming"] = Query(
@@ -39,6 +42,7 @@ async def search(
         campus=campus,
         need_signup=need_signup,
         source=source,
+        since_days=since_days,
         page=page,
         page_size=page_size,
         sort=sort,
