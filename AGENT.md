@@ -171,6 +171,7 @@ pnpm lint && pnpm typecheck
 8. **缓存**：搜索缓存 key 必须含筛选条件与分页，否则会出现"翻页串结果"。
 
 ## 11. 当前状态与下一步
+- 第 18 步已完成：公开来源页 `/sources` + `GET /v1/sources`（14 来源，状态与后台同源）。
 
 - 已完成：PRD v1.0（12 章 + 2 附录）、TECH_DESIGN.md、AGENT.md、DOCX 生成脚本 `build_prd_docx.py`。
 - 已完成（第 1 步，数据层）：`nicheknow/apps/api/app/db/` —— `schema.sql`（10 表，含 `notifications`）、`sql.py`（参数化查询）、`repo.py`（DB 优先 + 演示数据回落）、`seed_data.py`（12 类 / 13 来源 / 14 条目 / 7 场次）、`seed_rows.py`、`seed.py`、Alembic `0002_init`；路由已切到仓库层，`DATABASE_URL` 留空即离线模式。

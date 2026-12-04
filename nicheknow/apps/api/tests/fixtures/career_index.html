@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+	<head>
+		<title></title>
+		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+		<meta name="keywords" content="">
+		<meta name="description" content="">
+		<meta name="viewport" content="width=1440">
+		<meta http-equiv="X-UA-Compatible" content="edge" />
+		<!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+		<link rel="stylesheet" type="text/css" href="/frontpage/seu/js/swiper-3.4.2.min.css" />
+		<!-- <link rel="stylesheet" type="text/css" href="/frontpage/seu/css/index.min.css" /> -->
+		<!-- <link rel="stylesheet" type="text/css" href="/frontpage/seu/css/index_1.min.css" /> -->
+		<link rel="stylesheet" type="text/css" href="/frontpage/seu/css/index_1.css?v=0917" />
+		<script src="/frontpage/seu/js/j3.js"></script>
+		<script type="text/javascript" src="/frontpage/seu/js/swiper-3.4.2.min.js"></script>
+		<link rel="shortcut icon" href="/frontpage/seu/images/frontPage/favicon.ico" type="image/x-icon">
+		<script src="/frontpage/seu/js/pc_mobile_skip.js"></script>
+		<script type="text/javascript" src="/frontpage/seu/js/init.js?v=4.6"></script>
+		<script type="text/javascript" src="/frontpage/seu/js/artTemplate.js"></script>
+		<script type="text/javascript" src="/frontpage/seu/js/util.js"></script>
+		<script type="text/javascript" src="/frontpage/seu/js/tplt.js"></script>
+		<script src="/frontpage/seu/js/newDateFrontIndex.js?v=0917"></script>
+		<script type="text/javascript" src="/frontpage/seu/js/index.js?v=1.1"></script>
+		<link rel="stylesheet" href="/frontpage/seu/iconfont/iconfont.css" />
+		<!-- <link rel="stylesheet" type="text/css" href="/frontpage/seu/css/hb.min.css" /> -->
+		<link rel="stylesheet" type="text/css" href="/frontpage/seu/css/headerCss.css" />
+		<link rel="stylesheet" type="text/css" href="/frontpage/seu/plugins/select2/select2.min.css" />
+		<script type="text/javascript">
+			template.helper('urlAddDomain', function(url) {
+				if (window._config.domain) {
+					return window._config.domain + url;
+				} else {
+					return '/' + url;
+				}
+			});
+			template.helper('typeToName', function(type) {
+				var names = {
+					'3': '空中宣讲会',
+					'4': '视频宣讲会',
+					'5': '校外云宣讲'
+				}
+				return names[type];
+			});
+			template.helper('isNeedShowZBBtn', function(value, user) {
+				if (value.fairType == '3') {
+					var isAllowWatch = $.out(value, 'recruitmentFairVideo.isAllowWatch');
+					var allowRepaly = $.out(value, 'recruitmentFairVideo.allowRepaly');
+					if (isAllowWatch == '1' || allowRepaly == '1') {
+						if (user.loginStatus == '1' && user.userType == '4') {
+							return false;
+						}
+						return true;
+					}
+				}
+				return false;
+			});
+		</script>
+		<style>
+			/* .header3 .nav3>li {
+			width: 108px;
+		}
+
+		.header3 .nav3>li>a {
+			width: 108px;
+		} */
+
+		.topImg_1 {
+			position: absolute;
+			top: 0;
+			right: 0;
+			width: 29px;
+			height: 29px;
+			background-image: url('/frontpage/seu/images/frontPage/icon_top.png');
+		}
+
+		.page_index .sec_2>.l_con .module_1 .page .list>li {
+			position: relative;
+			/* float: left; */
+			/* padding: 0 18px; */
+			box-sizing: border-box;
+			margin-bottom: 15px;
+			background: #F0F6F0;
+			width: 100%;
+			padding-left: 10px;
+		}
+
+		.list-first-div-date {
+			background: none;
+		}
+
+		.list-first {
+			height: 75px;
+		}
+
+		.page_index {
+			background: rgba(250, 252, 255, 0.5) !important;
+		}
+
+		.swiper-button-prev {
+			position: absolute;
+			top: 2%;
+			z-index: 10;
+			right: 10px;
+			left: auto;
+		}
+
+		.swiper-button-next {
+			right: 30px;
+			left: auto;
+			position: absolute;
+			top: 2%;
+			z-index: 10;
+		}
+
+		.swiper-button-next,
+		.swiper-button-prev {
+			position: absolute;
+			top: 2%;
+			z-index: 10;
+			/* cursor: pointer;
+			-moz-background-size: 27px 44px;
+			-webkit-background-size: 27px 44px;
+			background-size: 27px 44px;
+			background-position: center;
+			background-repeat: no-repeat; */
+		}
+
+		.zhong-div-con ul li a img {
+			object-fit: cover;
+		}
+
+		.zhong-div-con ul {
+			height: auto;
+		}
+
+		.swiper-container-horizontal>.swiper-pagination-bullets {
+			bottom: 137px;
+		}
+
+		/* 
+		#footer {
+			width: 100%;
+			height: 422px;
+			background-image: url('/frontpage/seu/images/schoolImg/bg-footer.png');
+			background-repeat: no-repeat;
+			background-size: 100% 100%;
+			overflow: hidden;
+		} */
+		.ab-lunbo {
+			position: absolute;
+			left: 0;
+			bottom: -7px;
+			width: 100%;
+			z-index: 999;
+			height: 200px;
+			/* background: url('/frontpage/seu/images/schoolImg/cuc-ending1.png') no-repeat center center; */
+		}
+
+		.gray-color {
+			position: absolute;
+			left: 0;
+			bottom: -19px;
+			width: 100%;
+			z-index: 99;
+			height: 81px;
+			background-image: linear-gradient(180deg, #e0e6ed 0%, #ecf0f5 57%, #f7f9fc 100%);
+		}
+		.newDateList .list>li.type_zt .i_tit {
+			background-image: url(/frontpage/seu/images/index_1/icon_zutuan.png);
+		}
+		/* 就业日历：每日右上角活动数量角标 */
+		.calendarWrap .calendar .dateCont .activity-count {
+			position: absolute;
+			top: 0;
+			right: 0;
+			min-width: 16px;
+			height: 16px;
+			line-height: 16px;
+			padding: 0 3px;
+			border-radius: 8px;
+			background: #E60012;
+			color: #fff;
+			font-size: 12px;
+			font-weight: normal;
+			text-align: center;
+			box-sizing: border-box;
+			z-index: 3;
+		}
+	</style>
+	</head>
+
+	<body>
+		<div class="wrapper page_index">
+			<div id="header"></div>
+			<script>
+				$("#header").load("/frontpage/seu/html/header.html?ts=" + new Date().getTime());
+		</script>
+			<div class="body" style="position:relative;">
+				<div id="bannerPlace">
+					<script id="banner" type="text/html">
+						{{if !isEmpty(bannerList)}}
+					<div class="swiper-container10 banner">
+						<ul class="swiper-wrapper">
+							{{each bannerList as value index}}
+							<li class="swiper-slide">
+								<!-- <a href="{{value.linkurl?value.linkurl:'javascript:void(0);'}}" target="_blank">
+									<img src="{{value.pictureOne}}" />
+								</a> -->
+								{{if !isEmpty(value.linkurl)}}
+								<a href="{{value.linkurl}}" target="_blank" style="position: relative;display: block;height: 100%;">
+									<img src="{{value.pictureOne}}" class="toe" />
+									<!-- <img src="/frontpage/cuc/images/schoolImg/cuc-ending1.png" class="ab-lunbo" /> -->
+								</a>
+								{{else}}
+								<a href="" target="_blank" onclick="return false;" style="position: relative;display: block;height: 100%;">
+									<img src="{{value.pictureOne}}" class="toe" />
+									<!-- <img src="/frontpage/cuc/images/schoolImg/cuc-ending1.png" class="ab-lunbo" /> -->
+								</a>
+								{{/if}}
+							</li>
+							{{/each}}
+						</ul>
+					</div>
+					{{else}}
+					<div class="swiper-container10 banner">
+						<ul class="swiper-wrapper">
+							<li class="swiper-slide">
+								<a href="" onclick="return false;" style="position: relative;display: block;height: 100%;">
+									<img src="/frontpage/seu/images/schoolImg/cuc-home-bann.png" class="toe" />
+								</a>
+							</li>
+						</ul>
+					</div>
+					{{/if}}
+				</script>
+				</div>
+				<!-- <div id="bannerwPlace">
+				<script id="bannerw" type="text/html">
+					{{if !isEmpty(bannerListw)}}
+					<div class="swiper-slide-end">
+						<div class="swiper-slide-end-l"></div>
+						<div class="swiper-slide-end-r">
+							<div class="swiper-slide-end-r-left">
+								<span class="active-num">1</span><span>/{{bannerListw.length}}</span>
+							</div>
+							<div class="swiper-slide-end-r-right">
+								<div class="ri-ll prev swiper-button-next" href="javascript:;"></div>
+								<div class="ri-rr next swiper-button-prev" href="javascript:;"></div>
+							</div>
+						</div>
+					</div>
+					{{/if}}
+				</script>
+			</div> -->
+
+				<script language="javascript">
+					function bannerFun() {
+					var bannerNum = {
+						num: 20,
+						type: 'pc_type'
+					}
+					$.ajax({
+						type: 'post',
+						url: $.url('f/ajaxHome/ajax_IndexSwiper'),
+						data: bannerNum,
+						dataType: "json",
+						beforeSend: function (xhr) {
+							//xhr.setRequestHeader("token",window._config.token);
+						},
+						success: function (res) {
+							console.log(res, '轮播1111')
+							tplt.draw('banner', {
+								bannerList: $.out(res, 'object') || []
+							});
+							// tplt.draw('bannerw', {
+							// 	bannerListw: $.out(res, 'object') || []
+							// });
+							if (parseInt($.IE.getVersion()) < 10) {
+								// var swiper = new Swiper('.swiper-container', {
+								// 	slidesPerView: 1,
+								// 	loop: true,
+								// 	autoplay: 5000,
+								// 	spaceBetween: 10,
+								// 	pagination: '.pagination',
+								// 	paginationClickable: true,
+								// 	autoplayDisableOnInteraction: false,
+								// 	prevButton: '.ri-rr',
+								// 	nextButton: '.ri-ll',
+								// 	on: {
+								// 		slideChangeTransitionEnd: function () {
+								// 			$(".active-num").html(this.realIndex + 1);
+								// 		}
+								// 	},
+								// 	onSlideChangeEnd: function () {
+								// 		if (this.resizeFix) {
+								// 			this.resizeFix();
+								// 		}
+								// 	}
+								// });
+								// swiper.stopAutoplay();
+
+								var swiper = new Swiper('.swiper-container10', {
+									slidesPerView: 1,
+									loop: true,
+									autoplay: 5000,
+									// prevButton: '.ri-rr',
+									// nextButton: '.ri-ll',
+									prevButton: '.swiper-button-next',
+									nextButton: '.swiper-button-prev',
+									onSlideChangeEnd: function () {
+										if (this.resizeFix) {
+											this.resizeFix();
+										}
+									}
+								});
+								$(".swiper-slide-end-l").html(res.object[0].remarks);
+								swiper.on("transitionEnd", function (e) {
+									console.log(e, 99999999999999, e.realIndex)
+									var slideIndex = e.realIndex;
+									console.log("I'm on slide no: " + slideIndex);
+									$(".active-num").html(slideIndex + 1);
+									console.log(res.object[slideIndex].remarks);
+									$(".swiper-slide-end-l").html(res.object[slideIndex].remarks);
+								});
+							} else {
+								// var swiper = new Swiper('.swiper-container', {
+								// 	slidesPerView: 'auto',
+								// 	loop: true,
+								// 	autoplay: 5000,
+								// 	spaceBetween: 10,
+								// 	pagination: '.pagination',
+								// 	paginationClickable: true,
+								// 	autoplayDisableOnInteraction: false,
+								// 	prevButton: '.ri-rr',
+								// 	nextButton: '.ri-ll',
+								// 	on: {
+								// 		slideChangeTransitionEnd: function () {
+								// 			$(".active-num").html(this.realIndex + 1);
+								// 		}
+								// 	},
+								// 	onSlideChangeEnd: function () {
+								// 		if (this.resizeFix) {
+								// 			this.resizeFix();
+								// 		}
+								// 	}
+								// });
+								// swiper.stopAutoplay();
+
+								var swiper = new Swiper('.swiper-container10', {
+									slidesPerView: 1,
+									loop: true,
+									autoplay: 5000,
+									prevButton: '.swiper-button-next',
+									nextButton: '.swiper-button-prev',
+									pagination: '.pagination9'
+								});
+								// $('.banner .pagination .swiper-pagination-switch').on('click',
+								// 	function () {
+								// 		var len = $(this).prevAll('.swiper-pagination-switch').length;
+								// 		swiper.swipeTo(len, 700, false);
+								// 	});
+								$(".swiper-slide-end-l").html(res.object[0].remarks);
+								swiper.on("transitionEnd", function (e) {
+									// console.log(e, 99999999999999, e.realIndex)
+									var slideIndex = e.realIndex;
+									// console.log("I'm on slide no: " + slideIndex);
+									$(".active-num").html(slideIndex + 1);
+									// console.log(res.object[slideIndex].remarks);
+									$(".swiper-slide-end-l").html(res.object[slideIndex].remarks);
+								});
+							}
+						},
+						error: function (error) {
+							console.log("发生错误：" + error)
+						}
+					});
+				}
+			</script>
+
+				<div class="sec_2">
+					<!-- <div class="sec_2_white"></div>
+				<div class="sec_2_red"></div> -->
+					<div class="l_con">
+						<div class="module_1">
+							<ul class="m_tit">
+								<li class="active">重要通知</li>
+								<li>工作动态</li>
+								<li>公告公示</li>
+							</ul>
+							<ul class="page">
+								<li id="onePlace"></li>
+								<li id="twoPlace"></li>
+								<li id="threePlace"></li>
+							</ul>
+							<!-- <ul class="page9">
+							<li id="yiiPlace"></li>
+							<li id="errPlace"></li>
+						</ul> -->
+						</div>
+						<script type="text/html" id="one">
+							<li class="page_one" style="display: block;">
+							<a class="see_more" href="/frontpage/seu/html/newsList.html?id=0b1deb79660646958315febe4e3606ab" target="_blank">
+								<!-- <div class="see_more-l">MORE</div>
+								<div class="see_more-r"></div> -->
+							</a>
+							<ul class="list">
+								{{each list}}
+								{{if $index < 4}}
+								<li class="list-first">
+									<a href="{{$value.url}}" target="_blank">
+										<div class="list-first-div">
+											<div class="list-first-div-date">
+												<div class="list-first-div-date-t">{{dateFormate($value.releaseDate,'dd')}}</div>
+												<div class="list-first-div-date-end">{{dateFormate($value.releaseDate,'yyyy.MM')}}</div>
+											</div>
+											<div class="solid"></div>
+											<div style="display: flex;align-items: center;height: 75px;">
+												<div class="list-first-div1">
+													{{$value.title}}
+												</div>
+											</div>
+										</div>
+									</a>
+								</li>
+								{{/if}}
+								{{/each}}
+							</ul>
+						</li>
+					</script>
+						<script type="text/html" id="two">
+							<li class="page_two" style="display: none;">
+							<a class="see_more" href="/frontpage/seu/html/newsList.html?id=f13a6c2f72214b78aebf7f42f69c9499" target="_blank">
+								<!-- <div class="see_more-l">MORE</div>
+								<div class="see_more-r"></div> -->
+							</a>
+							<ul class="list">
+								{{each list}}
+								{{if $index < 4}}
+								<li class="list-first">
+									<a href="{{$value.url}}" target="_blank">
+										<div class="list-first-div">
+											<div class="list-first-div-date">
+												<div class="list-first-div-date-t">{{dateFormate($value.releaseDate,'dd')}}</div>
+												<div class="list-first-div-date-end">{{dateFormate($value.releaseDate,'yyyy.MM')}}</div>
+											</div>
+											<div class="solid"></div>
+											<div style="display: flex;align-items: center;height: 75px;">
+												<div class="list-first-div1">
+													{{$value.title}}
+												</div>
+											</div>
+										</div>
+									</a>
+								</li>
+								{{/if}}
+								{{/each}}
+							</ul>
+						</li>
+					</script>
+						<script type="text/html" id="three">
+							<li class="page_three" style="display: none;">
+							<a class="see_more" href="/frontpage/seu/html/newsList.html?id=4e0ccc2319c14e93b1688f229516a3d3" target="_blank">
+								<!-- <div class="see_more-l">MORE</div>
+								<div class="see_more-r"></div> -->
+							</a>
+							<ul class="list">
+								{{each list}}
+								{{if $index < 4}}
+								<li class="list-first">
+									<a href="{{$value.url}}" target="_blank">
+										<div class="list-first-div">
+											<div class="list-first-div-date">
+												<div class="list-first-div-date-t">{{dateFormate($value.releaseDate,'dd')}}</div>
+												<div class="list-first-div-date-end">{{dateFormate($value.releaseDate,'yyyy.MM')}}</div>
+											</div>
+											<div class="solid"></div>
+											<div style="display: flex;align-items: center;height: 75px;">
+												<div class="list-first-div1">
+													{{$value.title}}
+												</div>
+											</div>
+										</div>
+									</a>
+								</li>
+								{{/if}}
+								{{/each}}
+							</ul>
+						</li>
+					</script>
+
+						<script>
+							$(function () {
+							$('.sec_2').on('click', '.module_1 .m_tit>li', function () {
+								if (!$(this).hasClass('active')) {
+									$(this).parent().find('.active').removeClass('active');
+									var ind = $(this).addClass('active').index();
+									$('.sec_2 .module_1 .page>li').hide().eq(ind).fadeIn();
+									// $('.module_1 .page9>li').hide().eq(ind).fadeIn();
+								}
+							});
+						});
+					</script>
+						<div class="calendarWrap" style="position: absolute;right: 0px;top: 0px;">
+							<div class="calendar" id="calendar"></div>
+						</div>
+					</div>
+				</div>
+
+				<div class="sec_3">
+					<div class="l_con">
+						<ul class="m_tit">
+							<li  class="active">
+								宣讲会
+							</li>
+							<li>
+								双选会
+							</li>
+							<li>
+								组团招聘
+							</li>
+							<li>
+								招聘公告
+							</li>
+							<li>
+								职位信息
+							</li>
+							<li>
+								实习信息
+							</li>
+							<li>
+								选调与公务员招录 
+							</li>
+							<li>
+								地方引才
+							</li>
+							
+							
+						</ul>
+						<script>
+							$(function () {
+							$('.sec_3').on('click', '.m_tit>li', function () {
+								if (!$(this).hasClass('active')) {
+									$(this).parent().find('.active').removeClass('active');
+									var ind = $(this).addClass('active').index();
+									$('.sec_3 .pages>li').hide().eq(ind).fadeIn();
+								}
+							});
+						});
+					</script>
+						<ul class="pages">
+							<!-- 宣讲会 -->
+							<li id="lecturePlace"></li>
+							<script id="lecture" type="text/html">
+								<li style="display: block;">
+								{{if !isEmpty(lecture)}}
+									<ul class="lectureList">
+										{{each lecture as item}}
+											{{if $index< 8 }}
+							
+												<li class="meetingItem ">
+													<a href="{{item.fairType == 5?item.otherlink:item.url}}" title="{{item.title}}" target="_blank">
+														<!-- {{if !isEmpty(item.topFlag)&&item.topFlag==1}}
+															<div class="top"></div>
+														{{/if}} -->
+														<div class="date">
+															<div class="tim">{{item.startTime.slice(11,16)}}</div>
+															<div class="day">{{item.startTime.slice(5,7)}}月{{item.startTime.slice(8,10)}}日</div>
+														</div>
+														<div class="info">
+															<div class="tit" style="color:{{item.titleColor}}">{{item.title}}</div>
+															<div class="desc">
+																<span class="zb_type">
+																	{{if item.fairType == 3 || item.fairType == 4 || item.fairType == 5}}
+																		<span class="zb_type">
+																			<img src="/frontpage/seu/images/frontPage/icon_zb_type.png"/>
+																			{{typeToName(item.fairType)}}
+																		</span>
+																	{{else}}
+																		{{if item.field}}
+																			{{if item.field.name}}
+																				<span class="add">
+																					<img src="/frontpage/seu/images/indexw/addInd.png" alt="">{{item.field.name}}
+																				</span>
+																			{{else}}
+																				{{if !isEmpty(item.place)}}
+																					<span class="add">
+																						<img src="/frontpage/seu/images/indexw/addInd.png" alt="">{{item.place}}
+																					</span>
+																				{{/if}}
+																			{{/if}}
+																		{{else}}
+																			{{if !isEmpty(item.place)}}
+																				<span class="add">
+																					<img src="/frontpage/seu/images/indexw/addInd.png" alt="">{{item.place}}
+																				</span>
+																			{{/if}}
+																		{{/if}}
+																	{{/if}}
+																</span>
+																<!-- <span class="num">
+																	<img src="/frontpage/seu/images/indexw/eye.png" alt="">{{item.browseNumber}}
+																</span> -->
+															</div>
+														</div>
+													</a>
+													
+												</li>
+											{{/if}}
+										{{/each}}
+									</ul>
+								{{/if}}
+								<a class="see_more" href="/frontpage/seu/html/recruitmentFairList.html" style="right: 28px;" target="_blank"></a>
+							</li>
+						</script>
+
+							<!-- 双选会 -->
+							<li id="doubleMeetingPlace"></li>
+							<script id="doubleMeeting" type="text/html">
+								<li>
+								<ul class="doubleMeetingList">
+									{{each doubleMeeting as item}}
+										{{if $index< 8 }}
+											<li class="meetingItem">
+												<a href="{{item.fairType == 5?item.otherlink:item.url}}" title="{{item.title}}" target="_blank">
+													<!-- {{if !isEmpty(item.topFlag)&&item.topFlag==1}}
+														<div class="top"></div>
+													{{/if}} -->
+													
+													<div class="date">
+														<div class="tim">
+															{{item.startTime.slice(11,16)}}
+														</div>
+														<div class="day">
+															{{item.startTime.slice(5,7)}}月{{item.startTime.slice(8,10)}}日
+														</div>
+													</div>
+													<div class="info">
+														<div class="tit" href="#" style="color:{{item.titleColor}}">
+															{{item.title}}
+														</div>
+														<div class="desc">
+															<span class="zb_type">
+																{{if item.field}}
+																	{{if item.field.name}}
+																		<span class="add">
+																			<img src="/frontpage/seu/images/indexw/addInd.png" alt="">
+																			{{item.field.name}}
+																		</span>
+																	{{else}}
+																		{{if !isEmpty(item.place)}}
+																			<span class="add">
+																				<img src="/frontpage/seu/images/indexw/addInd.png" alt="">
+																				{{item.place}}
+																			</span>
+																		{{/if}}
+																	{{/if}}
+																{{else}}
+																	{{if !isEmpty(item.place)}}
+																		<span class="add">
+																			<img src="/frontpage/seu/images/indexw/addInd.png" alt="">
+																			{{item.place}}
+																		</span>
+																	{{/if}}
+																{{/if}}
+															</span>
+															<!-- <span class="num">
+																<img src="/frontpage/seu/images/indexw/eye.png" alt="">
+																{{item.browseNumber}}
+															</span> -->
+														</div>
+													</div>
+												</a>
+											</li>
+										{{/if}}
+									{{/each}}
+								</ul>
+								<a class="see_more" href="/frontpage/seu/html/bilateralchosefairList.html?type=4" style="right: 28px;" target="_blank"></a>
+							</li>
+						</script>
+						<!-- 组团招聘 -->
+							<li id="ztzpPlace"></li>
+							<script id="ztzp" type="text/html">
+								<li>
+								<ul class="doubleMeetingList">
+									{{each ztzp as item}}
+										{{if $index< 8 }}
+											<li class="meetingItem">
+												<a href="{{item.fairType == 5?item.otherlink:item.url}}" title="{{item.title}}" target="_blank">
+													<!-- {{if !isEmpty(item.topFlag)&&item.topFlag==1}}
+														<div class="top"></div>
+													{{/if}} -->
+													
+													<div class="date">
+														<div class="tim">
+															{{item.startTime.slice(11,16)}}
+														</div>
+														<div class="day">
+															{{item.startTime.slice(5,7)}}月{{item.startTime.slice(8,10)}}日
+														</div>
+													</div>
+													<div class="info">
+														<div class="tit" href="#" style="color:{{item.titleColor}}">
+															{{item.title}}
+														</div>
+														<div class="desc">
+															<span class="zb_type">
+																{{if item.field}}
+																	{{if item.field.name}}
+																		<span class="add">
+																			<img src="/frontpage/seu/images/indexw/addInd.png" alt="">
+																			{{item.field.name}}
+																		</span>
+																	{{else}}
+																		{{if !isEmpty(item.place)}}
+																			<span class="add">
+																				<img src="/frontpage/seu/images/indexw/addInd.png" alt="">
+																				{{item.place}}
+																			</span>
+																		{{/if}}
+																	{{/if}}
+																{{else}}
+																	{{if !isEmpty(item.place)}}
+																		<span class="add">
+																			<img src="/frontpage/seu/images/indexw/addInd.png" alt="">
+																			{{item.place}}
+																		</span>
+																	{{/if}}
+																{{/if}}
+															</span>
+															<!-- <span class="num">
+																<img src="/frontpage/seu/images/indexw/eye.png" alt="">
+																{{item.browseNumber}}
+															</span> -->
+														</div>
+													</div>
+												</a>
+											</li>
+										{{/if}}
+									{{/each}}
+								</ul>
+								<a class="see_more" href="/frontpage/seu/html/bilateralchosefairGroupList.html" style="right: 28px;" target="_blank"></a>
+							</li>
+						</script>
+						<!-- 校招公告 -->
+							<li id="xzggPlace"></li>
+							<script type="text/html" id="xzgg">
+								<li>
+								<ul class="list">
+									{{each xzgg as item}}
+									{{if $index< 9 }}
+									<li>
+										{{if !isEmpty(item.topFlag) && item.topFlag==1}}
+										<div class="top"></div>
+										{{/if}}
+										<a class="tit" href="{{item.url}}" target="_blank">{{item.title}}</a>
+										<div class="con">
+											<div class="img"
+												style="background-image:url('{{item.corporationinfo.logoUrl?item.corporationinfo.logoUrl:'/frontpage/seu/images/index_1/logo_default.png'}}') !important;">
+											</div>
+											<div class="right">
+												{{if item.positionNum!=0}}
+												<div class="desc">
+													{{item.corporationinfo.corporationNatureValue}} | {{item.positionNum}}个职位 |
+													{{item.education}}
+												</div>
+												{{/if}}
+												{{if item.positionNum==0}}
+												<div class="desc">
+													见详情页
+												</div>
+												{{/if}}
+												<div class="line"></div>
+												<a href="{{item.url}}" class="comp_tit" target="_blank">
+													{{item.corporationinfo.name}}
+												</a>
+												<div class="tim">
+													{{dateFormate(item.startTime,'yyyy-MM-dd')}}
+												</div>
+											</div>
+										</div>
+									</li>
+									{{/if}}
+									{{/each}}
+								</ul>
+								<a class="see_more" href="/frontpage/seu/html/recruitmentinfoListSchool.html" target="_blank" style="margin-top: 20px;">
+									<div class="see_more-all">
+										<div class="see_more-l"></div>
+										<div class="see_more-r"></div>
+									</div>
+								</a>
+							</li>
+							</script>
+							<!-- 招聘信息 -->
+							<li id="recruitmentPlace"></li>
+							<script type="text/html" id="recruitment">
+								<li>
+								<ul class="list">
+									{{each recruitment as item}}
+									{{if $index< 9 }}
+									<li>
+										{{if !isEmpty(item.topFlag) && item.topFlag==1}}
+										<div class="top"></div>
+										{{/if}}
+										<a class="tit" href="{{item.url}}" target="_blank">
+											{{item.title}}
+										</a>
+										<div class="con">
+											<div class="img"
+												style="background-image:url('{{item.corporationinfo.logoUrl?item.corporationinfo.logoUrl:'/frontpage/seu/images/index_1/logo_default.png'}}') !important;border-radius:5px !important;">
+											</div>
+											<div class="right">
+												{{if item.positionNum!=0}}
+												<div class="desc">
+													{{item.corporationinfo.corporationNatureValue}} | {{item.positionNum}}个职位 |
+													{{item.education}}
+												</div>
+												{{/if}}
+												{{if item.positionNum==0}}
+												<div class="desc">
+													{{if isEmpty(item.corporationinfo.corporationNatureValue)&&isEmpty(item.corporationinfo.corporationScaleValue)}}
+													<span class="positionLabel">见详情页</span>
+													{{else}}
+													{{if !isEmpty(item.corporationinfo.corporationNatureValue)
+											&&!isEmpty(item.corporationinfo.corporationScaleValue)}}
+													<span>{{item.corporationinfo.corporationNatureValue}} |
+														{{item.corporationinfo.corporationScaleValue}}</span>
+													{{/if}}
+													{{if isEmpty(item.corporationinfo.corporationNatureValue)}}
+													<span>{{item.corporationinfo.corporationScaleValue}}</span>
+													{{/if}}
+													{{if isEmpty(item.corporationinfo.corporationScaleValue)}}
+													<span>{{item.corporationinfo.corporationNatureValue}}</span>
+													{{/if}}
+													{{/if}}
+												</div>
+												{{/if}}
+												<div class="line"></div>
+												<a href="{{item.url}}" class="comp_tit" target="_blank">
+													{{item.corporationinfo.name}}
+												</a>
+												<div class="tim">
+													{{dateFormate(item.startTime,'yyyy-MM-dd')}}
+												</div>
+											</div>
+										</div>
+									</li>
+									{{/if}}
+									{{/each}}
+								</ul>
+								<a class="see_more" href="/frontpage/seu/html/recruitmentinfoList.html?type=1" target="_blank"
+									style="margin-top: 0px;">
+									<!-- <div class="see_more-all">
+										<div class="see_more-l">更多</div>
+										<div class="see_more-r"></div>
+									</div> -->
+								</a>
+							</li>
+						</script>
+						<!-- 实习信息 -->
+							<li id="practicePlace"></li>
+							<script type="text/html" id="practice">
+								<li>
+								<ul class="list">
+									{{each practice as item}}
+									{{if $index< 9 }}
+									<li>
+										{{if !isEmpty(item.topFlag) && item.topFlag==1}}
+										<div class="top"></div>
+										{{/if}}
+										<a class="tit" href="{{item.url}}" target="_blank">
+											{{item.title}}
+										</a>
+										<div class="con">
+											<div class="img"
+												style="background-image: url('{{item.corporationinfo.logoUrl?item.corporationinfo.logoUrl:'/frontpage/seu/images/index_1/logo_default.png'}}') !important;border-radius:5px !important;">
+											</div>
+											<div class="right">
+												<div class="desc">
+													{{if isEmpty(item.corporationinfo.corporationNatureValue)&&isEmpty(item.corporationinfo.corporationScaleValue)}}
+													<span class="positionLabel">见详情页</span>
+													{{else}}
+													{{if !isEmpty(item.corporationinfo.corporationNatureValue)
+											&&!isEmpty(item.corporationinfo.corporationScaleValue)}}
+													<span>{{item.corporationinfo.corporationNatureValue}} |
+														{{item.corporationinfo.corporationScaleValue}}</span>
+													{{/if}}
+													{{if isEmpty(item.corporationinfo.corporationNatureValue)}}
+													<span>{{item.corporationinfo.corporationScaleValue}}</span>
+													{{/if}}
+													{{if isEmpty(item.corporationinfo.corporationScaleValue)}}
+													<span>{{item.corporationinfo.corporationNatureValue}}</span>
+													{{/if}}
+													{{/if}}
+												</div>
+												<div class="line"></div>
+												<a href="{{item.corporationinfo.url}}" target="_blank"
+													class="comp_tit">{{item.corporationinfo.name}}</a>
+												<div class="tim">
+													{{dateFormate(item.startTime,'yyyy-MM-dd')}}
+												</div>
+											</div>
+										</div>
+									</li>
+									{{/if}}
+									{{/each}}
+								</ul>
+								<a class="see_more" href="/frontpage/seu/html/recruitmentinfoList.html?type=2" target="_blank"
+									style="margin-top: 0px;">
+									<!-- <div class="see_more-all">
+										<div class="see_more-l">更多</div>
+										<div class="see_more-r"></div>
+									</div> -->
+								</a>
+							</li>
+						</script>
+							
+						<!-- </script>
+							<!-- 基层选调与公务员招录 -->
+							<li id="xdsPlace"></li>
+							<script type="text/html" id="xds">
+								<li>
+								<ul class="doubleMeetingList">
+									{{each xdslist as item}}
+									{{if $index< 8 }}
+									<li class="meetingItem">
+										<a href="{{item.url}}" target="_blank">
+											<div class="date">
+												<div class="tim">
+													{{item.releaseDate.slice(11,16)}}
+												</div>
+												<div class="day">
+													{{item.releaseDate.slice(5,7)}}月{{item.releaseDate.slice(8,10)}}日
+												</div>
+											</div>
+											<div class="info">
+												<div class="tit" style="color:{{item.titleColor}}">
+													{{item.title}}
+												</div>
+												<div class="desc">
+													<span class="zb_type">
+														<span class="add">
+															来源：{{item.publisher}}
+														</span>
+													</span>
+												</div>
+											</div>
+										</a>
+									</li>
+									{{/if}}
+									{{/each}}
+								</ul>
+								<a class="see_more" href="/frontpage/seu/html/newsList.html?id=ef7278f037b546f4b3e2db4679b799b4" target="_blank" style="margin-top: 0px;">
+									<!-- <div class="see_more-all">
+										<div class="see_more-l">更多</div>
+										<div class="see_more-r"></div>
+									</div> -->
+								</a>
+							</li>
+						</script>
+						<!-- 党政军职业单位 -->
+							<li id="dzjPlace"></li>
+							<script type="text/html" id="dzj">
+								<li>
+								<ul class="doubleMeetingList">
+									{{each list as item}}
+									{{if $index< 8 }}
+									<li class="meetingItem">
+										<a href="{{item.url}}" target="_blank">
+											<div class="date">
+												<div class="tim">
+													{{item.releaseDate.slice(11,16)}}
+												</div>
+												<div class="day">
+													{{item.releaseDate.slice(5,7)}}月{{item.releaseDate.slice(8,10)}}日
+												</div>
+											</div>
+											<div class="info">
+												<div class="tit" style="color:{{item.titleColor}}">
+													{{item.title}}
+												</div>
+												<div class="desc">
+													<span class="zb_type">
+														<span class="add">
+															来源：{{item.publisher}}
+														</span>
+													</span>
+												</div>
+											</div>
+										</a>
+									</li>
+									{{/if}}
+									{{/each}}
+								</ul>
+								<a class="see_more" href="/frontpage/seu/html/newsList.html?id=6d3497b23ac645ecac58e73387df3ae2" target="_blank" style="margin-top: 0px;">
+									<!-- <div class="see_more-all">
+										<div class="see_more-l">更多</div>
+										<div class="see_more-r"></div>
+									</div> -->
+								</a>
+							</li>
+						</script>
+							
+
+
+							
+						</ul>
+					</div>
+				</div>
+				<div class="sec_9">
+					<div class="l_con">
+						<div class="left_box">
+							<div class="title"></div>
+
+							<ul class="list_ul">
+								<a href="/frontpage/seu/html/newsList.html?id=212393d0b11141d69ff3f89569648b1f">
+									<li>
+										<img src="/frontpage/seu/images/schoolImg/icon1.png" alt="">
+										<p>招聘安排</p>
+										<div class="more"></div>
+									</li>
+								</a>
+								<a href="/a/common/corporation/recruitmentfair">
+									<li>
+										<img src="/frontpage/seu/images/schoolImg/icon2.png" alt="">
+										<p>招聘预约</p>
+										<div class="more"></div>
+									</li>
+								</a>
+								<a href="/frontpage/seu/html/newsList.html?id=ef78b93e6fbe46ee927c04e7ecae1ef7">
+									<li>
+										<img src="/frontpage/seu/images/schoolImg/icon3.png" alt="">
+										<p>场地信息</p>
+										<div class="more"></div>
+									</li>
+								</a>
+								<a href="/frontpage/seu/html/newsList.html?id=d5968c9e02e74651891dff01dd3ab49b">
+									<li>
+										<img src="/frontpage/seu/images/schoolImg/icon4.png" alt="">
+										<p>招聘指南</p>
+										<div class="more"></div>
+									</li>
+								</a>
+								<a href="/frontpage/seu/html/newsList.html?id=7da2cf330bd64a4cab07c9a682f633a4">
+									<li>
+										<img src="/frontpage/seu/images/schoolImg/icon5.png" alt="">
+										<p>生源信息</p>
+										<div class="more"></div>
+									</li>
+								</a>
+							</ul>
+						</div>
+						<div class="right_box">
+							<div class="title"></div>
+							<ul class="stu_list">
+								<a href="/a/thirdAuthentication/careersky">
+									<li>
+										<div class="img img1"></div>
+										<p>职业测评</p>
+									</li>
+								</a>
+								<a href="/a/common/student/consultingNew/consultingListNew">
+									<li>
+										<div class="img img2"></div>
+										<p>预约咨询</p>
+									</li>
+								</a>
+								<a href="/frontpage/seu/html/newsList.html?id=a87dbe1666be491886b7ee05093dd58a">
+									<li>
+										<div class="img img3"></div>
+										<p>求职宝典</p>
+									</li>
+								</a>
+								<a href="/frontpage/seu/html/recruitmentinfoList.html">
+									<li>
+										<div class="img img4"></div>
+										<p>招聘信息</p>
+									</li>
+								</a>
+								<a href="/frontpage/seu/html/newsList.html?id=b1ca9cb564ff42b68497cd288a464e6a">
+									<li>
+										<div class="img img5"></div>
+										<p>就业指南</p>
+									</li>
+								</a>
+								<a href="/frontpage/seu/html/newsList.html?id=4dd72adb38bc445b85f05014edb4e104">
+									<li>
+										<div class="img img6"></div>
+										<p>就业政策</p>
+									</li>
+								</a>
+								<a href="/frontpage/seu/html/newsList.html?id=ef7278f037b546f4b3e2db4679b799b4">
+									<li>
+										<div class="img img7"></div>
+										<p>基层选调</p>
+									</li>
+								</a>
+								<a href="">
+									<li>
+										<div class="img img8"></div>
+										<p>AI视频模拟面试</p>
+									</li>
+								</a>
+							</ul>
+						</div>
+					</div>
+				</div>
+
+
+				<div class="sec_4">
+					<!-- <div class="sec_2_white"></div>
+				<div class="sec_2_red"></div> -->
+					<div class="l_con">
+						<ul class="m_tit">
+							<li class="active">办事流程</li>
+							<!-- <li>常用下载</li> -->
+							<li>就业指南</li>
+							<li>政策法规</li>
+							<!-- <li>创新创业</li>
+							<li>专利公示</li> -->
+						</ul>
+						<ul class="page">
+							<li id="bslcPlace"></li>
+							<!-- <li id="cyxzPlace"></li> -->
+							<li id="jyznPlace"></li>
+							<li id="zcfgPlace"></li>
+							<!-- <li id="cxcyPlace"></li>
+							<li id="zlgsPlace"></li> -->
+						</ul>
+						<script type="text/html" id="bslc">
+							<li class="page_bslc" style="display: block;">
+							<a class="see_more" href="/frontpage/seu/html/newsList.html?id=3b8fa7555b23443cabacb0d57f18a48f" target="_blank">
+								<!-- <div class="see_more-l">MORE</div>
+								<div class="see_more-r"></div> -->
+							</a>
+							<ul class="list">
+								{{each list}}
+								{{if $index < 6}}
+								<li class="list-first">
+									<a href="{{$value.url}}" target="_blank">
+										<div class="list-first-div">
+											<div class="list-first-div-date">
+												<div class="list-first-div-date-t">{{dateFormate($value.releaseDate,'dd')}}</div>
+												<div class="list-first-div-date-end">{{dateFormate($value.releaseDate,'yyyy.MM')}}</div>
+											</div>
+											<div class="solid"></div>
+											<div style="display: flex;align-items: center;height: 97px;">
+												<div class="list-first-div1">
+													{{$value.title}}
+												</div>
+											</div>
+										</div>
+									</a>
+								</li>
+								{{/if}}
+								{{/each}}
+							</ul>
+						</li>
+					</script>
+						<script type="text/html" id="cyxz">
+							<li class="page_cyxz" style="display: none;">
+							<a class="see_more" href="/frontpage/seu/html/newsList.html?id=086f382b775a4e159d22bbc4c5160f7d" target="_blank">
+								<!-- <div class="see_more-l">MORE</div>
+								<div class="see_more-r"></div> -->
+							</a>
+							<ul class="list">
+								{{each list}}
+								{{if $index < 6}}
+								<li class="list-first">
+									<a href="{{$value.url}}" target="_blank">
+										<div class="list-first-div">
+											<div class="list-first-div-date">
+												<div class="list-first-div-date-t">{{dateFormate($value.releaseDate,'dd')}}</div>
+												<div class="list-first-div-date-end">{{dateFormate($value.releaseDate,'yyyy.MM')}}</div>
+											</div>
+											<div class="solid"></div>
+											<div style="width:280px;display: flex;align-items: center;height: 97px;">
+												<div class="list-first-div1">
+													{{$value.title}}
+												</div>
+											</div>
+										</div>
+									</a>
+								</li>
+								{{/if}}
+								{{/each}}
+							</ul>
+						</li>
+					</script>
+						<script type="text/html" id="jyzn">
+							<li class="page_jyzn" style="display: none;">
+							<a class="see_more" href="/frontpage/seu/html/newsList.html?id=b1ca9cb564ff42b68497cd288a464e6a" target="_blank">
+								<!-- <div class="see_more-l">MORE</div>
+								<div class="see_more-r"></div> -->
+							</a>
+							<ul class="list">
+								{{each list}}
+								{{if $index < 6}}
+								<li class="list-first">
+									<a href="{{$value.url}}" target="_blank">
+										<div class="list-first-div">
+											<div class="list-first-div-date">
+												<div class="list-first-div-date-t">{{dateFormate($value.releaseDate,'dd')}}</div>
+												<div class="list-first-div-date-end">{{dateFormate($value.releaseDate,'yyyy.MM')}}</div>
+											</div>
+											<div class="solid"></div>
+											<div style="width:280px;display: flex;align-items: center;height: 97px;">
+												<div class="list-first-div1">
+													{{$value.title}}
+												</div>
+											</div>
+										</div>
+									</a>
+								</li>
+								{{/if}}
+								{{/each}}
+							</ul>
+						</li>
+					</script>
+						<script type="text/html" id="zcfg">
+							<li class="page_zcfg" style="display: none;">
+							<a class="see_more" href="/frontpage/seu/html/newsList.html?id=4dd72adb38bc445b85f05014edb4e104" target="_blank">
+								<!-- <div class="see_more-l">MORE</div>
+								<div class="see_more-r"></div> -->
+							</a>
+							<ul class="list">
+								{{each list}}
+								{{if $index < 6}}
+								<li class="list-first">
+									<a href="{{$value.url}}" target="_blank">
+										<div class="list-first-div">
+											<div class="list-first-div-date">
+												<div class="list-first-div-date-t">{{dateFormate($value.releaseDate,'dd')}}</div>
+												<div class="list-first-div-date-end">{{dateFormate($value.releaseDate,'yyyy.MM')}}</div>
+											</div>
+											<div class="solid"></div>
+											<div style="width:280px;display: flex;align-items: center;height: 97px;">
+												<div class="list-first-div1">
+													{{$value.title}}
+												</div>
+											</div>
+										</div>
+									</a>
+								</li>
+								{{/if}}
+								{{/each}}
+							</ul>
+						</li>
+					</script>
+						<script type="text/html" id="cxcy">
+							<li class="page_cxcy" style="display: none;">
+							<a class="see_more" href="/frontpage/seu/html/newsList.html?id=ec77d6fbbbd34e4fb4502599e173d39d" target="_blank">
+								<!-- <div class="see_more-l">MORE</div>
+								<div class="see_more-r"></div> -->
+							</a>
+							<ul class="list">
+								{{each list}}
+								{{if $index < 6}}
+								<li class="list-first">
+									<a href="{{$value.url}}" target="_blank">
+										<div class="list-first-div">
+											<div class="list-first-div-date">
+												<div class="list-first-div-date-t">{{dateFormate($value.releaseDate,'dd')}}</div>
+												<div class="list-first-div-date-end">{{dateFormate($value.releaseDate,'yyyy.MM')}}</div>
+											</div>
+											<div class="solid"></div>
+											<div style="width:280px;display: flex;align-items: center;height: 97px;">
+												<div class="list-first-div1">
+													{{$value.title}}
+												</div>
+											</div>
+										</div>
+									</a>
+								</li>
+								{{/if}}
+								{{/each}}
+							</ul>
+						</li>
+					</script>
+						<script type="text/html" id="zlgs">
+							<li class="page_zlgs" style="display: none;">
+							<a class="see_more" href="/frontpage/seu/html/newsList.html?id=fc82ca340ee1496892ab00b5342b2586" target="_blank">
+								<!-- <div class="see_more-l">MORE</div>
+								<div class="see_more-r"></div> -->
+							</a>
+							<ul class="list">
+								{{each list}}
+								{{if $index < 6}}
+								<li class="list-first">
+									<a href="{{$value.url}}" target="_blank">
+										<div class="list-first-div">
+											<div class="list-first-div-date">
+												<div class="list-first-div-date-t">{{dateFormate($value.releaseDate,'dd')}}</div>
+												<div class="list-first-div-date-end">{{dateFormate($value.releaseDate,'yyyy.MM')}}</div>
+											</div>
+											<div class="solid"></div>
+											<div style="width:280px;display: flex;align-items: center;height: 97px;">
+												<div class="list-first-div1">
+													{{$value.title}}
+												</div>
+											</div>
+										</div>
+									</a>
+								</li>
+								{{/if}}
+								{{/each}}
+							</ul>
+						</li>
+					</script>
+						<script>
+							$(function() {
+								$('.sec_4').on('click', '.m_tit>li', function() {
+									if (!$(this).hasClass('active')) {
+										$(this).parent().find('.active').removeClass('active');
+										var ind = $(this).addClass('active').index();
+										// console.log(ind)
+										$('.sec_4 .page>li').hide().eq(ind).fadeIn();
+										// $('.module_1 .page9>li').hide().eq(ind).fadeIn();
+									}
+								});
+							});
+						</script>
+					</div>
+				</div>
+
+				<!-- 友情链接 -->
+				<!-- <div id="ajaxLinkPlace"></div>
+			<script id="ajaxLink" type="text/html">
+				{{if !isEmpty(ajaxLink)}}
+				<div class="linkAll">
+					<ul class="list">
+						<div class="linkAll-title">友情链接</div>
+						{{each ajaxLink as value item}}
+						{{if item < 6}}
+						<li>
+							<a href="{{value.href}}" target="_blank">
+								<img src="{{value.image}}">
+							</a>
+						</li>
+						{{/if}}
+						{{/each}}
+					</ul>
+				</div>
+				{{/if}}
+			</script> -->
+			</div>
+
+			<div id="footer"></div>
+			<script>
+				$('#footer').load('/frontpage/seu/html/footer.html?v=0406');
+			</script>
+		</div>
+		<div class="robot-all" id="robot-all">
+			<a href="/f/robot/forwardRobot" class="robot-all-one">
+				<div class="robot-all-one-img"></div>
+				<div class="robot-all-one-text">智能咨询</div>
+			</a>
+			<!-- <a href="/f/qa/question" class="robot-all-two">
+				<div class="robot-all-one-img1"></div>
+				<div class="robot-all-one-text1">在线提问</div>
+			</a> -->
+		</div>
+		<style>
+			.robot-all {
+				display: none; /* 机器人暂不显示 */
+				position: fixed;
+				right: 48px;
+				bottom: 150px;
+				z-index: 11000;
+				width: 124px;
+				/* height: 254px; */
+				background: url(/frontpage/seu/images/schoolImg/img-robot.png) no-repeat;
+				z-index: 20000;
+				height: fit-content;
+			}
+
+			.robot-all-one {
+				display: block;
+				width: 74px;
+				height: 67px;
+				margin: 0 auto;
+				margin-left: 27px;
+				margin-top: 93px;
+				border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+				cursor: pointer;
+				text-align: center;
+				padding-top: 16px;
+			}
+
+			.robot-all-two {
+				display: block;
+				width: 74px;
+				height: 55px;
+				margin: 0 auto;
+				margin-left: 27px;
+				cursor: pointer;
+				text-align: center;
+			}
+
+			.robot-all-one-img {
+				width: 31px;
+				height: 33px;
+				background: url(/frontpage/seu/images/robot/icon1-robot.png) no-repeat;
+				margin-bottom: 5px;
+				margin-left: 22px;
+				display: block;
+				box-sizing: border-box;
+			}
+
+			.robot-all-one-text {
+				font-size: 15px;
+				font-family: PingFang SC;
+				font-weight: 400;
+				color: #383838;
+			}
+
+			.robot-all-one:hover .robot-all-one-img {
+				background: url(/frontpage/seu/images/robot/icon1-robot-hover.png) no-repeat;
+			}
+
+			.robot-all-one:hover .robot-all-one-text {
+				color: #0E744F !important;
+			}
+
+			.robot-all-one-img1 {
+				width: 34px;
+				height: 29px;
+				background: url(/frontpage/seu/images/robot/icon2-robot.png) no-repeat;
+				margin-top: 10px;
+				margin-bottom: 5px;
+				display: block;
+				margin-left: 22px;
+				box-sizing: border-box;
+			}
+
+			.robot-all-one-text1 {
+				font-size: 15px;
+				font-family: PingFang SC;
+				font-weight: 400;
+				color: #383838;
+			}
+
+			.robot-all-two:hover .robot-all-one-img1 {
+				background: url(/frontpage/seu/images/robot/icon2-robot-hover.png) no-repeat;
+			}
+
+			.robot-all-two:hover .robot-all-one-text1 {
+				color: #0E744F !important;
+			}
+		</style>
+		<script>
+			var startLeft = 0, //定义位置初始变量
+				startTop = 0;
+			window.onload = function() {
+				var img = document.getElementById("robot-all");
+				dragImg(img);
+			};
+
+			function dragImg(obj) {
+				obj.onmousedown = function(event) {
+					startLeft = event.clientX; //记录初始位置
+					startTop = event.clientY;
+
+					event = event || window.event;
+					var ox = event.clientX - obj.offsetLeft;
+					var oy = event.clientY - obj.offsetTop;
+					document.onmousemove = function(event) {
+						event = event || window.event;
+						var left = event.clientX - ox;
+						var top = event.clientY - oy;
+						obj.style.left = left + "px";
+						obj.style.top = top + "px";
+					};
+					document.onmouseup = function() {
+						document.onmousemove = null;
+						document.onmouseup = null;
+						obj.releaseCapture && obj.releaseCapture();
+					};
+					return false;
+				};
+				obj.onclick = function(e) {
+					if (e.clientX !== startLeft || e.clientY !== startTop) {
+						startLeft = 0, //位置发生变化为拖拽
+							startTop = 0;
+						return;
+					} else {
+						console.log(11111)
+					}
+				}
+			}
+		</script>
+	</body>
+
+</html>

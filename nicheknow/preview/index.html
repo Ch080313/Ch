@@ -46,7 +46,7 @@
           <a href="#cats">活动</a>
           <a href="#list">通知</a>
           <a href="#list">日历</a>
-          <a href="#guides">指南</a>
+          <a href="#guides">指南</a><a href="#sources">来源</a>
           <a href="#" id="mine-link" onclick="showMine(); return false">我的</a>
           <a href="#" onclick="downloadIcs(); return false">导出日历</a>
           <a href="#list">关于</a>
@@ -141,7 +141,45 @@
       </section>
     </main>
 
-    <footer class="site-footer">
+      <section class="section" id="sources">
+      <div class="section-head">
+        <h2>数据来源</h2>
+        <span class="section-note">只接机构来源，每条都带原文链接</span>
+      </div>
+      <ul class="source-list">
+        <li class="source-row">
+          <div class="source-main">
+            <a class="source-name" href="https://jwc.seu.edu.cn/" target="_blank" rel="noreferrer">东南大学教务处</a>
+            <span class="source-meta">院系/部处 · 官网 · A 级 · 3 天窗口</span>
+          </div>
+          <span class="source-status status-healthy">正常更新</span>
+        </li>
+        <li class="source-row">
+          <div class="source-main">
+            <a class="source-name" href="https://lib.seu.edu.cn/" target="_blank" rel="noreferrer">东南大学图书馆</a>
+            <span class="source-meta">院系/部处 · 官网 · B 级 · 7 天窗口</span>
+          </div>
+          <span class="source-status status-healthy">正常更新</span>
+        </li>
+        <li class="source-row">
+          <div class="source-main">
+            <a class="source-name" href="https://arch.seu.edu.cn/" target="_blank" rel="noreferrer">东南大学建筑学院</a>
+            <span class="source-meta">院系/部处 · 官网 · A 级 · 3 天窗口</span>
+          </div>
+          <span class="source-status status-healthy">正常更新</span>
+        </li>
+        <li class="source-row">
+          <div class="source-main">
+            <span class="source-name">研究生院 / 就业中心</span>
+            <span class="source-meta">页面由脚本渲染，需要浏览器环境</span>
+          </div>
+          <span class="source-status status-unknown">待接入</span>
+        </li>
+      </ul>
+      <p class="source-foot">只采集学校与院系官网、机构认证号；不采集个人公众号、朋友圈与群聊；只存标题、摘要和链接，48 小时内响应下架请求。本站非官方，信息以学校发布为准。</p>
+    </section>
+
+  <footer class="site-footer">
       <div class="container">
         <div class="footer-inner">
           <div>

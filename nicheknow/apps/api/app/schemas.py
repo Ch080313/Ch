@@ -373,3 +373,38 @@ class SourceHealthStats(BaseModel):
 
 class SourceToggleIn(BaseModel):
     active: bool
+
+
+class SourceCard(BaseModel):
+    """公开来源页的一张卡片（不含错误原文等内部信息）。"""
+
+    id: str
+    name: str
+    org_type: str = "department"
+    org_type_label: str = ""
+    tier: str = "C"
+    platform: str = ""
+    platform_label: str = ""
+    url: str = ""
+    item_count: int = 0
+    status: Literal["healthy", "stale", "failing", "paused", "unknown"] = "unknown"
+    status_label: str = ""
+    status_hint: str = ""
+    last_ok_at: str = ""
+    score: int = 0
+    sort_order: int = 0
+
+
+class SourceStats(BaseModel):
+    total: int = 0
+    active: int = 0
+    healthy: int = 0
+    attention: int = 0
+    pending: int = 0
+    items: int = 0
+    by_tier: dict[str, int] = {}
+
+
+class SourceList(BaseModel):
+    items: list[SourceCard] = []
+    stats: SourceStats = SourceStats()

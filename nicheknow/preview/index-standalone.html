@@ -1711,6 +1711,134 @@ mark.hl {
   font-size: 12px;
 }
 
+
+/* ---------- 来源页（第 17 步） ---------- */
+.source-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+.source-stat {
+  border: 1px solid var(--line, #e3e9e4);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--card, #fff);
+}
+.source-stat strong {
+  display: block;
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--green-700, #0b5d3b);
+}
+.source-stat span {
+  font-size: 13px;
+  color: var(--ink-500, #5b6b62);
+}
+.source-group { margin-top: 30px; }
+.block-title {
+  font-size: 17px;
+  color: var(--green-700, #0b5d3b);
+  margin: 0 0 6px;
+}
+.block-hint {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--ink-500, #5b6b62);
+}
+.source-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line, #e3e9e4);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card, #fff);
+}
+.source-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px 100px 150px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line, #e3e9e4);
+}
+.source-row:last-child { border-bottom: 0; }
+.source-name {
+  font-weight: 600;
+  color: var(--ink-900, #16241d);
+  text-decoration: none;
+}
+.source-name:hover { color: var(--gold-600, #b8860b); }
+.source-meta {
+  margin-left: 10px;
+  font-size: 12px;
+  color: var(--ink-500, #5b6b62);
+}
+.source-count, .source-time {
+  font-size: 13px;
+  color: var(--ink-500, #5b6b62);
+  white-space: nowrap;
+}
+.source-status {
+  justify-self: start;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.status-healthy { background: #e7f1ea; color: #0b5d3b; }
+.status-stale { background: #fdf3dc; color: #8a6100; }
+.status-failing { background: #fbe9e7; color: #a33a2c; }
+.status-paused { background: #eef0ee; color: #4b5a52; }
+.status-unknown { background: #eef2f8; color: #35507a; }
+.notice-block {
+  margin-top: 30px;
+  padding: 16px 18px;
+  border: 1px solid var(--line, #e3e9e4);
+  border-radius: 12px;
+  background: var(--green-50, #f7fbf8);
+}
+.principle-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  line-height: 1.9;
+  font-size: 14px;
+}
+@media (max-width: 720px) {
+  .source-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .source-row { grid-template-columns: 1fr auto; row-gap: 6px; }
+  .source-count, .source-time { display: none; }
+}
+
+.source-foot {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-500, #5b6b62);
+}
+.source-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line, #e3e9e4);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card, #fff);
+}
+.source-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line, #e3e9e4);
+}
+.source-row:last-child { border-bottom: 0; }
+.source-main { min-width: 0; }
+.source-name { font-weight: 600; color: var(--ink-900, #16241d); text-decoration: none; }
+.source-meta { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-500, #5b6b62); }
+
     </style>
     <style>
       .preview-bar {
@@ -1752,7 +1880,7 @@ mark.hl {
           <a href="#cats">活动</a>
           <a href="#list">通知</a>
           <a href="#list">日历</a>
-          <a href="#guides">指南</a>
+          <a href="#guides">指南</a><a href="#sources">来源</a>
           <a href="#" id="mine-link" onclick="showMine(); return false">我的</a>
           <a href="#" onclick="downloadIcs(); return false">导出日历</a>
           <a href="#list">关于</a>
@@ -1847,7 +1975,45 @@ mark.hl {
       </section>
     </main>
 
-    <footer class="site-footer">
+      <section class="section" id="sources">
+      <div class="section-head">
+        <h2>数据来源</h2>
+        <span class="section-note">只接机构来源，每条都带原文链接</span>
+      </div>
+      <ul class="source-list">
+        <li class="source-row">
+          <div class="source-main">
+            <a class="source-name" href="https://jwc.seu.edu.cn/" target="_blank" rel="noreferrer">东南大学教务处</a>
+            <span class="source-meta">院系/部处 · 官网 · A 级 · 3 天窗口</span>
+          </div>
+          <span class="source-status status-healthy">正常更新</span>
+        </li>
+        <li class="source-row">
+          <div class="source-main">
+            <a class="source-name" href="https://lib.seu.edu.cn/" target="_blank" rel="noreferrer">东南大学图书馆</a>
+            <span class="source-meta">院系/部处 · 官网 · B 级 · 7 天窗口</span>
+          </div>
+          <span class="source-status status-healthy">正常更新</span>
+        </li>
+        <li class="source-row">
+          <div class="source-main">
+            <a class="source-name" href="https://arch.seu.edu.cn/" target="_blank" rel="noreferrer">东南大学建筑学院</a>
+            <span class="source-meta">院系/部处 · 官网 · A 级 · 3 天窗口</span>
+          </div>
+          <span class="source-status status-healthy">正常更新</span>
+        </li>
+        <li class="source-row">
+          <div class="source-main">
+            <span class="source-name">研究生院 / 就业中心</span>
+            <span class="source-meta">页面由脚本渲染，需要浏览器环境</span>
+          </div>
+          <span class="source-status status-unknown">待接入</span>
+        </li>
+      </ul>
+      <p class="source-foot">只采集学校与院系官网、机构认证号；不采集个人公众号、朋友圈与群聊；只存标题、摘要和链接，48 小时内响应下架请求。本站非官方，信息以学校发布为准。</p>
+    </section>
+
+  <footer class="site-footer">
       <div class="container">
         <div class="footer-inner">
           <div>

@@ -11,6 +11,7 @@ const NAV = [
   { href: "/category/campus", label: "通知" },
   { href: "/calendar", label: "日历" },
   { href: "/guides", label: "指南" },
+  { href: "/sources", label: "来源" },
   { href: "/mine", label: "我的" },
   { href: "/about", label: "关于" },
 ];
