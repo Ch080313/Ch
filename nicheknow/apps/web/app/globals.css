@@ -2115,3 +2115,17 @@ mark.hl {
   border-bottom-style: solid;
   color: #5c4408;
 }
+.week-fact {
+  all: unset;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border-bottom: 1px dashed rgba(122, 90, 12, 0.45);
+  padding-bottom: 1px;
+}
+.week-fact:hover { border-bottom-style: solid; color: #5c4408; }
+.week-fact[data-on="true"] {
+  border-bottom: 2px solid #b8860b;
+  color: #5c4408;
+}
+.week-fact:focus-visible { outline: 2px solid #b8860b; outline-offset: 3px; }

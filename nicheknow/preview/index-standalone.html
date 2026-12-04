@@ -2089,6 +2089,55 @@ mark.hl {
 .guide-detail .checklist-count { font-size: 12px; font-weight: 600; color: var(--green-700, #127a4b); }
 .guide-detail .guide-steps { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.9; }
 
+/* 来源详情：最近采集 */
+.run-block { margin: 28px 0 8px; }
+.run-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  background: #fff;
+  border: 1px solid var(--line, #e3e9e4);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.run-table th,
+.run-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eef2ee;
+  white-space: nowrap;
+}
+.run-table th { background: #f6faf7; color: #5b6b62; font-weight: 600; }
+.run-table tr:last-child td { border-bottom: 0; }
+.run-status { font-weight: 600; }
+.run-status[data-status="ok"] { color: #127a4b; }
+.run-status[data-status="empty"] { color: #8a6410; }
+.run-status[data-status="failed"] { color: #b4231f; }
+.week-facts a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(122, 90, 12, 0.45);
+  padding-bottom: 1px;
+}
+.week-facts a:hover {
+  border-bottom-style: solid;
+  color: #5c4408;
+}
+.week-fact {
+  all: unset;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border-bottom: 1px dashed rgba(122, 90, 12, 0.45);
+  padding-bottom: 1px;
+}
+.week-fact:hover { border-bottom-style: solid; color: #5c4408; }
+.week-fact[data-on="true"] {
+  border-bottom: 2px solid #b8860b;
+  color: #5c4408;
+}
+.week-fact:focus-visible { outline: 2px solid #b8860b; outline-offset: 3px; }
+
     </style>
     <style>
       .preview-bar {
@@ -2398,6 +2447,35 @@ mark.hl {
       if (foot) foot.textContent = "口径：只统计已发布内容；演示页为 14 条样例数据，正式站数字来自数据库。";
     }
 
+    // ---- 本周条：点数字只看这一周新增 / 即将开始的活动 ----
+    let weekMode = null;
+
+    function applyWeek(rows) {
+      const now = new Date(2026, 11, 4, 9, 0);
+      if (weekMode === "new") {
+        const weekAgo = new Date(now.getTime() - 7 * 24 * 3600 * 1000);
+        return rows.filter(function (i) {
+          const m = itemMoment(i);
+          return m && m >= weekAgo && m <= now;
+        });
+      }
+      if (weekMode === "upcoming") {
+        return rows.filter(function (i) {
+          const m = itemMoment(i);
+          return i.kind === "event" && m && m >= now;
+        });
+      }
+      return rows;
+    }
+
+    function weekFilter(mode) {
+      weekMode = weekMode === mode ? null : mode;
+      renderWeek();
+      runSearch(lastQ);
+      const box = document.getElementById("list");
+      if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function renderWeek() {
         var box = document.getElementById("week-facts");
         if (!box) return;
@@ -2413,8 +2491,10 @@ mark.hl {
           return i.kind === "event" && m && m >= now;
         });
         box.innerHTML =
-          "<li><strong>" + fresh.length + "</strong> 条新增</li>" +
-          "<li><strong>" + soon.length + "</strong> 场活动即将开始</li>";
+          "<li><button type=\"button\" class=\"week-fact\" data-on=\"" + (weekMode === "new") + "\" onclick=\"weekFilter('new')\">" +
+          "<strong>" + fresh.length + "</strong> 条新增</button></li>" +
+          "<li><button type=\"button\" class=\"week-fact\" data-on=\"" + (weekMode === "upcoming") + "\" onclick=\"weekFilter('upcoming')\">" +
+          "<strong>" + soon.length + "</strong> 场活动即将开始</button></li>";
       }
 
     function renderCats() {
@@ -2471,7 +2551,8 @@ mark.hl {
           const esc = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
           return text.replace(new RegExp(`(${esc})`, "gi"), '<mark class="hl">$1</mark>');
         };
-        document.getElementById("count").textContent = `共 ${rows.length} 条`;
+        const modeText = weekMode === "new" ? " · 近 7 天" : weekMode === "upcoming" ? " · 即将开始" : "";
+        document.getElementById("count").textContent = `共 ${rows.length} 条${modeText}`;
         document.getElementById("items").innerHTML = rows.length
           ? rows
               .map(
@@ -2521,6 +2602,7 @@ mark.hl {
           : catFilter
             ? catName(catFilter)
             : "最新内容";
+        rows = applyWeek(rows);
         lastRows = applySort(rows);
         lastQ = q;
         renderItems(lastRows, q);

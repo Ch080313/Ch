@@ -314,6 +314,35 @@
       if (foot) foot.textContent = "口径：只统计已发布内容；演示页为 14 条样例数据，正式站数字来自数据库。";
     }
 
+    // ---- 本周条：点数字只看这一周新增 / 即将开始的活动 ----
+    let weekMode = null;
+
+    function applyWeek(rows) {
+      const now = new Date(2026, 11, 4, 9, 0);
+      if (weekMode === "new") {
+        const weekAgo = new Date(now.getTime() - 7 * 24 * 3600 * 1000);
+        return rows.filter(function (i) {
+          const m = itemMoment(i);
+          return m && m >= weekAgo && m <= now;
+        });
+      }
+      if (weekMode === "upcoming") {
+        return rows.filter(function (i) {
+          const m = itemMoment(i);
+          return i.kind === "event" && m && m >= now;
+        });
+      }
+      return rows;
+    }
+
+    function weekFilter(mode) {
+      weekMode = weekMode === mode ? null : mode;
+      renderWeek();
+      runSearch(lastQ);
+      const box = document.getElementById("list");
+      if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function renderWeek() {
         var box = document.getElementById("week-facts");
         if (!box) return;
@@ -329,8 +358,10 @@
           return i.kind === "event" && m && m >= now;
         });
         box.innerHTML =
-          "<li><strong>" + fresh.length + "</strong> 条新增</li>" +
-          "<li><strong>" + soon.length + "</strong> 场活动即将开始</li>";
+          "<li><button type=\"button\" class=\"week-fact\" data-on=\"" + (weekMode === "new") + "\" onclick=\"weekFilter('new')\">" +
+          "<strong>" + fresh.length + "</strong> 条新增</button></li>" +
+          "<li><button type=\"button\" class=\"week-fact\" data-on=\"" + (weekMode === "upcoming") + "\" onclick=\"weekFilter('upcoming')\">" +
+          "<strong>" + soon.length + "</strong> 场活动即将开始</button></li>";
       }
 
     function renderCats() {
@@ -387,7 +418,8 @@
           const esc = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
           return text.replace(new RegExp(`(${esc})`, "gi"), '<mark class="hl">$1</mark>');
         };
-        document.getElementById("count").textContent = `共 ${rows.length} 条`;
+        const modeText = weekMode === "new" ? " · 近 7 天" : weekMode === "upcoming" ? " · 即将开始" : "";
+        document.getElementById("count").textContent = `共 ${rows.length} 条${modeText}`;
         document.getElementById("items").innerHTML = rows.length
           ? rows
               .map(
@@ -437,6 +469,7 @@
           : catFilter
             ? catName(catFilter)
             : "最新内容";
+        rows = applyWeek(rows);
         lastRows = applySort(rows);
         lastQ = q;
         renderItems(lastRows, q);

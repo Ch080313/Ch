@@ -68,6 +68,7 @@ def main() -> int:
         "toggleDetail",
         "relatedItems",
         "guide-hints",
+        "week-fact",
         "renderGuideHints",
         "pickGuides",
         "focusGuide",
@@ -83,7 +84,7 @@ def main() -> int:
     standalone_text = standalone.read_text(encoding="utf-8") if standalone.exists() else ""
     standalone_ok = bool(standalone_text) and all(
         key in standalone_text
-        for key in ("runGuideSearch", "sort-row", "toggleDetail", "related-inline", "cal-grid", "stat-grid", "guide-hints", "guide-campus-row", "matchCampus")
+        for key in ("runGuideSearch", "sort-row", "toggleDetail", "related-inline", "cal-grid", "stat-grid", "guide-hints", "week-fact", "guide-campus-row", "matchCampus")
     )
     print("单文件版包含指南/排序/详情:", standalone_ok)
 
