@@ -70,6 +70,9 @@ STATUS_HINT = {
 
 
 def _seed_rows() -> list[dict[str, Any]]:
+    from ..db import run_repo  # 延迟导入：run_repo 只依赖 services.runs，避免顶层成环
+
+    demo_runs = run_repo.latest_by_source()
     counts: dict[str, int] = {}
     published = {str(item["id"]) for item in ITEMS_RAW if item.get("status", "published") == "published"}
     for item_id, source_id in ITEM_SOURCE.items():
@@ -79,6 +82,7 @@ def _seed_rows() -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for raw in SOURCES_RAW:
         source_id = str(raw["id"])
+        demo = demo_runs.get(source_id) or {}
         rows.append(
             {
                 "id": source_id,
@@ -92,9 +96,9 @@ def _seed_rows() -> list[dict[str, Any]]:
                 "consecutive_failures": 0,
                 "item_count": counts.get(source_id, 0),
                 "sort_order": int(raw.get("sort_order") or 0),
-                "last_run_at": None,
-                "last_run_status": "",
-                "last_run_inserted": 0,
+                "last_run_at": demo.get("started_at"),
+                "last_run_status": demo.get("status") or "",
+                "last_run_inserted": demo.get("inserted") or 0,
             }
         )
     return rows

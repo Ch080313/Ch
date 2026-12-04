@@ -120,6 +120,15 @@ def seed_demo() -> None:
         _MEM.append(row)
 
 
+def latest_by_source() -> dict[str, dict[str, Any]]:
+    """每个来源最近一条运行记录（演示模式用；没有记录的来源不出现）。"""
+    seed_demo()
+    out: dict[str, dict[str, Any]] = {}
+    for row in sorted(_MEM, key=lambda r: str(r.get("started_at") or ""), reverse=True):
+        out.setdefault(str(row.get("source_id") or ""), row)
+    return out
+
+
 async def list_runs_async(session: Any, *, limit: int = 20) -> list[dict[str, Any]]:
     """后台用：有数据库走 SQLAlchemy text()，没有就用演示记录。"""
     if session is None:

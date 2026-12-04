@@ -782,3 +782,18 @@ python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首�
 没有数据库时（演示模式）`last_run_label` 为空，页面退化成只有「最近成功：尚未」，不会出现假数据。
 
 自检：`python apps/api/tools/verify_sources.py`（77 项，新增 13 项），其中包含一次真实的 sqlite 执行（建表 → 灌种子 → 插一条 `crawl_runs` → 跑 `PUBLIC_LIST_SQL` → 断言标签为「12-04 06:10 · 入库 3 条」）。
+
+## 36. 演示模式也有「最近采集」（第 34 步）
+
+第 33 步之后暴露了一个问题：没有数据库时 `/sources` 只有「最近成功：尚未」，因为种子里的 `last_ok_at` 全是 `None`。这不是 bug，是**不伪造状态**的代价——但演示页因此几乎没信息。
+
+这一轮的做法是**补真实的演示运行记录**，而不是改 `last_ok_at`：
+
+- `run_repo.latest_by_source()`：先 `seed_demo()` 播三条演示运行（教务处入库 3 条、图书馆无新条目、建筑学院抓取失败），再按 `started_at` 倒序给每个来源取第一条。
+- `source_repo._seed_rows()` 延迟导入它，把 `last_run_at / status / inserted` 填进种子行；没有记录的来源仍是空串。
+- 因此「最近采集」来自 `crawl_runs` 语义，`last_ok_at` 仍然是 `None`——两个字段各说各的，不会为了好看而谎称「最近成功过」。
+- 建筑学院那条演示记录是失败，所以公开页显示「待首次抓取 + 最近采集：抓取失败」，逻辑自洽：试过但没成功。
+
+静态预览同步：三条来源各加一句「最近采集：…」，建筑学院的状态从「正常更新」改成「待首次抓取」，与失败的采集记录对上。
+
+自检：`python apps/api/tools/verify_sources.py`（82 项，新增 5 项：三条演示记录各自的状态词、未跑过的来源为空、演示记录不污染 `last_ok_at`）。

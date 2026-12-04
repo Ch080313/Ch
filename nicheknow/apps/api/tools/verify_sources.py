@@ -242,6 +242,13 @@ async def main() -> int:
     check("前端类型带 lastRunLabel", "lastRunLabel: string;" in sources_ts)
     check("归一化读取 last_run_label", "raw.last_run_label" in sources_ts)
 
+    demo = {c["id"]: c for c in cards}
+    check("教务处有演示采集记录", demo["seu_jwc"]["last_run_label"].endswith("入库 3 条"), demo["seu_jwc"]["last_run_label"])
+    check("图书馆演示为无新条目", demo["seu_lib"]["last_run_label"].endswith("无新条目"))
+    check("建筑学院演示为失败", demo["seu_arch"]["last_run_label"].endswith("抓取失败"))
+    check("没跑过的来源不硬凑", demo["seu_radio"]["last_run_label"] == "")
+    check("演示记录不影响 last_ok", demo["seu_jwc"]["last_ok_at"] == "")
+
     print(f"\n通过 {OK} 项，失败 {BAD} 项")
     return 0 if BAD == 0 else 1
 
