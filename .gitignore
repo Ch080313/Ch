@@ -25,3 +25,6 @@ desktop.ini
 ~$*
 nicheknow/apps/api/tools/_inline_check.js
 .tmp-*/
+
+# ÁÙÊ±µ÷ÊÔ½Å±¾
+nicheknow/apps/api/_*.py
