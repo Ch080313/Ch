@@ -1648,3 +1648,57 @@ mark.hl {
   background: #b23a27;
   border-color: #b23a27;
 }
+
+/* 预览页第 16 步：排序 chip / 就地详情 / 相关条目 */
+.sort-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.sort-note {
+  color: var(--muted);
+  margin-right: 4px;
+}
+.item-detail {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+}
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.detail-text {
+  color: #33413a;
+  margin: 0 0 10px;
+  line-height: 1.7;
+}
+.detail-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.detail-related strong {
+  color: var(--green-900);
+}
+.related-inline {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+.related-inline li {
+  margin: 2px 0;
+}
+.related-inline a {
+  color: var(--green-900);
+}
+.related-inline span {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}

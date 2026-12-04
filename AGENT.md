@@ -191,7 +191,8 @@ pnpm lint && pnpm typecheck
 - 已完成（第 13 步，相关推荐）：`app/services/related.py`（纯函数：同类目 3 / 共同标签 2 封顶 6 / 标题二元组 0.5 封顶 2 / 同校区 1 / 同来源 0.5，分数 > 0 才返回并附理由）、`app/db/related_repo.py`（顶层不 import SQLAlchemy，`session=None` 走种子数据）、`/v1/items/{id}/related`、`/v1/items/{id}/guides`、`/v1/guides/{slug}/related`、条目详情与指南详情新增相关区块；`tools/verify_related.py` 54 项全过。
 - 已完成（第 14 步，申诉时限与自动升级）：`app/services/escalation.py`（纯函数：24h 临近 / 48h 超时 / 72h 升级，级别由时间算出、不落库不改状态）、`app/db/escalation_repo.py`（SQL / 内存双实现，审计 id `esc-` + sha1 保证幂等）、`python -m app.escalate --once`、`POST /v1/admin/appeals/escalate`、后台每条申诉显示 `age_hours` / `sla_level` 徽标、`/appeals/stats` 加 `overdue_appeals`；`tools/verify_escalation.py` 51 项全过。
 - 已完成（第 15 步，搜索排序）：`app/search/engine.py` 新增 `SORTS=("relevance","latest","upcoming")`、`_reorder()`（打分后、分页前重排）、`browse(sort=...)` 同样生效；`/v1/search?sort=` 用 `Literal` 校验；`/search` 页三枚排序 chip 并保留 `?sort=` 链接；`searchMock` 同步支持；`verify_search.py` 107 项。
-- 下一步候选：官网适配器（60 个来源的真实抓取）、预览补区块、只读看板页。
+- 已完成（第 16 步，静态预览补齐）：`preview/index.html` 结果头加排序 chip（相关度/最新发布/即将开始，与 `/v1/search?sort=` 同语义）、点标题就地展开详情并附「相关条目」（同类目 + 二元组重合，前端算）、`globals.css` 加 `.sort-row/.item-detail/.related-inline` 等样式；`make_standalone_preview.py` 重新生成单文件版（约 6.5 万字节）并部署到 `gh-pages`；`apps/api/tools/check_preview_js.py` 增加 4 个关键区块断言。
+- 下一步候选：官网适配器（60 个来源的真实抓取）、只读看板页、订阅邮件（需成本，暂缓）。
 - 文档状态：PRD **v1.1**（吸收评审，见其第 0 章）、TECH_DESIGN 已对齐 v1.1、AGENT.md 本节同步。
 - 阻塞项：**机构公众号白名单**（首批 15 个校级 + 25 个院级/社团）尚未确定；公众号内容获取方式（合规 RSS / 授权转载 / 人工录入）需与校方确认。
 - 下一步：**零成本功能**优先——官网适配器、来源健康度看板、指南互链；Meilisearch 与邮件推送因需要付费服务器/发信额度，暂缓（用户 m02333：能用零成本方式替代就替代，否则跳过）。

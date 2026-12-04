@@ -444,3 +444,30 @@ python tools/verify_escalation.py   # 51 项：解析/时长/四档/幂等 id/SQ
 cd apps/api
 python tools/verify_search.py   # 107 项（其中 8.7 节 11 项专测排序）
 ```
+
+## 20. 静态预览补齐（第 16 步）
+
+`preview/index.html` 是给外部访客看的零依赖演示页（部署在 GitHub Pages），之前只能看列表。
+这一步把它补到「能动手试」：
+
+| 能力 | 做法 | 与生产的一致性 |
+|---|---|---|
+| 排序 | 结果头三枚 chip：相关度 / 最新发布 / 即将开始 | 与 `/v1/search?sort=` 同名同语义 |
+| 详情展开 | 点标题就地展开（不跳页，避免预览需要路由） | 字段与条目详情页一致 |
+| 相关条目 | 按「同类目 + 标题/摘要二元组重合」取 3 条 | 与 `services/related.py` 的打分同思路 |
+
+实现要点：
+
+- `itemMoment()` 从 `date` 文本里解析「12月9日 19:00」；`upcoming` 要求**带时间且晚于当前时刻**，
+  纯通知（只有发布日期）不会出现在「即将开始」里；
+- 排序、详情、相关全部在前端算，预览仍不依赖任何接口，双击即可打开；
+- 单文件版由 `python tools/make_standalone_preview.py` 生成（CSS 内联，约 6.5 万字节）；
+- `apps/api/tools/check_preview_js.py` 现在会断言 `sort-row`/`setSort`/`toggleDetail`/`relatedItems`
+  以及单文件版里这些区块都在。
+
+### 自检
+
+```bash
+cd apps/api
+python tools/check_preview_js.py     # 内联 JS 语法 + 关键区块 + 单文件版
+```

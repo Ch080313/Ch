@@ -1565,6 +1565,152 @@ mark.hl {
   }
 }
 
+/* ---------- related links (step 13) ---------- */
+.related {
+  margin: 34px 0 10px;
+}
+.related .section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.related-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.related-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+.related-title {
+  color: var(--green-700);
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.5;
+}
+.related-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.related-meta {
+  color: var(--ink-500);
+  font-size: 12.5px;
+}
+@media (max-width: 640px) {
+  .related-list li {
+    padding: 10px 12px;
+  }
+  .related-title {
+    font-size: 14.5px;
+  }
+}
+
+
+/* ---- 申诉时限（第 14 步） ---- */
+.admin-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 26px 0 8px;
+}
+.admin-head-row .admin-subtitle {
+  margin: 0;
+}
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.sla-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.sla-warn {
+  color: #8a5a10;
+  background: #fdf3dc;
+  border-color: #f0d9a3;
+}
+.sla-overdue {
+  color: #8c2b1f;
+  background: #fbe6e2;
+  border-color: #efbeb6;
+}
+.sla-escalated {
+  color: #fff;
+  background: #b23a27;
+  border-color: #b23a27;
+}
+
+/* 预览页第 16 步：排序 chip / 就地详情 / 相关条目 */
+.sort-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.sort-note {
+  color: var(--muted);
+  margin-right: 4px;
+}
+.item-detail {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+}
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.detail-text {
+  color: #33413a;
+  margin: 0 0 10px;
+  line-height: 1.7;
+}
+.detail-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.detail-related strong {
+  color: var(--green-900);
+}
+.related-inline {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+.related-inline li {
+  margin: 2px 0;
+}
+.related-inline a {
+  color: var(--green-900);
+}
+.related-inline span {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
     </style>
     <style>
       .preview-bar {
@@ -1665,7 +1811,12 @@ mark.hl {
           </div>
           <div class="result-head">
             <span id="count">共 0 条</span>
-            <span>演示数据 · 非真实活动</span>
+            <span class="sort-row" id="sort-row">
+              <span class="sort-note">演示数据 · 非真实活动</span>
+              <button class="chip" type="button" data-sort="relevance" data-on="true" onclick="setSort('relevance')">相关度</button>
+              <button class="chip" type="button" data-sort="latest" data-on="false" onclick="setSort('latest')">最新发布</button>
+              <button class="chip" type="button" data-sort="upcoming" data-on="false" onclick="setSort('upcoming')">即将开始</button>
+            </span>
           </div>
           <ul class="item-list" id="items"></ul>
 
@@ -1793,7 +1944,7 @@ mark.hl {
               ${i.official ? '<span class="badge badge-official">官方来源</span>' : ""}
               <span class="badge badge-campus">${i.campus}</span>
             </div>
-            <h3 class="item-title"><a href="#" onclick="return false">${hl(i.title)}</a></h3>
+            <h3 class="item-title"><a href="#" onclick="toggleDetail('${i.id}'); return false">${hl(i.title)}</a></h3>
             <p class="item-summary">${hl(i.summary)}</p>
             <div class="meta">
               <span>${i.date}</span>
@@ -1803,6 +1954,7 @@ mark.hl {
                 <button class="fav-btn" type="button" data-on="${favIds().includes(i.id)}" onclick="toggleFav('${i.id}')">${favIds().includes(i.id) ? "★ 已收藏" : "☆ 收藏"}</button>
               </span>
             </div>
+            <div class="item-detail" id="detail-${i.id}" hidden></div>
           </li>`,
               )
               .join("")
@@ -1828,9 +1980,128 @@ mark.hl {
           : catFilter
             ? catName(catFilter)
             : "最新内容";
-        lastRows = rows;
+        lastRows = applySort(rows);
         lastQ = q;
-        renderItems(rows, q);
+        renderItems(lastRows, q);
+      }
+
+      // ---- 排序：与 /v1/search 的 sort 参数对齐（relevance / latest / upcoming）----
+
+      let sortMode = "relevance";
+
+      function itemMoment(item) {
+        const m = /(\d{1,2})月(\d{1,2})日(?:\s*(\d{1,2}):(\d{2}))?/.exec(item.date || "");
+        if (!m) return null;
+        const month = Number(m[1]) - 1;
+        const day = Number(m[2]);
+        const hour = m[3] ? Number(m[3]) : 0;
+        const minute = m[4] ? Number(m[4]) : 0;
+        return new Date(2026, month, day, hour, minute);
+      }
+
+      function applySort(rows) {
+        if (sortMode === "latest") {
+          return rows
+            .slice()
+            .sort((a, b) => (itemMoment(b)?.getTime() || 0) - (itemMoment(a)?.getTime() || 0));
+        }
+        if (sortMode === "upcoming") {
+          const now = new Date();
+          return rows
+            .filter((i) => {
+              const t = itemMoment(i);
+              return t && /\d{1,2}:\d{2}/.test(i.date || "") && t >= now;
+            })
+            .sort((a, b) => itemMoment(a) - itemMoment(b));
+        }
+        return rows;
+      }
+
+      function setSort(mode) {
+        sortMode = mode;
+        document.querySelectorAll("#sort-row .chip").forEach((el) => {
+          el.dataset.on = el.dataset.sort === mode ? "true" : "false";
+        });
+        runSearch(lastQ);
+      }
+
+      // ---- 详情展开：点标题就地展开，附「相关条目」----
+
+      function bigrams(text) {
+        const clean = String(text || "")
+          .toLowerCase()
+          .replace(/[^\p{Script=Han}a-z0-9]+/gu, " ");
+        const out = new Set();
+        clean.split(" ").forEach((part) => {
+          if (!part) return;
+          if (/^[a-z0-9]+$/.test(part)) {
+            if (part.length >= 3) out.add(part);
+            return;
+          }
+          for (let i = 0; i < part.length - 1; i += 1) out.add(part.slice(i, i + 2));
+        });
+        return out;
+      }
+
+      function relatedItems(item, limit = 3) {
+        const mine = bigrams(`${item.title} ${item.summary}`);
+        const scored = ITEMS.filter((i) => i.id !== item.id)
+          .map((i) => {
+            const other = bigrams(`${i.title} ${i.summary}`);
+            let overlap = 0;
+            mine.forEach((g) => {
+              if (other.has(g)) overlap += 1;
+            });
+            return { item: i, score: overlap * 2 + (i.cat === item.cat ? 3 : 0) };
+          })
+          .filter((row) => row.score > 0);
+        scored.sort((a, b) => b.score - a.score);
+        return scored.slice(0, limit).map((row) => row.item);
+      }
+
+      function renderDetail(item) {
+        const related = relatedItems(item);
+        const relatedHtml = related.length
+          ? related
+              .map(
+                (r) =>
+                  `<li><a href="#" onclick="jumpTo('${r.id}'); return false">${r.title}</a><span>${catName(r.cat)}</span></li>`,
+              )
+              .join("")
+          : "<li>暂无相关条目</li>";
+        return `
+          <div class="detail-meta">
+            <span>${item.date}</span><span>${item.venue}</span><span>${item.org}</span><span>${catName(item.cat)}</span>
+          </div>
+          <p class="detail-text">${item.summary}</p>
+          <div class="detail-actions">
+            <button class="chip" type="button" onclick="toggleFav('${item.id}')">收藏 / 取消收藏</button>
+            <a class="chip" href="#" onclick="return false">原文链接（演示）</a>
+          </div>
+          <div class="detail-related">
+            <strong>相关条目</strong>
+            <ul class="related-inline">${relatedHtml}</ul>
+          </div>`;
+      }
+
+      function toggleDetail(id) {
+        const box = document.getElementById(`detail-${id}`);
+        if (!box) return;
+        const willOpen = box.hidden;
+        document.querySelectorAll(".item-detail").forEach((el) => {
+          el.hidden = true;
+        });
+        box.hidden = !willOpen;
+        if (willOpen) {
+          const item = ITEMS.find((i) => i.id === id);
+          if (item) box.innerHTML = renderDetail(item);
+        }
+      }
+
+      function jumpTo(id) {
+        toggleDetail(id);
+        const box = document.getElementById("detail-" + id);
+        if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
       }
 
       // ---- 收藏（localStorage；与 apps/web 的 lib/me.ts 同一套 key） ----
