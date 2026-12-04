@@ -41,7 +41,8 @@ export default async function SourceDetailPage({ params, searchParams }: Props) 
         <h1 className="page-title">{source.name}</h1>
         <p className="page-sub">
           {source.orgTypeLabel} · {source.platformLabel} ｜ 状态：{source.statusLabel} ｜
-          已收录 {result.total} 条
+          已收录 {result.total} 条 ｜{" "}
+          <Link href={`/search?source=${id}`}>在搜索中查看</Link>
         </p>
       </div>
 

@@ -16,6 +16,7 @@ type Params = {
   campus?: string;
   signup?: string;
   sort?: string;
+  source?: string;
   page?: string;
 };
 
@@ -56,9 +57,10 @@ export default async function SearchPage({
     : undefined;
   const needSignup = sp.signup === "1";
   const sort = readSort(sp.sort);
+  const source = sp.source?.trim() || undefined;
   const page = Math.max(1, Number(sp.page ?? "1") || 1);
 
-  const result = await search(q, { category, campus, needSignup, page, pageSize: 10, sort });
+  const result = await search(q, { category, campus, needSignup, source, page, pageSize: 10, sort });
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
   // 后端返回的命中词（含同义扩展）与原始查询一起做高亮
   const highlightQuery = [q, ...(result.terms ?? [])].filter(Boolean).join(" ");

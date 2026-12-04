@@ -15,6 +15,8 @@ HERE = Path(__file__).resolve()
 ROOT = HERE.parents[3]  # nicheknow/
 if str(ROOT / "apps/api") not in sys.path:
     sys.path.insert(0, str(ROOT / "apps/api"))
+if str(ROOT / "apps/api/tools/_offline") not in sys.path:
+    sys.path.insert(0, str(ROOT / "apps/api/tools/_offline"))
 
 from app.db import source_repo, source_sql  # noqa: E402
 from app.db import seed_rows  # noqa: E402
@@ -154,6 +156,7 @@ async def main() -> int:
     check("来源页计数可点", "`/sources/${source.id}`" in list_page.read_text(encoding="utf-8"))
 
     from app.db import sql as dbsql
+    from app.mock import ITEMS as seed_items
     from app.db import schema as dbschema
 
     conn = sqlite3.connect(":memory:")
@@ -170,6 +173,33 @@ async def main() -> int:
     check("按来源过滤有结果", len(filtered) >= 1)
     check("按来源过滤少于全量", len(filtered) < len(everyone), f"{len(filtered)} < {len(everyone)}")
     check("计数与列表一致", conn.execute(count_sql, count_params).fetchone()["total"] == len(filtered))
+
+    section("8) 搜索按来源")
+    engine_src = (api_dir / "app" / "search" / "engine.py").read_text(encoding="utf-8")
+    search_router = (api_dir / "app" / "routers" / "search.py").read_text(encoding="utf-8")
+    web_api = (web_dir / "lib" / "api.ts").read_text(encoding="utf-8")
+    search_page = (web_dir / "app" / "search" / "page.tsx").read_text(encoding="utf-8")
+    check("engine.search 有 source", "source: str | None = None" in engine_src)
+    check("engine.browse 有 source", "if (not source or _matches_source(item, source))" in engine_src)
+    check("候选先按来源收紧", "candidates = [i for i in candidates if _matches_source" in engine_src or "for i in candidates if _matches_source" in engine_src)
+    check("/v1/search 有 source", 'source: str | None = Query' in search_router)
+    check("/v1/search 透传 source", "source=source," in search_router)
+    check("前端 search 传 source", 'if (query.source) qs.set("source", query.source)' in web_api)
+    check("前端有来源名表", "SOURCE_NAME" in web_api)
+    check("搜索页读 source 参数", "sp.source" in search_page)
+    check("搜索页把 source 传给搜索", "needSignup, source," in search_page)
+
+    from app.search.engine import get_engine
+
+    engine = get_engine(seed_items)
+    hit = engine.search("考试", source="seu_jwc")
+    check("按来源搜索有结果", hit.total >= 1)
+    check("结果都来自该来源", all(i.source_name == "东南大学教务处" for i in hit.items), ",".join(i.source_name for i in hit.items))
+    miss = engine.search("考试", source="seu_arch")
+    check("不匹配的来源为空", miss.total == 0)
+    browsed = engine.browse(source="seu_jwc")
+    check("浏览也按来源", browsed.total >= 1 and all(i.source_name == "东南大学教务处" for i in browsed.items))
+
 
     print(f"\n通过 {OK} 项，失败 {BAD} 项")
     return 0 if BAD == 0 else 1

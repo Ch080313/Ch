@@ -24,6 +24,7 @@ async def search(
     category: CategorySlug | None = None,
     campus: CampusSlug | None = None,
     need_signup: bool | None = None,
+    source: str | None = Query(default=None, max_length=40, description="来源 id"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=50),
     sort: Literal["relevance", "latest", "upcoming"] = Query(
@@ -37,6 +38,7 @@ async def search(
         category=category,
         campus=campus,
         need_signup=need_signup,
+        source=source,
         page=page,
         page_size=page_size,
         sort=sort,

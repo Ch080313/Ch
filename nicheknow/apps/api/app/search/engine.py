@@ -19,11 +19,22 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
-from ..db.seed_data import SOURCES_RAW
+from ..db.seed_data import ITEM_SOURCE, SOURCES_RAW
 from ..schemas import CategorySlug, CampusSlug, Item, SearchResult
 from . import dictionary
 from . import pinyin
 from .lexical import LexicalIndex
+
+# 来源 id → 展示名：按来源筛选时条目上只有 source_name，所以两边都认
+_SOURCE_NAMES = {str(s["id"]): str(s["name"]) for s in SOURCES_RAW}
+
+
+def _matches_source(item: Item, source: str) -> bool:
+    """来源筛选：先认 id→名称，再认登记的采集映射（演示数据靠它）。"""
+
+    if source in _SOURCE_NAMES and item.source_name == _SOURCE_NAMES[source]:
+        return True
+    return ITEM_SOURCE.get(item.id) == source
 from .tokenize import normalize, query_tokens, split_terms
 from .vector import VectorIndex
 
@@ -179,6 +190,7 @@ class SearchEngine:
         category: CategorySlug | None = None,
         campus: CampusSlug | None = None,
         need_signup: bool | None = None,
+        source: str | None = None,
         page: int = 1,
         page_size: int = 10,
         sort: str = "relevance",
@@ -212,15 +224,23 @@ class SearchEngine:
         # 只靠单字命中的文档不算数：“奖学经”里那个“学”会和所有“大学”撞上
         strong = self._strong_docs(u.weighted_terms) | {idx for idx, _ in vector_hits}
         candidates = [i for i in fused if i in strong]
+        # 来源筛选先收紧候选，避免“先分页再过滤”出现空页
+        if source:
+            candidates = [i for i in candidates if _matches_source(self.items[i], source)]
 
-        filters_on = bool(u.category or u.campus or u.need_signup is not None)
+        filters_on = bool(u.category or u.campus or u.need_signup is not None or source)
         filtered = self._apply_filters(
             candidates, category=u.category, campus=u.campus, need_signup=u.need_signup
         )
         if not filtered and filters_on:
             # 纯意图查询（“报名”“牌区”）：词面命中被条件过滤光了，就退化为带条件的浏览
+            pool = [
+                i
+                for i in range(len(self.items))
+                if not source or _matches_source(self.items[i], source)
+            ]
             filtered = self._apply_filters(
-                list(range(len(self.items))), category=u.category, campus=u.campus, need_signup=u.need_signup
+                pool, category=u.category, campus=u.campus, need_signup=u.need_signup
             )
         if not filtered:
             return SearchResult(
@@ -283,6 +303,7 @@ class SearchEngine:
         campus: CampusSlug | None = None,
         need_signup: bool | None = None,
         kind: str | None = None,
+        source: str | None = None,
         page: int = 1,
         page_size: int = 10,
         sort: str = "relevance",
@@ -291,7 +312,8 @@ class SearchEngine:
         rows = [
             i
             for i, item in enumerate(self.items)
-            if (not category or item.category == category)
+            if (not source or _matches_source(item, source))
+            and (not category or item.category == category)
             and (not campus or item.campus == campus)
             and (need_signup is None or item.need_signup is need_signup)
             and (kind not in ("event", "notice") or item.kind == kind)

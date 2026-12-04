@@ -582,3 +582,22 @@ python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首�
 - 分页沿用分类页的 `?page=` 方案，不做无限滚动——条目数在几十条量级，翻页更可预期。
 
 自检：`python tools/verify_sources.py`（42 项，含一条真跑 SQL 的断言：`source=seu_jwc` 的结果条数必须多于 0、少于全量，且与 `count_items` 一致）。
+
+## 24. 搜索按来源筛选（第 20 步）
+
+来源页解决了「这个源收录了什么」，但用户真正会用的入口是搜索框。这一步让「来源」成为搜索的一个维度：`/search?source=seu_jwc&q=考试`。
+
+| 位置 | 行为 |
+|---|---|
+| `GET /v1/search?source=` | 与 `q/category/campus/need_signup/sort` 并列的过滤条件 |
+| `/search?source=` | 带上该参数时结果只来自这个来源；来源页的「在搜索中查看」直接跳过去 |
+| 空关键词 | 走 `browse(source=...)`，等价于「只看这个源」 |
+
+实现要点：
+
+- 条目模型上没有 `source_id`（只有 `source_name`），所以匹配走两条路：`SOURCES_RAW` 的 id→名称映射，以及 `seed_data.ITEM_SOURCE` 的采集映射。生产接库后前者即可覆盖。
+- 过滤放在**候选集收紧**这一步，而不是分页之后——否则「第 2 页全是空」这种毛病会很难查。
+- 来源过滤也算「有筛选条件」：词面命中被过滤光时，允许退化为该来源内的条件浏览，而不是直接给零结果。
+- 前端 `lib/api.ts` 的 `SOURCE_NAME` 表兼作 `searchMock` 的本地过滤，断网演示时同样点得动。
+
+自检：`python tools/verify_sources.py` 55 项（新增 13 项：引擎签名、候选收紧、路由/页面接线，以及真跑 `search("考试", source="seu_jwc")` 与「不匹配来源必须为空」）。

@@ -91,6 +91,10 @@ export function listMock(query: ListQuery = {}): SearchResult {
   if (query.category) rows = rows.filter((i) => i.category === query.category);
   if (query.campus) rows = rows.filter((i) => i.campus === query.campus);
   if (query.needSignup) rows = rows.filter((i) => i.needSignup);
+  if (query.source) {
+    const name = SOURCE_NAME[query.source];
+    rows = rows.filter((i) => i.sourceName === name);
+  }
 
   const total = rows.length;
   const start = (page - 1) * pageSize;
@@ -116,6 +120,12 @@ export async function getItems(query: ListQuery = {}): Promise<SearchResult> {
 }
 
 /** 骨架期的本地检索：标题 > 标签 > 摘要/主办方，返回简单相关性排序 */
+export const SOURCE_NAME: Record<string, string> = {
+  seu_jwc: "东南大学教务处",
+  seu_lib: "东南大学图书馆",
+  seu_arch: "东南大学建筑学院",
+};
+
 export function searchMock(q: string, query: ListQuery = {}): SearchResult {
   const base = listMock({ ...query, page: 1, pageSize: 100 });
   const needle = q.trim().toLowerCase();
@@ -186,6 +196,7 @@ export async function search(q: string, query: ListQuery = {}): Promise<SearchRe
   if (query.category) qs.set("category", query.category);
   if (query.campus) qs.set("campus", query.campus);
   if (query.needSignup) qs.set("need_signup", "true");
+  if (query.source) qs.set("source", query.source);
   if (query.sort && query.sort !== "relevance") qs.set("sort", query.sort);
   qs.set("page", String(query.page ?? 1));
   qs.set("page_size", String(query.pageSize ?? 10));
