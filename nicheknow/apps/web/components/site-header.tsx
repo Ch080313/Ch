@@ -13,6 +13,7 @@ const NAV = [
   { href: "/calendar", label: "日历", key: "calendar" },
   { href: "/guides", label: "指南", key: "guides" },
   { href: "/sources", label: "来源", key: "sources" },
+  { href: "/stats", label: "看板", key: "stats" },
   { href: "/mine", label: "我的", key: "mine" },
   { href: "/about", label: "关于", key: "about" },
 ];
@@ -34,6 +35,7 @@ export function activeKeyOf(pathname: string): string {
   if (pathname.startsWith("/calendar")) return "calendar";
   if (pathname.startsWith("/guides")) return "guides";
   if (pathname.startsWith("/sources")) return "sources";
+  if (pathname.startsWith("/stats")) return "stats";
   if (pathname.startsWith("/mine")) return "mine";
   if (pathname.startsWith("/about")) return "about";
   // 详情页按来源条目的分类判断，前端拿不到；退化成「通知」，至少不是首页亮着

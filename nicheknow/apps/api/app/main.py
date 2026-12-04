@@ -25,6 +25,7 @@ from .routers import (
     search,
     seo,
     sources,
+    stats,
 )
 
 
@@ -64,6 +65,7 @@ for router in (
     feeds.router,
     seo.router,
     sources.router,
+    stats.router,
     admin.router,
     guides.router,
 ):
