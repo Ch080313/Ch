@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ItemCard } from "@/components/item-card";
+import { getItems } from "@/lib/api";
+import { getSources } from "@/lib/sources";
+
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ page?: string }>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const { items } = await getSources();
+  const source = items.find((s) => s.id === id);
+  if (!source) return { title: "来源不存在" };
+  return {
+    title: `${source.name} · 收录内容`,
+    description: `${source.name}（${source.orgTypeLabel}）已收录 ${source.itemCount} 条校园信息，逐条保留原文链接。`,
+  };
+}
+
+export default async function SourceDetailPage({ params, searchParams }: Props) {
+  const { id } = await params;
+  const { page: pageRaw } = await searchParams;
+  const { items: sources } = await getSources();
+  const source = sources.find((s) => s.id === id);
+  if (!source) notFound();
+
+  const page = Math.max(1, Number(pageRaw ?? "1") || 1);
+  const result = await getItems({ source: id, page, pageSize: 10 });
+  const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
+
+  return (
+    <div className="container">
+      <div className="page-head">
+        <p className="page-sub">
+          <Link href="/sources">← 数据来源</Link>
+        </p>
+        <h1 className="page-title">{source.name}</h1>
+        <p className="page-sub">
+          {source.orgTypeLabel} · {source.platformLabel} ｜ 状态：{source.statusLabel} ｜
+          已收录 {result.total} 条
+        </p>
+      </div>
+
+      {result.items.length === 0 ? (
+        <div className="empty-state">
+          <p>这个来源暂时还没有已发布的内容。</p>
+          <p className="block-hint">
+            新来源会先进入草稿，人工抽查后才会公开；也可以先去
+            <Link href="/"> 首页</Link> 看看其他分类。
+          </p>
+        </div>
+      ) : (
+        <ul className="item-list">
+          {result.items.map((item) => (
+            <ItemCard key={item.id} item={item} query="" />
+          ))}
+        </ul>
+      )}
+
+      {totalPages > 1 && (
+        <nav className="pager" aria-label="分页">
+          {page > 1 && (
+            <Link className="page-btn" href={`/sources/${id}?page=${page - 1}`}>
+              上一页
+            </Link>
+          )}
+          <span className="page-now">
+            第 {page} / {totalPages} 页
+          </span>
+          {page < totalPages && (
+            <Link className="page-btn" href={`/sources/${id}?page=${page + 1}`}>
+              下一页
+            </Link>
+          )}
+        </nav>
+      )}
+    </div>
+  );
+}

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..db import related_repo
@@ -25,6 +25,7 @@ async def list_items(
     campus: CampusSlug | None = None,
     need_signup: bool | None = None,
     kind: str | None = Query(default=None, pattern="^(event|notice)$"),
+    source: str | None = Query(default=None, max_length=40, description="来源 id"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=50),
 ) -> SearchResult:
@@ -34,6 +35,7 @@ async def list_items(
         campus=campus,
         need_signup=need_signup,
         kind=kind,
+        source=source,
         page=page,
         page_size=page_size,
     )

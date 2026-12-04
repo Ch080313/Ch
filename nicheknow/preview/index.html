@@ -45,7 +45,7 @@
           <a href="#top" data-nav="home" aria-current="page">首页</a>
           <a href="#cats" data-nav="cats">活动</a>
           <a href="#list" data-nav="list">通知</a>
-          <a href="#list" data-nav="calendar" onclick="try{setSort('upcoming')}catch(e){}">日历</a>
+          <a href="#calendar" data-nav="calendar">日历</a>
           <a href="#guides" data-nav="guides">指南</a>
           <a href="#sources" data-nav="sources">来源</a>
           <a href="#" id="mine-link" data-nav="mine" onclick="showMine(); return false">我的</a>
@@ -96,7 +96,19 @@
         </div>
       </section>
 
-      <section class="section" id="list">
+      <section class="section" id="calendar">
+      <div class="section-head">
+        <h2>日历</h2>
+        <span class="section-note">点某一天，只看那天的安排</span>
+      </div>
+      <div class="cal-week">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <p class="cal-foot" id="cal-foot">演示数据为 2026 年 12 月。</p>
+    </section>
+
+    <section class="section" id="list">
         <div class="container">
           <div class="section-head">
             <h2 id="list-title">最新内容</h2>
@@ -295,11 +307,13 @@
       let catFilter = "";
       let lastRows = ITEMS;
       let lastQ = "";
+      let dayFilter = null; // 日历点选的日期（YYYY-MM-DD）
 
       function runSearch(value) {
         const q = (value ?? document.getElementById("q").value).trim();
         let rows = ITEMS;
         if (catFilter) rows = rows.filter((i) => i.cat === catFilter);
+      if (dayFilter) rows = rows.filter((i) => sameDay(itemMoment(i), dayFilter));
         if (q) {
           const n = q.toLowerCase();
           rows = rows.filter((i) =>
@@ -316,7 +330,61 @@
         renderItems(lastRows, q);
       }
 
-      // ---- 排序：与 /v1/search 的 sort 参数对齐（relevance / latest / upcoming）----
+  
+    // ---- 日历：按 2026 年 12 月渲染，点日期筛选列表 ----
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function dayKey(date) {
+      return date ? date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate()) : "";
+    }
+    function sameDay(date, key) { return Boolean(date) && dayKey(date) === key; }
+
+    function renderCalendar() {
+      const grid = document.getElementById("cal-grid");
+      const foot = document.getElementById("cal-foot");
+      if (!grid) return;
+      const year = 2026, month = 12;
+      const first = new Date(year, month - 1, 1);
+      const days = new Date(year, month, 0).getDate();
+      const lead = (first.getDay() + 6) % 7; // 周一为首列
+      const counts = {};
+      ITEMS.forEach((item) => {
+        const d = itemMoment(item);
+        if (!d) return;
+        const key = dayKey(d);
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      let html = "";
+      for (let i = 0; i < lead; i += 1) html += '<span class="cal-cell cal-empty"></span>';
+      for (let d = 1; d <= days; d += 1) {
+        const key = year + "-12-" + pad2(d);
+        const n = counts[key] || 0;
+        const on = dayFilter === key ? " data-on=\"true\"" : "";
+        html +=
+          '<button type="button" class="cal-cell' + (n ? " has-event" : "") + '"' + on +
+          ' data-day="' + key + '"' + (n ? "" : " disabled") + ">" +
+          '<span class="cal-day">' + d + "</span>" +
+          (n ? '<span class="cal-dot">' + n + "</span>" : "") +
+          "</button>";
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll("button[data-day]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.day;
+          dayFilter = dayFilter === key ? null : key;
+          renderCalendar();
+          runSearch("");
+          const list = document.getElementById("list");
+          if (list) list.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+      if (foot) {
+        foot.textContent = dayFilter
+          ? "正在看 " + dayFilter + "；再点一次取消。"
+          : "演示数据为 2026 年 12 月，有安排的日期带数字。";
+      }
+    }
+
+    // ---- 排序：与 /v1/search 的 sort 参数对齐（relevance / latest / upcoming）----
 
       let sortMode = "relevance";
 
@@ -811,6 +879,7 @@
       }
 
       renderCats();
+      renderCalendar();
       runSearch("");
       runGuideSearch("");
 
@@ -845,7 +914,7 @@
       a.addEventListener("click", function () { setActive(a.dataset.nav, true); });
     });
 
-    var map = { cats: "cats", list: "list", guides: "guides", sources: "sources" };
+    var map = { cats: "cats", calendar: "calendar", list: "list", guides: "guides", sources: "sources" };
     if ("IntersectionObserver" in window) {
       var observer = new IntersectionObserver(
         function (entries) {

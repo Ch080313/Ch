@@ -18,6 +18,7 @@ from .. import mock
 from ..schemas import CampusSlug, Category, CategorySlug, Item, SearchResult
 from ..services import search as memory_search
 from . import sql
+from .seed_data import ITEM_SOURCE
 from .seed_data import CATEGORIES_RAW
 
 logger = logging.getLogger(__name__)
@@ -97,6 +98,7 @@ async def list_items(
     campus: CampusSlug | None = None,
     need_signup: bool | None = None,
     kind: str | None = None,
+    source: str | None = None,
     page: int = 1,
     page_size: int = 10,
 ) -> SearchResult:
@@ -108,19 +110,31 @@ async def list_items(
             campus=campus,
             need_signup=need_signup,
             kind=kind,
+            source_id=source,
             limit=page_size,
             offset=offset,
         ),
     )
     if rows is None:
         return _mock_list(
-            category=category, campus=campus, need_signup=need_signup, kind=kind,
-            page=page, page_size=page_size,
+            category=category,
+            campus=campus,
+            need_signup=need_signup,
+            kind=kind,
+            source=source,
+            page=page,
+            page_size=page_size,
         )
 
     counted = await _fetch(
         session,
-        sql.count_items(category=category, campus=campus, need_signup=need_signup, kind=kind),
+        sql.count_items(
+            category=category,
+            campus=campus,
+            need_signup=need_signup,
+            kind=kind,
+            source_id=source,
+        ),
     )
     total = int(counted[0]["total"]) if counted else len(rows)
     return SearchResult(
@@ -261,12 +275,16 @@ def _mock_list(
     campus: CampusSlug | None,
     need_signup: bool | None,
     kind: str | None,
+    source: str | None,
     page: int,
     page_size: int,
 ) -> SearchResult:
     rows = memory_search.filter_items(
         category=category, campus=campus, need_signup=need_signup, kind=kind
     )
+    if source:
+        allowed = {item_id for item_id, src in ITEM_SOURCE.items() if src == source}
+        rows = [item for item in rows if item.id in allowed]
     rows.sort(key=lambda i: (i.starts_at or i.published_at).isoformat(), reverse=True)
     start = max(0, (page - 1) * page_size)
     return SearchResult(

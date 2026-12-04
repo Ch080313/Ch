@@ -23,14 +23,14 @@ OK = 0
 BAD = 0
 
 
-def check(label: str, condition: object) -> None:
+def check(label: str, condition: object, detail: str = "") -> None:
     global OK, BAD
     if condition:
         OK += 1
         print(f"  ok   {label}")
     else:
         BAD += 1
-        print(f"  FAIL {label}")
+        print(f"  FAIL {label}" + (f" — {detail}" if detail else ""))
 
 
 def section(title: str) -> None:
@@ -132,6 +132,44 @@ async def main() -> int:
     check("lib 有回落清单", "FALLBACK" in lib_src)
     check("导航含来源", 'href: "/sources"' in nav_src)
     check("样式含状态徽标", ".status-healthy" in css_src and ".source-row" in css_src)
+
+    section("7) 来源 → 条目")
+    api_dir = ROOT / "apps" / "api"
+    web_dir = ROOT / "apps" / "web"
+    repo_src = (api_dir / "app" / "db" / "repo.py").read_text(encoding="utf-8")
+    sql_src = (api_dir / "app" / "db" / "sql.py").read_text(encoding="utf-8")
+    router_src = (api_dir / "app" / "routers" / "items.py").read_text(encoding="utf-8")
+    detail_page = web_dir / "app" / "sources" / "[id]" / "page.tsx"
+    list_page = web_dir / "app" / "sources" / "page.tsx"
+    check("repo.list_items 支持 source", "source: str | None = None" in repo_src)
+    check("repo 把 source 传给 SQL", "source_id=source" in repo_src)
+    check("repo 回落按来源过滤", "ITEM_SOURCE" in repo_src and "source=source" in repo_src)
+    check("count_items 支持 source_id", "source_id: str | None = None" in sql_src)
+    check("/v1/items 有 source 参数", "source: str | None = Query" in router_src)
+    check("/v1/items 透传 source", "source=source" in router_src)
+    check("来源详情页存在", detail_page.exists())
+    detail_src = detail_page.read_text(encoding="utf-8") if detail_page.exists() else ""
+    check("详情页按来源取条目", "getItems({ source: id" in detail_src)
+    check("详情页有分页", "totalPages" in detail_src)
+    check("来源页计数可点", "`/sources/${source.id}`" in list_page.read_text(encoding="utf-8"))
+
+    from app.db import sql as dbsql
+    from app.db import schema as dbschema
+
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    for stmt in dbschema.statements():
+        conn.execute(stmt)
+    for _, insert, rows_fn in seed_rows.SEED_PLAN:
+        for row in rows_fn():
+            conn.execute(insert, row)
+    statements, params = dbsql.list_items(source_id="seu_jwc", limit=50, offset=0)
+    filtered = conn.execute(statements, params).fetchall()
+    everyone = conn.execute(*dbsql.list_items(limit=50, offset=0)).fetchall()
+    count_sql, count_params = dbsql.count_items(source_id="seu_jwc")
+    check("按来源过滤有结果", len(filtered) >= 1)
+    check("按来源过滤少于全量", len(filtered) < len(everyone), f"{len(filtered)} < {len(everyone)}")
+    check("计数与列表一致", conn.execute(count_sql, count_params).fetchone()["total"] == len(filtered))
 
     print(f"\n通过 {OK} 项，失败 {BAD} 项")
     return 0 if BAD == 0 else 1

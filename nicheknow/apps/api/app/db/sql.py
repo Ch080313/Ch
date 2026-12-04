@@ -86,11 +86,17 @@ def list_items(
     campus: str | None = None,
     need_signup: bool | None = None,
     kind: str | None = None,
+    source_id: str | None = None,
     limit: int = 10,
     offset: int = 0,
 ) -> tuple[str, dict[str, object]]:
     where, params = _where(
-        q=q, category=category, campus=campus, need_signup=need_signup, kind=kind
+        q=q,
+        category=category,
+        campus=campus,
+        need_signup=need_signup,
+        kind=kind,
+        source_id=source_id,
     )
     params["limit"] = max(1, min(limit, 100))
     params["offset"] = max(0, offset)
@@ -111,9 +117,15 @@ def count_items(
     campus: str | None = None,
     need_signup: bool | None = None,
     kind: str | None = None,
+    source_id: str | None = None,
 ) -> tuple[str, dict[str, object]]:
     where, params = _where(
-        q=q, category=category, campus=campus, need_signup=need_signup, kind=kind
+        q=q,
+        category=category,
+        campus=campus,
+        need_signup=need_signup,
+        kind=kind,
+        source_id=source_id,
     )
     return f"SELECT COUNT(*) AS total FROM items WHERE {where}", params
 

@@ -97,7 +97,9 @@ export default async function SourcesPage() {
                       {source.orgTypeLabel} · {source.platformLabel}
                     </span>
                   </div>
-                  <span className="source-count">{source.itemCount} 条</span>
+                  <Link className="source-count" href={`/sources/${source.id}`}>
+                    {source.itemCount} 条
+                  </Link>
                   <span className={`source-status status-${source.status}`} title={source.statusHint}>
                     {source.statusLabel}
                   </span>
