@@ -28,6 +28,7 @@ SCRIPTS = [
     "verify_related.py",
     "verify_stats.py",
     "verify_runs.py",
+    "verify_schedule.py",
     "verify_escalation.py",
     "verify_adapter.py",
     "verify_sources.py",

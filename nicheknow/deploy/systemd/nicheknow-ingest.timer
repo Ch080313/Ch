@@ -1,0 +1,16 @@
+[Unit]
+Description=nicheknow 每日三次采集（06:10 / 12:10 / 18:10）
+Documentation=https://github.com/Ch080313/Ch
+
+[Timer]
+# 一天三趟：早上看夜里发的，中午看上午发的，傍晚看下午发的
+OnCalendar=*-*-* 06,12,18:10:00
+# 机器重启过就补跑一次，别因为关机漏掉整段时间
+Persistent=true
+# 打散启动，避免三个来源同一秒请求同一台服务器
+RandomizedDelaySec=300
+AccuracySec=1min
+Unit=nicheknow-ingest.service
+
+[Install]
+WantedBy=timers.target

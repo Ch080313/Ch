@@ -93,6 +93,7 @@ python apps/api/tools/verify_appeal.py    # 61 项（理由校验 / 可申诉状
 python apps/api/tools/verify_health.py    # 78 项（分级阈值 / 状态判定 / 打分 / SQL 真执行 / 采集回写 / 接线）
 python apps/api/tools/verify_runs.py     # 39 项（三态判定 / ID 幂等 / 24h 窗口 / sqlite 落库 / 内存回落 / 接线）
 python apps/api/tools/verify_related.py   # 54 项（打分 / 理由 / 排序 / 三向推荐 / 回落 / 接线）
+python apps/api/tools/verify_schedule.py  # 35 项（unit 键值 / batch 覆盖 / 部分失败退出码 / 文档）
 python apps/api/tools/verify_escalation.py   # 51 项（时限四档 / 幂等 id / 审计 / 内存回落 / 接线）
 python apps/api/tools/verify_adapter.py      # 41 项（双来源夹具解析 / 日期推断 / 策略过滤 / 入库链路；--live 联网 45 项）
 python apps/api/tools/run_verifies.py     # 一次跑完上面全部（每个脚本独立子进程）
@@ -199,6 +200,7 @@ pnpm lint && pnpm typecheck
 - - 第 20 步（搜索按来源）：`/v1/search?source=` 与 `/search?source=`，引擎在候选集阶段收紧，`searchMock` 同步；`verify_sources.py` 55 项。
 - 第 21 步（数据看板）：`/stats` + `GET /v1/stats`，只算 published，7 天窗口；前端 `demoStats()` 回落；`verify_stats.py` 41 项。
 - 第 22 步（采集运行记录）：`crawl_runs` 表（迁移 `0009_runs`）+ `app/services/runs.py`（`run_status/run_id/duration_ms/summarize` 纯函数）+ `app/db/run_repo.py`（sqlite / SQLAlchemy / 内存三态）+ 采集 CLI 每轮落库 + `GET /v1/admin/runs` + 后台「最近采集」表；`verify_runs.py` 39 项。
+- 第 23 步（定时采集）：deploy/systemd/nicheknow-ingest.service|.timer（oneshot + 06/12/18:10 + Persistent + 随机延迟）+ pp/ingest/batch.py（逐来源、单源失败不阻断）+ erify_schedule.py 35 项；不引入 Celery/APScheduler。
 下一步候选：官网适配器（60 个来源的真实抓取）、只读看板页、订阅邮件（需成本，暂缓）。
 - 文档状态：PRD **v1.1**（吸收评审，见其第 0 章）、TECH_DESIGN 已对齐 v1.1、AGENT.md 本节同步。
 - 阻塞项：**机构公众号白名单**（首批 15 个校级 + 25 个院级/社团）尚未确定；公众号内容获取方式（合规 RSS / 授权转载 / 人工录入）需与校方确认。

@@ -1,0 +1,25 @@
+[Unit]
+Description=nicheknow 采集：按来源批量抓取东南大学各官网
+Documentation=https://github.com/Ch080313/Ch
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=nicheknow
+Group=nicheknow
+WorkingDirectory=/opt/nicheknow/apps/api
+Environment=PYTHONUNBUFFERED=1
+Environment=DATABASE_URL=postgresql+asyncpg://nicheknow@127.0.0.1/nicheknow
+ExecStart=/opt/nicheknow/.venv/bin/python -m app.ingest.batch --limit 5
+# 单次运行上限，防止某个站点挂住拖死整轮
+TimeoutStartSec=15min
+# 不重试：失败原因已写进 crawl_runs，重试交给下一次 timer
+Restart=no
+
+# 收紧权限：只需要读代码 + 连本机数据库
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/nicheknow

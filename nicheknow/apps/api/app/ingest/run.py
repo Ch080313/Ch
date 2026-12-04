@@ -199,8 +199,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
-        print(f"读到 {len(raws)} 篇，入库 {len(rows)} 条（发布 {len(report.accepted)}，草稿 {len(report.drafts)}），"
-              f"去重 {len(report.duplicates)}，拒绝 {len(report.rejected)}")
+        verb = "解析" if args.dry_run else "入库"
+        tail = "，dry-run 未写库" if args.dry_run else ""
+        print(f"读到 {len(raws)} 篇，{verb} {len(rows)} 条（发布 {len(report.accepted)}，草稿 {len(report.drafts)}），"
+              f"去重 {len(report.duplicates)}，拒绝 {len(report.rejected)}{tail}")
         for item_id in report.accepted:
             row = next(r for r in rows if r["id"] == item_id)
             print(f"  ✓ {row['category']:<12} {row['kind']:<7} {row['title'][:36]}")
