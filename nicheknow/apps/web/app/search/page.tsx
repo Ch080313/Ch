@@ -15,8 +15,21 @@ type Params = {
   category?: string;
   campus?: string;
   signup?: string;
+  sort?: string;
   page?: string;
 };
+
+const SORTS = [
+  { key: "relevance", label: "相关度" },
+  { key: "latest", label: "最新发布" },
+  { key: "upcoming", label: "即将开始" },
+] as const;
+
+type SortKey = (typeof SORTS)[number]["key"];
+
+function readSort(value: string | undefined): SortKey {
+  return SORTS.some((s) => s.key === value) ? (value as SortKey) : "relevance";
+}
 
 function chipHref(params: Params, patch: Partial<Params>): string {
   const next = { ...params, ...patch, page: undefined };
@@ -42,9 +55,10 @@ export default async function SearchPage({
     ? (sp.campus as CampusSlug)
     : undefined;
   const needSignup = sp.signup === "1";
+  const sort = readSort(sp.sort);
   const page = Math.max(1, Number(sp.page ?? "1") || 1);
 
-  const result = await search(q, { category, campus, needSignup, page, pageSize: 10 });
+  const result = await search(q, { category, campus, needSignup, page, pageSize: 10, sort });
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
   // 后端返回的命中词（含同义扩展）与原始查询一起做高亮
   const highlightQuery = [q, ...(result.terms ?? [])].filter(Boolean).join(" ");
@@ -102,6 +116,23 @@ export default async function SearchPage({
         >
           仅需报名
         </Link>
+      </div>
+
+      <div className="filters">
+        <span className="label">排序</span>
+        {SORTS.map((s) => (
+          <Link
+            key={s.key}
+            className="chip"
+            data-on={sort === s.key}
+            href={chipHref(sp, { sort: s.key === "relevance" ? undefined : s.key })}
+          >
+            {s.label}
+          </Link>
+        ))}
+        <span className="hint">
+          {sort === "upcoming" ? "只看还没开始的活动与通知，按开始时间正序" : ""}
+        </span>
       </div>
 
       <div className="result-head">

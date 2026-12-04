@@ -81,7 +81,7 @@ python -m app.worker --db dev.db --once          # 已验证
 # 离线自检（不需要任何第三方依赖，改数据层/采集/搜索/个人向接口/日历后必跑）
 python apps/api/tools/verify_db.py        # 30 项
 python apps/api/tools/verify_ingest.py    # 41 项
-python apps/api/tools/verify_search.py    # 96 项
+python apps/api/tools/verify_search.py    # 107 项（含排序）
 python apps/api/tools/verify_user.py      # 31 项（匿名身份 + 收藏/订阅/举报 + 内存回落）
 python apps/api/tools/verify_calendar.py  # 94 项（ICS 转义/折叠/时区 + 日历 SQL + 提醒去重 + notifications 表）
 python apps/api/tools/verify_vi.py        # 30 项（校徽组件 / 图标 / PWA 清单 / 品牌色）
@@ -190,7 +190,8 @@ pnpm lint && pnpm typecheck
 - 已完成（第 12 步，来源健康度）：`app/services/health.py`（纯函数：A/B/C 级分别 3/7/14 天无成功即 stale，连续失败 3 次 failing、5 次自动暂停）、`app/db/health_sql.py` + `health_repo.py`（`TOUCH_SUCCESS` 清零失败、`TOUCH_FAILURE` 累加并在阈值处停用，DB / 内存双实现）、`sources` 表新增 `last_ok_at/last_tried_at/last_error/consecutive_failures/last_item_count`（迁移 `0008_source_health`）、采集 CLI 每轮回写（整批被拒才算失败）、`/v1/admin/sources` + `/stats` + `/{id}/active`、`/admin` 页面「来源健康度」表格；`tools/verify_health.py` 78 项全过。
 - 已完成（第 13 步，相关推荐）：`app/services/related.py`（纯函数：同类目 3 / 共同标签 2 封顶 6 / 标题二元组 0.5 封顶 2 / 同校区 1 / 同来源 0.5，分数 > 0 才返回并附理由）、`app/db/related_repo.py`（顶层不 import SQLAlchemy，`session=None` 走种子数据）、`/v1/items/{id}/related`、`/v1/items/{id}/guides`、`/v1/guides/{slug}/related`、条目详情与指南详情新增相关区块；`tools/verify_related.py` 54 项全过。
 - 已完成（第 14 步，申诉时限与自动升级）：`app/services/escalation.py`（纯函数：24h 临近 / 48h 超时 / 72h 升级，级别由时间算出、不落库不改状态）、`app/db/escalation_repo.py`（SQL / 内存双实现，审计 id `esc-` + sha1 保证幂等）、`python -m app.escalate --once`、`POST /v1/admin/appeals/escalate`、后台每条申诉显示 `age_hours` / `sla_level` 徽标、`/appeals/stats` 加 `overdue_appeals`；`tools/verify_escalation.py` 51 项全过。
-- 下一步候选：官网适配器（60 个来源的真实抓取）、预览补相关推荐与后台区块、申报/看板类只读页。
+- 已完成（第 15 步，搜索排序）：`app/search/engine.py` 新增 `SORTS=("relevance","latest","upcoming")`、`_reorder()`（打分后、分页前重排）、`browse(sort=...)` 同样生效；`/v1/search?sort=` 用 `Literal` 校验；`/search` 页三枚排序 chip 并保留 `?sort=` 链接；`searchMock` 同步支持；`verify_search.py` 107 项。
+- 下一步候选：官网适配器（60 个来源的真实抓取）、预览补区块、只读看板页。
 - 文档状态：PRD **v1.1**（吸收评审，见其第 0 章）、TECH_DESIGN 已对齐 v1.1、AGENT.md 本节同步。
 - 阻塞项：**机构公众号白名单**（首批 15 个校级 + 25 个院级/社团）尚未确定；公众号内容获取方式（合规 RSS / 授权转载 / 人工录入）需与校方确认。
 - 下一步：**零成本功能**优先——官网适配器、来源健康度看板、指南互链；Meilisearch 与邮件推送因需要付费服务器/发信额度，暂缓（用户 m02333：能用零成本方式替代就替代，否则跳过）。

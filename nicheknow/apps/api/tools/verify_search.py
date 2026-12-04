@@ -183,6 +183,41 @@ def main() -> int:
     check(engine.search("九聋湖").suggestion == "九龙湖", "错别字建议 九聋湖→九龙湖")
     check(engine.search("jiangzuo").terms and "讲座" in engine.search("jiangzuo").terms, "拼音查询高亮还原成中文")
 
+    # 8.7) 结果排序
+    from app.search.engine import SORTS, _moment
+
+    check(SORTS == ("relevance", "latest", "upcoming"), "排序模式齐全")
+
+    latest = engine.search("讲座", sort="latest")
+    stamps = [_moment(i) for i in latest.items]
+    check(latest.total > 0 and stamps == sorted(stamps, reverse=True), "sort=latest 按时间倒序")
+
+    upcoming = engine.search("讲座", sort="upcoming")
+    now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+    check(upcoming.total > 0, "sort=upcoming 有结果")
+    check(all(_moment(i) >= now for i in upcoming.items), "sort=upcoming 只留未开始")
+    up_stamps = [_moment(i) for i in upcoming.items]
+    check(up_stamps == sorted(up_stamps), "sort=upcoming 按开始时间正序")
+
+    rel = engine.search("讲座")
+    check([i.id for i in rel.items] != [i.id for i in latest.items] or rel.total <= 1, "相关度与最新是两种顺序")
+
+    browse_latest = engine.browse(sort="latest")
+    check(browse_latest.total > 0, "空查询 + sort=latest 走浏览分支")
+
+    try:
+        engine.search("讲座", sort="bogus")
+        check(False, "非法排序抛错")
+    except ValueError:
+        check(True, "非法排序抛错")
+
+    router_src = (ROOT / "app" / "routers" / "search.py").read_text(encoding="utf-8")
+    check('"latest"' in router_src and '"upcoming"' in router_src, "路由暴露 sort 取值")
+    page_src = (ROOT.parent / "web" / "app" / "search" / "page.tsx").read_text(encoding="utf-8")
+    check("最新发布" in page_src and "即将开始" in page_src, "搜索页有排序 chips")
+    api_src = (ROOT.parent / "web" / "lib" / "api.ts").read_text(encoding="utf-8")
+    check('qs.set("sort"' in api_src, "前端请求带 sort")
+
     # 9) 延迟 P95
     timings: list[float] = []
     for _ in range(200):

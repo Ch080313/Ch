@@ -38,6 +38,9 @@ SINGLE_WEIGHT = 0.35
 
 W_REL, W_FRESH, W_AUTH, W_COMPLETE = 0.55, 0.20, 0.15, 0.10
 
+# 结果排序模式：相关度（默认）/ 最新发布 / 即将开始（仅未发生的活动与通知，按开始时间正序）
+SORTS = ("relevance", "latest", "upcoming")
+
 CATEGORY_NAMES: dict[str, str] = {
     "arts": "文体活动",
     "recruitment": "社团招新",
@@ -178,10 +181,20 @@ class SearchEngine:
         need_signup: bool | None = None,
         page: int = 1,
         page_size: int = 10,
+        sort: str = "relevance",
     ) -> SearchResult:
         started = time.perf_counter()
+        if sort not in SORTS:
+            raise ValueError(f"未知排序：{sort}（可选 {', '.join(SORTS)}）")
         if not query.strip():
-            return self.browse(category=category, campus=campus, need_signup=need_signup, page=page, page_size=page_size)
+            return self.browse(
+                category=category,
+                campus=campus,
+                need_signup=need_signup,
+                page=page,
+                page_size=page_size,
+                sort=sort,
+            )
 
         u = self.understand(query, category=category, campus=campus, need_signup=need_signup)
         keyword_hits = self.lexical.score(u.weighted_terms, limit=RECALL_LIMIT)
@@ -235,6 +248,7 @@ class SearchEngine:
             )
             ranked.append((score, idx))
         ranked.sort(key=lambda pair: (pair[0], _recency_key(self.items[pair[1]])), reverse=True)
+        ranked = self._reorder(ranked, sort)
 
         total = len(ranked)
         start = max(0, (page - 1) * page_size)
@@ -253,8 +267,17 @@ class SearchEngine:
             suggestion=suggestion,
         )
 
-    def browse(
-        self,
+    def _reorder(self, ranked: list[tuple[float, int]], sort: str) -> list[tuple[float, int]]:
+        """按用户选择的排序方式重排给定候选；分页在重排之后做，保证「最新」是真最新。"""
+        if sort == "latest":
+            return sorted(ranked, key=lambda pair: _recency_key(self.items[pair[1]]), reverse=True)
+        if sort == "upcoming":
+            now = datetime.now(timezone.utc)
+            future = [pair for pair in ranked if _moment(self.items[pair[1]]) >= now]
+            return sorted(future, key=lambda pair: _moment(self.items[pair[1]]))
+        return ranked
+
+    def browse(        self,
         *,
         category: CategorySlug | None = None,
         campus: CampusSlug | None = None,
@@ -262,6 +285,7 @@ class SearchEngine:
         kind: str | None = None,
         page: int = 1,
         page_size: int = 10,
+        sort: str = "relevance",
     ) -> SearchResult:
         started = time.perf_counter()
         rows = [
@@ -272,7 +296,14 @@ class SearchEngine:
             and (need_signup is None or item.need_signup is need_signup)
             and (kind not in ("event", "notice") or item.kind == kind)
         ]
-        rows.sort(key=lambda i: _recency_key(self.items[i]), reverse=True)
+        if sort == "upcoming":
+            now = datetime.now(timezone.utc)
+            rows = [i for i in rows if _moment(self.items[i]) >= now]
+            rows.sort(key=lambda i: _moment(self.items[i]))
+        elif sort == "latest":
+            rows.sort(key=lambda i: _recency_key(self.items[i]), reverse=True)
+        else:
+            rows.sort(key=lambda i: _recency_key(self.items[i]), reverse=True)
         start = max(0, (page - 1) * page_size)
         return SearchResult(
             items=[self.items[i] for i in rows[start : start + page_size]],

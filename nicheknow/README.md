@@ -82,7 +82,7 @@ docker compose up --build
 | GET | `/v1/categories` | 12 类及各类条目数 |
 | GET | `/v1/items?category=&campus=&need_signup=&page=&page_size=` | 列表、筛选、分页 |
 | GET | `/v1/items/{id}` | 详情，未找到返回 404 |
-| GET | `/v1/search?q=&category=&campus=&need_signup=&page=` | 关键词检索，返回 `highlight.title/summary`、`terms`（高亮词）与 `suggestion`（零结果兜底） |
+| GET | `/v1/search?q=&category=&campus=&need_signup=&sort=&page=` | 关键词检索，返回 `highlight.title/summary`、`terms`（高亮词）与 `suggestion`（零结果兜底）；`sort` 取 `relevance`（默认）/ `latest` / `upcoming` |
 | GET | `/v1/suggest?q=&limit=` | 搜索下拉建议，返回 `suggestions[{text,kind,count}]`；`q` 为空时给热词 |
 | GET | `/v1/me` | 当前访客的收藏 / 订阅 / 反馈条数（需 `X-Client-Id` 头） |
 | GET / PUT / DELETE | `/v1/me/favorites[/{item_id}]` | 收藏列表、收藏（幂等）、取消收藏 |
@@ -416,4 +416,31 @@ python tools/verify_related.py   # 54 项：标签/打分/理由/排序/排除/�
 ```bash
 cd apps/api
 python tools/verify_escalation.py   # 51 项：解析/时长/四档/幂等 id/SQL 真执行/内存回落/接线
+```
+
+## 19. 搜索排序（第 15 步）
+
+「搜索要好」不只是排得准，还要能按场景换一种看法：找**这周有什么**要按时间正序看，
+回看**最近发了什么**要按发布时间倒序，而默认那一屏应该是相关度。
+
+| 取值 | 含义 | 排法 |
+|---|---|---|
+| `relevance`（默认） | 相关度 | `0.55·rel + 0.20·fresh + 0.15·auth + 0.10·complete` |
+| `latest` | 最新发布 | 按 `starts_at`（无则 `published_at`）倒序 |
+| `upcoming` | 即将开始 | **只要还没开始的**，按 `starts_at` 正序；纯通知不出现 |
+
+实现要点：
+
+- 排序发生在**打分之后、分页之前**（`SearchEngine._reorder`），否则「最新」第一页可能不是真最新；
+- `upcoming` 是过滤而不是排序：用 `datetime.now(timezone.utc)` 判断，演示数据里 12 月的活动都能命中；
+- 空关键词也走同一套（`browse(sort=...)`），所以「分类 → 即将开始」是一条可用路径；
+- 非法取值在路由层被 `Literal` 拦成 422，引擎层再抛 `ValueError` 兜底（自检直接调引擎）；
+- 前端 `/search` 用 `?sort=` 保留可分享链接，chip 以 `data-on` 高亮；`searchMock` 同样支持，
+  断网演示时切换排序也会真的变序。
+
+### 自检
+
+```bash
+cd apps/api
+python tools/verify_search.py   # 107 项（其中 8.7 节 11 项专测排序）
 ```

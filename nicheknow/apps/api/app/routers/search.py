@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,6 +26,9 @@ async def search(
     need_signup: bool | None = None,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=50),
+    sort: Literal["relevance", "latest", "upcoming"] = Query(
+        default="relevance", description="relevance 相关度 / latest 最新 / upcoming 即将开始"
+    ),
 ) -> SearchResult:
     items = await repo.pool(session)
     engine = get_engine(items)
@@ -36,6 +39,7 @@ async def search(
         need_signup=need_signup,
         page=page,
         page_size=page_size,
+        sort=sort,
     )
 
 

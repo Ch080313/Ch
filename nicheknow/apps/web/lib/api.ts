@@ -30,6 +30,8 @@ export interface ListQuery {
   needSignup?: boolean;
   page?: number;
   pageSize?: number;
+  /** 相关度（默认）/ 最新发布 / 即将开始 */
+  sort?: "relevance" | "latest" | "upcoming";
 }
 
 type RawRecord = Record<string, unknown>;
@@ -116,7 +118,25 @@ export function searchMock(q: string, query: ListQuery = {}): SearchResult {
   const needle = q.trim().toLowerCase();
 
   if (!needle) {
-    return { ...listMock(query), tookMs: 0 };
+    const browsed = listMock({ ...query, page: 1, pageSize: 100 });
+    let rows = browsed.items;
+    if (query.sort === "upcoming") {
+      rows = rows
+        .filter((i) => Boolean(i.startsAt))
+        .sort((a, b) => a.startsAt!.localeCompare(b.startsAt!));
+    } else if (query.sort === "latest") {
+      rows = [...rows].sort(byRecency);
+    }
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 10;
+    return {
+      ...browsed,
+      items: rows.slice((page - 1) * pageSize, page * pageSize),
+      total: rows.length,
+      page,
+      pageSize,
+      tookMs: 0,
+    };
   }
 
   const scored = base.items
@@ -136,7 +156,13 @@ export function searchMock(q: string, query: ListQuery = {}): SearchResult {
       return { item, score };
     })
     .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score || byRecency(a.item, b.item));
+    .sort((a, b) => b.score - a.score || byRecency(a.item, b.item))
+    .filter((x) => (query.sort === "upcoming" ? Boolean(x.item.startsAt) : true))
+    .sort((a, b) => {
+      if (query.sort === "latest") return byRecency(a.item, b.item);
+      if (query.sort === "upcoming") return a.item.startsAt!.localeCompare(b.item.startsAt!);
+      return 0;
+    });
 
   const page = query.page ?? 1;
   const pageSize = query.pageSize ?? 10;
@@ -157,6 +183,7 @@ export async function search(q: string, query: ListQuery = {}): Promise<SearchRe
   if (query.category) qs.set("category", query.category);
   if (query.campus) qs.set("campus", query.campus);
   if (query.needSignup) qs.set("need_signup", "true");
+  if (query.sort && query.sort !== "relevance") qs.set("sort", query.sort);
   qs.set("page", String(query.page ?? 1));
   qs.set("page_size", String(query.pageSize ?? 10));
   const raw = await safeGet<RawRecord | null>(`/v1/search?${qs.toString()}`, () => null);
