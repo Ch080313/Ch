@@ -39,6 +39,7 @@ def present_guide(raw: dict) -> Guide:
     data["category_name"] = CATEGORY_NAMES.get(str(data.get("category") or ""), "")
     data["campus_name"] = CAMPUS_NAMES.get(str(data.get("campus") or ""), "")
     data["summary"] = svc.summary(data)
+    data["faq"] = svc.faq_of(data)
     return Guide(**data)
 
 

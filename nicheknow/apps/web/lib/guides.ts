@@ -5,6 +5,11 @@ import { normalizeItem, type RelatedEntry } from "./api";
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 const TIMEOUT_MS = 1500;
 
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
 export interface Guide {
   id: string;
   slug: string;
@@ -22,6 +27,7 @@ export interface Guide {
   materials: string[];
   steps: string[];
   keywords: string[];
+  faq?: FaqItem[];
   url: string | null;
   summary: string;
   updatedAt: string;
@@ -77,6 +83,9 @@ export function normalizeGuide(raw: Raw): Guide {
     fee: str(raw.fee),
     materials: lines(raw.materials),
     steps: lines(raw.steps),
+    faq: Array.isArray(raw.faq)
+      ? (raw.faq as Array<Record<string, unknown>>).map((f) => ({ q: str(f.q), a: str(f.a) })).filter((f) => f.q && f.a)
+      : [],
     keywords: Array.isArray(raw.keywords) ? raw.keywords.map(String) : str(raw.keywords).split(/\s+/).filter(Boolean),
     url: (raw.url ?? null) as string | null,
     summary: str(raw.summary),

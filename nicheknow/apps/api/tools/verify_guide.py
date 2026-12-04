@@ -122,7 +122,7 @@ def main() -> int:
             id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, dept TEXT NOT NULL,
             category TEXT, campus TEXT, venue TEXT NOT NULL DEFAULT '', hours TEXT NOT NULL DEFAULT '',
             phone TEXT NOT NULL DEFAULT '', duration TEXT NOT NULL DEFAULT '', fee TEXT NOT NULL DEFAULT '',
-            materials TEXT NOT NULL DEFAULT '', steps TEXT NOT NULL DEFAULT '', keywords TEXT NOT NULL DEFAULT '',
+            materials TEXT NOT NULL DEFAULT '', steps TEXT NOT NULL DEFAULT '', keywords TEXT NOT NULL DEFAULT '', faq TEXT NOT NULL DEFAULT '',
             url TEXT, status TEXT NOT NULL DEFAULT 'published', updated_at TEXT,
             created_at TEXT NOT NULL DEFAULT '2026-12-01T00:00:00+08:00'
         );
@@ -198,6 +198,50 @@ def main() -> int:
     check("勾选存本地", "nk:guide:" in preview)
     check("展开样式", ".guide-detail" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
     check("预览校验覆盖展开", "toggleGuide" in (ROOT / "apps/api/tools/check_preview_js.py").read_text(encoding="utf-8"))
+
+
+    print("\n12) 常见问题（FAQ）")
+    from app.db import guide_seed as gseed
+    from app.db import seed_rows as srows
+    from app.db import schema as gschema
+
+    API = ROOT / "apps" / "api"
+    WEB = ROOT / "apps" / "web"
+
+    parsed = svc.faq_of({"faq": "问题一::回答一\n问题二::回答二"})
+    check("解析两条 FAQ", len(parsed) == 2)
+    check("问题与回答分开", parsed[0] == {"q": "问题一", "a": "回答一"})
+    check("缺分隔符的行跳过", svc.faq_of({"faq": "没有分隔符\n问题::回答"}) == [{"q": "问题", "a": "回答"}])
+    check("空值返回空列表", svc.faq_of({}) == [])
+
+    missing = [g["slug"] for g in gseed.GUIDES_RAW if not gseed.FAQ_RAW.get(g["slug"])]
+    check("十条指南都有 FAQ", not missing, ",".join(missing))
+    flat = [row for rows in gseed.FAQ_RAW.values() for row in rows]
+    check("每问都有回答", all(q.strip() and a.strip() for q, a in flat))
+    check("问题都以问号结尾", all(q.strip().endswith(("？", "?")) for q, a in flat))
+    check("回答不超过 120 字", all(len(a) <= 120 for q, a in flat))
+
+    rows_by_slug = {r["slug"]: r for r in srows.guide_rows()}
+    check("落库用 :: 拼接", "::" in rows_by_slug["student-card-reissue"]["faq"])
+    check("落库条数与种子一致",
+          rows_by_slug["student-card-reissue"]["faq"].count("::") == len(gseed.FAQ_RAW["student-card-reissue"]))
+
+    stmts = gschema.statements()
+    check("schema 含 faq 列", any("faq" in s and "guides" in s for s in stmts))
+    check("列清单含 faq", "keywords, faq, url" in (API / "app/db/guide_sql.py").read_text(encoding="utf-8"))
+    check("插入语句含 faq", ":faq" in (API / "app/db/seed_rows.py").read_text(encoding="utf-8"))
+    check("模型含 FaqItem", "class FaqItem" in (API / "app/schemas.py").read_text(encoding="utf-8"))
+    check("路由填充 faq", 'data["faq"] = svc.faq_of(data)' in (API / "app/routers/guides.py").read_text(encoding="utf-8"))
+
+    page = (WEB / "app/guides/[slug]/page.tsx").read_text(encoding="utf-8")
+    check("详情页渲染常见问题", 'aria-label="常见问题"' in page and "faq-item" in page)
+    check("详情页有 FAQPage 结构化数据", '"@type": "FAQPage"' in page)
+    check("前端类型含 faq", "faq?: FaqItem[]" in (WEB / "lib/guides.ts").read_text(encoding="utf-8"))
+    check("样式含 faq", ".faq-item" in (WEB / "app/globals.css").read_text(encoding="utf-8"))
+
+    preview = (ROOT / "preview/index.html").read_text(encoding="utf-8")
+    check("预览含 GUIDE_FAQ", "GUIDE_FAQ" in preview and "faqBlock" in preview)
+    check("预览 FAQ 有转义", "escapeHtml(row[0])" in preview)
 
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:

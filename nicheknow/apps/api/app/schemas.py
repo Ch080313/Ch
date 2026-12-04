@@ -253,6 +253,13 @@ class AdminStats(BaseModel):
 
 # ---------------------------------------------------------------- 办事指南
 
+class FaqItem(BaseModel):
+    """一条常见问题：q 是提问，a 是一句话能说清的回答。"""
+
+    q: str = ""
+    a: str = ""
+
+
 class Guide(BaseModel):
     """办事指南：去哪办、带什么、几步、多久、多少钱。"""
 
@@ -270,6 +277,7 @@ class Guide(BaseModel):
     materials: list[str] = []
     steps: list[str] = []
     keywords: list[str] = []
+    faq: list[FaqItem] = []
     url: str | None = None
     status: str = "published"
     updated_at: str | None = None

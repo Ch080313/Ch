@@ -4,7 +4,7 @@ from __future__ import annotations
 
 GUIDE_COLUMNS = (
     "id, slug, title, dept, category, campus, venue, hours, phone, duration, fee, "
-    "materials, steps, keywords, url, status, updated_at"
+    "materials, steps, keywords, faq, url, status, updated_at"
 )
 
 LIST_SQL = f"""

@@ -32,6 +32,7 @@ export default async function GuidePage({ params }: Props) {
 
   // 办这件事之前，通常还要看一眼相关的通知与活动（如选课、缴费截止日）
   const related = await getRelatedItemsForGuide(guide.slug, 4);
+  const faq = guide.faq ?? [];
 
   const facts: Array<[string, string]> = [
     ["办理单位", guide.dept],
@@ -85,6 +86,19 @@ export default async function GuidePage({ params }: Props) {
           </ol>
         </section>
 
+        {faq.length > 0 && (
+          <section className="guide-section" aria-label="常见问题">
+            <h2>常见问题</h2>
+            <div className="faq-list">
+              {faq.map((item) => (
+                <details className="faq-item" key={item.q}>
+                  <summary className="faq-q">{item.q}</summary>
+                  <p className="faq-a">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
         <section className="guide-section" aria-label="提醒">
           <h2>提醒</h2>
           <ul className="guide-tips">
@@ -105,6 +119,23 @@ export default async function GuidePage({ params }: Props) {
         </section>
       </div>
 
+
+      {faq.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: faq.map((item) => ({
+                "@type": "Question",
+                name: item.q,
+                acceptedAnswer: { "@type": "Answer", text: item.a },
+              })),
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       {related.length > 0 && (
         <section className="related" aria-label="相关通知与活动">
           <div className="section-head">

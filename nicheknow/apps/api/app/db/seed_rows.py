@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .guide_seed import GUIDES_RAW
+from .guide_seed import FAQ_RAW, GUIDES_RAW
 from .seed_data import CATEGORIES_RAW, EVENTS_RAW, ITEM_SOURCE, ITEMS_RAW, SOURCES_RAW
 
 INSERT_CATEGORY = """
@@ -166,11 +166,11 @@ def event_rows() -> list[dict[str, Any]]:
 INSERT_GUIDE = """
 INSERT INTO guides (
     id, slug, title, dept, category, campus, venue, hours, phone,
-    duration, fee, materials, steps, keywords, url, status, updated_at
+    duration, fee, materials, steps, keywords, faq, url, status, updated_at
 )
 VALUES (
     :id, :slug, :title, :dept, :category, :campus, :venue, :hours, :phone,
-    :duration, :fee, :materials, :steps, :keywords, :url, 'published', :updated_at
+    :duration, :fee, :materials, :steps, :keywords, :faq, :url, 'published', :updated_at
 )
 ON CONFLICT (id) DO UPDATE SET
     slug = excluded.slug,
@@ -186,6 +186,7 @@ ON CONFLICT (id) DO UPDATE SET
     materials = excluded.materials,
     steps = excluded.steps,
     keywords = excluded.keywords,
+    faq = excluded.faq,
     url = excluded.url,
     status = excluded.status,
     updated_at = excluded.updated_at
@@ -200,6 +201,7 @@ def guide_rows() -> list[dict[str, Any]]:
             "materials": "\n".join(guide["materials"]),
             "steps": "\n".join(guide["steps"]),
             "keywords": " ".join(guide["keywords"]),
+            "faq": "\n".join(f"{q}::{a}" for q, a in FAQ_RAW.get(guide["slug"], [])),
         }
         for guide in GUIDES_RAW
     ]

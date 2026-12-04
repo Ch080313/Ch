@@ -174,7 +174,7 @@ CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs (created_at DESC);
 
 
 -- 办事指南（第 10 步）：服务向内容，没有时间与报名，只有「去哪办、带什么、几步」
--- materials / steps / keywords 存换行分隔文本（可移植 SQL 不依赖 JSON 类型），仓库层 split
+-- materials / steps / keywords / faq 存换行分隔文本（faq 一行一条，格式「问题::回答」）（可移植 SQL 不依赖 JSON 类型），仓库层 split
 CREATE TABLE IF NOT EXISTS guides (
     id         TEXT PRIMARY KEY,
     slug       TEXT NOT NULL UNIQUE,
@@ -190,6 +190,7 @@ CREATE TABLE IF NOT EXISTS guides (
     materials  TEXT NOT NULL DEFAULT '',
     steps      TEXT NOT NULL DEFAULT '',
     keywords   TEXT NOT NULL DEFAULT '',
+    faq        TEXT NOT NULL DEFAULT '',
     url        TEXT,
     status     TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('published', 'draft', 'archived')),
     updated_at TEXT,

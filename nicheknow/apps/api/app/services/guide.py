@@ -134,3 +134,24 @@ def validate(guide: dict[str, Any]) -> list[str]:
     if not str(guide.get("hours") or "").strip():
         problems.append("缺少办理时间")
     return problems
+
+def faq_of(guide: dict[str, Any]) -> list[dict[str, str]]:
+    """把「问题::回答」逐行文本解析成结构化 FAQ。
+
+    容错：没有分隔符的行直接跳过——宁可少显示一条，也不把回答当问题抛出去。
+    """
+    value = guide.get("faq")
+    if isinstance(value, list):
+        lines = [str(v) for v in value]
+    else:
+        lines = [line for line in str(value or "").splitlines() if line.strip()]
+    out: list[dict[str, str]] = []
+    for line in lines:
+        if "::" not in line:
+            continue
+        question, answer = line.split("::", 1)
+        question = question.strip()
+        answer = answer.strip()
+        if question and answer:
+            out.append({"q": question, "a": answer})
+    return out

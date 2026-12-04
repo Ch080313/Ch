@@ -2160,6 +2160,51 @@ mark.hl {
 }
 .week-fact:focus-visible { outline: 2px solid #b8860b; outline-offset: 3px; }
 
+/* ---------- 指南常见问题 ---------- */
+
+.faq-list {
+  display: grid;
+  gap: 8px;
+}
+
+.faq-item {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  padding: 0 14px;
+}
+
+.faq-q {
+  cursor: pointer;
+  padding: 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--green-900);
+  list-style: none;
+}
+
+.faq-q::-webkit-details-marker {
+  display: none;
+}
+
+.faq-q::after {
+  content: "+";
+  float: right;
+  color: var(--gold-500);
+  font-weight: 400;
+}
+
+.faq-item[open] .faq-q::after {
+  content: "−";
+}
+
+.faq-a {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink-700);
+}
+
     </style>
     <style>
       .preview-bar {
@@ -2968,7 +3013,51 @@ mark.hl {
         if (box) box.innerHTML = guideHtml(guideBySlug(slug));
       }
 
-      function guideHtml(g) {
+      // 常见问题：只放「看通知也看不出来、但一定会问」的那几条
+    const GUIDE_FAQ = {
+      "student-card": [
+        ["学生证丢了要先挂失吗？", "要。先在自助终端或网上办事大厅挂失，挂失满 24 小时后才能补办，否则旧证仍可能被使用。"],
+        ["补办期间怎么进图书馆？", "凭校园卡或身份证在入口登记，说明学生证补办中即可。"],
+      ],
+      "dorm-repair": [
+        ["报修后多久有人来？", "一般 1–2 个工作日；漏水、断电等紧急项当天处理，报修时勾「紧急」即可。"],
+        ["维修要收费吗？", "自然损坏免费；人为损坏按学校标准收材料费，师傅会先告知。"],
+      ],
+      "transcript": [
+        ["英文成绩单要另外申请吗？", "要。中文与英文是两份文件，需分别提交，可以同时办。"],
+        ["能让人代取吗？", "可以，代取人带本人身份证和你的手写委托书即可。"],
+      ],
+      "medical": [
+        ["校外看病能报吗？", "急诊和校医院转诊的费用可报；自行去非定点医院一般不予报销。"],
+        ["多久能到账？", "材料齐全后一般 15 个工作日内到账，打到校园卡关联的银行卡。"],
+      ],
+      "counseling": [
+        ["咨询会被记入档案吗？", "不会。咨询记录单独保存，不进入学籍档案，也不通知院系。"],
+        ["可以匿名预约吗？", "预约需实名（用于排班），但咨询内容对第三方保密。"],
+      ],
+    };
+
+    function faqBlock(g) {
+      const rows = GUIDE_FAQ[g.slug];
+      if (!rows || !rows.length) return "";
+      return (
+        '<h3 class="guide-detail-title">常见问题</h3>' +
+        '<div class="faq-list">' +
+        rows
+          .map(
+            (row) =>
+              '<details class="faq-item"><summary class="faq-q">' +
+              escapeHtml(row[0]) +
+              '</summary><p class="faq-a">' +
+              escapeHtml(row[1]) +
+              "</p></details>",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+
+    function guideHtml(g) {
         if (!g) return "";
         const done = guideChecks(g.slug);
         const got = g.materials.filter((_, index) => done[index]).length;
@@ -2991,6 +3080,7 @@ mark.hl {
                 .join("")}
             </ul>
             <p class="checklist-hint">勾选只存在这台设备的浏览器里，不会上传。</p>
+            ${faqBlock(g)}
             <h3 class="guide-detail-title">怎么办</h3>
             <ol class="guide-steps">
               ${g.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}
