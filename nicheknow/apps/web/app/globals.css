@@ -841,6 +841,28 @@ mark.hl {
   color: #b8c7be;
 }
 
+.cal-dots {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.cal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green-500, #4a9a6c);
+}
+
+.cal-cell.has-event .cal-day {
+  color: var(--green-900, #0b3b26);
+  font-weight: 600;
+}
+
+.cal-cell[data-on="true"] .cal-dot {
+  background: var(--gold-500, #d29a1f);
+}
+
 .cal-cell .d {
   font-variant-numeric: tabular-nums;
   font-size: 12.5px;

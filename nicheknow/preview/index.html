@@ -505,11 +505,12 @@
         const key = year + "-12-" + pad2(d);
         const n = counts[key] || 0;
         const on = dayFilter === key ? " data-on=\"true\"" : "";
+        // 数量用「点」表示：数字紧贴日期会看成 12，点上更不容易误读
+        const dots = n ? '<span class="cal-dots" aria-hidden="true">' + "<i class=\"cal-dot\"></i>".repeat(Math.min(n, 3)) + "</span>" : "";
         html +=
           '<button type="button" class="cal-cell' + (n ? " has-event" : "") + '"' + on +
-          ' data-day="' + key + '"' + (n ? "" : " disabled") + ">" +
-          '<span class="cal-day">' + d + "</span>" +
-          (n ? '<span class="cal-dot">' + n + "</span>" : "") +
+          ' data-day="' + key + '" title="' + d + " 日 · " + n + ' 条安排"' + (n ? "" : " disabled") + ">" +
+          '<span class="cal-day">' + d + "</span>" + dots +
           "</button>";
       }
       grid.innerHTML = html;
@@ -526,7 +527,7 @@
       if (foot) {
         foot.textContent = dayFilter
           ? "正在看 " + dayFilter + "；再点一次取消。"
-          : "演示数据为 2026 年 12 月，有安排的日期带数字。";
+          : "演示数据为 2026 年 12 月；日期下方的点表示当天有安排（最多显示 3 个，悬停看数量）。";
       }
     }
 
