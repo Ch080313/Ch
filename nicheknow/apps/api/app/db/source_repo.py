@@ -8,10 +8,32 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any
 
 from ..db.seed_data import ITEMS_RAW, ITEM_SOURCE, SOURCES_RAW
 from ..services import health
+
+TZ = timezone(timedelta(hours=8))
+
+RUN_STATUS_LABEL = {"ok": "入库 {n} 条", "empty": "无新条目", "failed": "抓取失败"}
+
+
+def run_label(at: Any, status: Any, inserted: Any) -> str:
+    """把最近一次采集压成一句人话；没有记录就返回空串（页面上不硬凑）。"""
+    if not at:
+        return ""
+    try:
+        moment = datetime.fromisoformat(str(at))
+    except ValueError:
+        return ""
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=TZ)
+    stamp = moment.astimezone(TZ).strftime("%m-%d %H:%M")
+    pattern = RUN_STATUS_LABEL.get(str(status or ""))
+    if pattern is None:
+        return stamp
+    return f"{stamp} · " + pattern.format(n=int(inserted or 0))
 
 if TYPE_CHECKING:  # pragma: no cover
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -70,6 +92,9 @@ def _seed_rows() -> list[dict[str, Any]]:
                 "consecutive_failures": 0,
                 "item_count": counts.get(source_id, 0),
                 "sort_order": int(raw.get("sort_order") or 0),
+                "last_run_at": None,
+                "last_run_status": "",
+                "last_run_inserted": 0,
             }
         )
     return rows
@@ -105,6 +130,11 @@ def present(row: dict[str, Any]) -> dict[str, Any]:
         "last_ok_at": row.get("last_ok_at") or "",
         "score": int(card.get("score") or 0),
         "sort_order": int(row.get("sort_order") or 0),
+        "last_run_at": str(row.get("last_run_at") or ""),
+        "last_run_status": str(row.get("last_run_status") or ""),
+        "last_run_label": run_label(
+            row.get("last_run_at"), row.get("last_run_status"), row.get("last_run_inserted")
+        ),
     }
 
 

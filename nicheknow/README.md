@@ -765,3 +765,20 @@ python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首�
 静态预览同步实现：`emptyState(q)` 输出同样三块，并**顺手补上 `escapeHtml`**——之前预览里 `renderGuideHints`/指南卡片调用了它但从没定义，浏览器里会抛 `ReferenceError` 导致指南区空白（`node --check` 只查语法，发现不了）。这是本轮最值钱的一处修复。
 
 自检：`python apps/api/tools/verify_search.py`（126 项，新增 10 项）；`check_preview_js.py` 的内联脚本 34916 字符、`node --check` OK。
+
+## 35. 来源页显示「最近一次采集」（第 33 步）
+
+`/sources` 原来只有「最近成功：2026-12-04」——它由 `sources.last_ok_at` 推出来，回答不了「昨天到底跑没跑」。
+
+这一轮把 `crawl_runs` 接进公开来源页：
+
+- **一个相关子查询，三列**：`LAST_RUN_AT` / `LAST_RUN_STATUS` / `LAST_RUN_INSERTED` 都是
+  `(SELECT ... FROM crawl_runs r WHERE r.source_id = s.id ORDER BY r.started_at DESC LIMIT 1)`。
+  用相关子查询而不是 `LEFT JOIN LATERAL`，是因为同一句 SQL 要能在 sqlite（离线自检）和 PostgreSQL（生产）上原样跑。
+- **转成一句人话**：`run_label()` 输出 `12-04 06:10 · 入库 3 条` / `12-04 06:10 · 无新条目` / `12-04 06:10 · 抓取失败`；没有记录返回空串，页面直接不渲染那一行——不写「从未采集」这种让人以为坏了的话。
+- **公开页仍然不给错误原文**：只给状态词，`error` 列（可能含内部地址、堆栈）留在后台。
+- 详情页同步显示：`最近成功：2026-12-04 ｜ 最近采集：12-04 06:10 · 入库 3 条`。
+
+没有数据库时（演示模式）`last_run_label` 为空，页面退化成只有「最近成功：尚未」，不会出现假数据。
+
+自检：`python apps/api/tools/verify_sources.py`（77 项，新增 13 项），其中包含一次真实的 sqlite 执行（建表 → 灌种子 → 插一条 `crawl_runs` → 跑 `PUBLIC_LIST_SQL` → 断言标签为「12-04 06:10 · 入库 3 条」）。

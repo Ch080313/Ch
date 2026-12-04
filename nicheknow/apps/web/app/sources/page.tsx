@@ -104,6 +104,9 @@ export default async function SourcesPage() {
                     {source.statusLabel}
                   </span>
                   <span className="source-time">最近成功：{formatOkAt(source.lastOkAt)}</span>
+                  {source.lastRunLabel ? (
+                    <span className="source-time">最近采集：{source.lastRunLabel}</span>
+                  ) : null}
                 </li>
               ))}
             </ul>

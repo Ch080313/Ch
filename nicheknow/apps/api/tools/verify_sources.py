@@ -220,6 +220,28 @@ async def main() -> int:
     check("详情页链到来源页", "`/sources/${item.sourceId}`" in page_src)
     check("样式有 .source-link", ".source-link" in css_src)
 
+    print("9) 最近一次采集（crawl_runs → 公开来源页）")
+    sources_page = (ROOT / "apps/web/app/sources/page.tsx").read_text(encoding="utf-8")
+    sources_detail = (ROOT / "apps/web/app/sources/[id]/page.tsx").read_text(encoding="utf-8")
+    sources_ts = (ROOT / "apps/web/lib/sources.ts").read_text(encoding="utf-8")
+    check("SQL 统计最近采集时间", "crawl_runs" in source_sql.PUBLIC_LIST_SQL and "last_run_at" in source_sql.PUBLIC_LIST_SQL)
+    check("SQL 统计采集结果", "last_run_status" in source_sql.PUBLIC_LIST_SQL and "last_run_inserted" in source_sql.PUBLIC_LIST_SQL)
+    check("卡片带 last_run_label", "last_run_label" in source_repo.present(cards[0]))
+    check(
+        "入库成功转人话",
+        source_repo.run_label("2026-12-04T06:10:00+08:00", "ok", 3) == "12-04 06:10 · 入库 3 条",
+        source_repo.run_label("2026-12-04T06:10:00+08:00", "ok", 3),
+    )
+    check("无新条目", source_repo.run_label("2026-12-04T06:10:00+08:00", "empty", 0).endswith("无新条目"))
+    check("失败", source_repo.run_label("2026-12-04T06:10:00+08:00", "failed", 0).endswith("抓取失败"))
+    check("没有记录返回空串", source_repo.run_label(None, "ok", 1) == "")
+    check("脏时间不抛异常", source_repo.run_label("not-a-date", "ok", 1) == "")
+    check("无时区按 +08:00", source_repo.run_label("2026-12-04T06:10:00", "ok", 1) == "12-04 06:10 · 入库 1 条")
+    check("来源列表显示采集时间", "最近采集：{source.lastRunLabel}" in sources_page)
+    check("来源详情也显示", "最近采集：${source.lastRunLabel}" in sources_detail)
+    check("前端类型带 lastRunLabel", "lastRunLabel: string;" in sources_ts)
+    check("归一化读取 last_run_label", "raw.last_run_label" in sources_ts)
+
     print(f"\n通过 {OK} 项，失败 {BAD} 项")
     return 0 if BAD == 0 else 1
 

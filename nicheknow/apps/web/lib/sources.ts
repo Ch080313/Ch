@@ -13,6 +13,7 @@ export interface SourceCard {
   statusLabel: string;
   statusHint: string;
   lastOkAt: string;
+  lastRunLabel: string;
   score: number;
 }
 
@@ -51,6 +52,7 @@ const FALLBACK: SourceCard[] = [
     statusLabel: "待首次抓取",
     statusHint: "还需要在本机跑一次采集",
     lastOkAt: "",
+    lastRunLabel: "",
     score: 0,
   },
   {
@@ -65,6 +67,7 @@ const FALLBACK: SourceCard[] = [
     statusLabel: "待首次抓取",
     statusHint: "还需要在本机跑一次采集",
     lastOkAt: "",
+    lastRunLabel: "",
     score: 0,
   },
   {
@@ -79,6 +82,7 @@ const FALLBACK: SourceCard[] = [
     statusLabel: "待首次抓取",
     statusHint: "还需要在本机跑一次采集",
     lastOkAt: "",
+    lastRunLabel: "",
     score: 0,
   },
 ];
@@ -95,6 +99,7 @@ const normalize = (raw: Raw): SourceCard => ({
   statusLabel: str(raw.status_label, "待首次抓取"),
   statusHint: str(raw.status_hint),
   lastOkAt: str(raw.last_ok_at),
+  lastRunLabel: str(raw.last_run_label),
   score: num(raw.score),
 });
 

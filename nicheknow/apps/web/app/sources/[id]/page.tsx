@@ -44,6 +44,10 @@ export default async function SourceDetailPage({ params, searchParams }: Props) 
           已收录 {result.total} 条 ｜{" "}
           <Link href={`/search?source=${id}`}>在搜索中查看</Link>
         </p>
+        <p className="page-sub">
+          最近成功：{source.lastOkAt ? source.lastOkAt.slice(0, 10) : "尚未"}
+          {source.lastRunLabel ? ` ｜ 最近采集：${source.lastRunLabel}` : ""}
+        </p>
       </div>
 
       {result.items.length === 0 ? (

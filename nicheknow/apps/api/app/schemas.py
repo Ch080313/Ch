@@ -408,6 +408,9 @@ class SourceCard(BaseModel):
     status_label: str = ""
     status_hint: str = ""
     last_ok_at: str = ""
+    last_run_at: str = ""
+    last_run_status: str = ""
+    last_run_label: str = ""
     score: int = 0
     sort_order: int = 0
 
