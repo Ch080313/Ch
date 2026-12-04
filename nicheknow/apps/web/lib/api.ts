@@ -58,6 +58,7 @@ export function normalizeItem(raw: RawRecord): Item {
     needSignup: Boolean(raw.need_signup ?? raw.needSignup),
     signupUrl: (raw.signup_url ?? raw.signupUrl ?? null) as string | null,
     sourceName: asString(raw.source_name ?? raw.sourceName),
+    sourceId: asString(raw.source_id ?? raw.sourceId),
     sourceUrl: asString(raw.source_url ?? raw.sourceUrl),
     isOfficial: Boolean(raw.is_official ?? raw.isOfficial ?? true),
     tags: Array.isArray(raw.tags) ? (raw.tags as string[]) : [],

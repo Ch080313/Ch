@@ -706,3 +706,14 @@ python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首�
 - 预览页同款 `#week-facts`，用演示时钟 `2026-12-04 09:00` 现算，保证离线也能看到非零数字。
 
 自检：`python apps/api/tools/verify_stats.py`（52 项，含本周条 11 项）。
+
+## 31. 条目详情回链来源（第 29 步）
+
+详情页原来只写「来源：东南大学教务处」这行字——知道是谁发的，但没法顺藤摸瓜看「这个来源还收录了什么」。
+
+- 数据：`Item` 增加 `source_id: str = ""`（`app/schemas.py`）；`item_sources` 的映射在种子与采集时都会写 `items.source_id`，`repo.row_to_item` 用 `_source_id(row)` 读取，**缺列时回落空串**（旧行/内存字典不会因此 500）。
+- 演示数据：`app/mock.py` 用 `ITEM_SOURCE` 把 id 补上，离线模式也能点。
+- 前端：`packages/shared` 的 `Item.sourceId?` 可选；`lib/api.ts` 归一化 `source_id → sourceId`；详情页「来源」这一行在有 id 时渲染成 `/sources/{id}` 链接（绿色虚线下划线），没有就退回纯文本。
+- 预览页没有来源映射，本轮不动（避免把「主办单位」当来源）。
+
+自检：`python apps/api/tools/verify_sources.py`（64 项，含本节 9 项）。

@@ -54,6 +54,14 @@ def _tags(value: Any) -> list[str]:
     return [part for part in str(value).split(",") if part]
 
 
+def _source_id(row: Mapping[str, Any]) -> str:
+    """来源 id 可能缺席（旧行/内存字典），缺席时不影响 Item 构建。"""
+    try:
+        return str(row["source_id"] or "")
+    except (KeyError, IndexError):
+        return ""
+
+
 def row_to_item(row: Mapping[str, Any]) -> Item:
     return Item(
         id=row["id"],
@@ -71,6 +79,7 @@ def row_to_item(row: Mapping[str, Any]) -> Item:
         signup_url=row["signup_url"],
         source_name=row["source_name"] or "",
         source_url=row["source_url"] or "",
+        source_id=_source_id(row),
         is_official=bool(row["is_official"]),
         tags=_tags(row["tags"]),
     )

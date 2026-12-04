@@ -201,6 +201,25 @@ async def main() -> int:
     check("浏览也按来源", browsed.total >= 1 and all(i.source_name == "东南大学教务处" for i in browsed.items))
 
 
+    print("8) 条目带来源 id（详情页可跳回来源）")
+    schema_src = (ROOT / "apps/api/app/schemas.py").read_text(encoding="utf-8")
+    repo_src = (ROOT / "apps/api/app/db/repo.py").read_text(encoding="utf-8")
+    mock_src = (ROOT / "apps/api/app/mock.py").read_text(encoding="utf-8")
+    shared_src = (ROOT / "packages/shared/src/index.ts").read_text(encoding="utf-8")
+    webapi_src = (ROOT / "apps/web/lib/api.ts").read_text(encoding="utf-8")
+    page_src = (ROOT / "apps/web/app/item/[id]/page.tsx").read_text(encoding="utf-8")
+    seed_src = (ROOT / "apps/api/app/db/seed_rows.py").read_text(encoding="utf-8")
+    css_src = (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8")
+    check("Item 有 source_id", 'source_id: str = ""' in schema_src)
+    check("row_to_item 填 source_id", "_source_id(row)" in repo_src)
+    check("缺列时安全回落", "def _source_id(" in repo_src and "KeyError" in repo_src)
+    check("mock 用 ITEM_SOURCE 填", "ITEM_SOURCE.get" in mock_src)
+    check("种子条目带 source_id", "ITEM_SOURCE" in seed_src)
+    check("shared Item 有 sourceId", "sourceId?: string" in shared_src)
+    check("api.ts 归一化 source_id", "raw.source_id" in webapi_src)
+    check("详情页链到来源页", "`/sources/${item.sourceId}`" in page_src)
+    check("样式有 .source-link", ".source-link" in css_src)
+
     print(f"\n通过 {OK} 项，失败 {BAD} 项")
     return 0 if BAD == 0 else 1
 

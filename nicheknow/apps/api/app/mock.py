@@ -6,10 +6,12 @@
 
 from __future__ import annotations
 
-from .db.seed_data import ITEMS_RAW
+from .db.seed_data import ITEM_SOURCE, ITEMS_RAW
 from .schemas import Item
 
-ITEMS: list[Item] = [Item(**row) for row in ITEMS_RAW]
+ITEMS: list[Item] = [
+    Item(**{**row, "source_id": ITEM_SOURCE.get(row["id"], "")}) for row in ITEMS_RAW
+]
 BY_ID: dict[str, Item] = {item.id: item for item in ITEMS}
 
 assert len(ITEMS) == len(ITEMS_RAW), "演示数据存在重复 id"

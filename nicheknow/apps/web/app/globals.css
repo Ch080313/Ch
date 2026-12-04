@@ -2018,3 +2018,12 @@ mark.hl {
     margin-left: 0;
   }
 }
+
+/* 详情页「来源」链接：点进去看该来源收录了什么 */
+.source-link {
+  color: var(--green-700, #0b5d3b);
+  border-bottom: 1px dashed rgba(11, 93, 59, 0.45);
+}
+.source-link:hover {
+  border-bottom-style: solid;
+}

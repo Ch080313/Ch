@@ -117,7 +117,16 @@ export default async function ItemPage({ params }: Props) {
           <Row label="地点">{item.venue}</Row>
           <Row label="主办 / 发布单位">{item.organizer}</Row>
           <Row label="校区">{campusName(item.campus)}</Row>
-          <Row label="来源">{item.sourceName}</Row>
+          <Row label="来源">
+            {item.sourceId ? (
+              <Link className="source-link" href={`/sources/${item.sourceId}`}>
+                {item.sourceName}
+                <span aria-hidden="true"> →</span>
+              </Link>
+            ) : (
+              item.sourceName
+            )}
+          </Row>
           <Row label="标签">{item.tags.join(" · ")}</Row>
         </dl>
 

@@ -47,6 +47,7 @@ class Item(BaseModel):
     signup_url: str | None = None
     source_name: str
     source_url: str
+    source_id: str = ""
     is_official: bool = True
     tags: list[str] = []
 

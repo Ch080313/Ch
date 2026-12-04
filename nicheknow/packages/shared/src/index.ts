@@ -81,6 +81,8 @@ export interface Item {
   signupUrl?: string;
   sourceName: string;
   sourceUrl: string;
+  /** 来源 id（对应 /sources/[id]）；演示数据可能为空 */
+  sourceId?: string;
   isOfficial: boolean;
   tags: string[];
 }
