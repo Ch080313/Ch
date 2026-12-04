@@ -87,6 +87,21 @@
         </div>
       </section>
 
+      <section class="week-band" aria-label="本周概览">
+        <div class="container week-inner">
+          <span class="week-label">本周</span>
+          <ul class="week-facts" id="week-facts">
+            <li><strong>—</strong> 条新增</li>
+            <li><strong>—</strong> 场活动即将开始</li>
+          </ul>
+          <span class="week-links">
+            <a href="#calendar">看日历</a>
+            <a href="#stats">数据看板</a>
+          </span>
+          <span class="week-demo">演示数据</span>
+        </div>
+      </section>
+
       <section class="section" id="cats">
         <div class="container">
           <div class="section-head">
@@ -285,6 +300,25 @@
       var foot = document.getElementById("stat-foot");
       if (foot) foot.textContent = "口径：只统计已发布内容；演示页为 14 条样例数据，正式站数字来自数据库。";
     }
+
+    function renderWeek() {
+        var box = document.getElementById("week-facts");
+        if (!box) return;
+        var now = new Date(2026, 11, 4, 9, 0);
+        var weekAgo = new Date(now.getTime() - 7 * 24 * 3600 * 1000);
+        var pub = ITEMS.filter(function (i) { return i.status !== "hidden"; });
+        var fresh = pub.filter(function (i) {
+          var m = itemMoment(i);
+          return m && m >= weekAgo && m <= now;
+        });
+        var soon = pub.filter(function (i) {
+          var m = itemMoment(i);
+          return i.kind === "event" && m && m >= now;
+        });
+        box.innerHTML =
+          "<li><strong>" + fresh.length + "</strong> 条新增</li>" +
+          "<li><strong>" + soon.length + "</strong> 场活动即将开始</li>";
+      }
 
     function renderCats() {
         const counts = {};
@@ -959,6 +993,7 @@
         document.getElementById("list").scrollIntoView({ behavior: "smooth" });
       }
 
+      renderWeek();
       renderStats();
       renderCats();
       renderCalendar();

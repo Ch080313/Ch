@@ -1963,6 +1963,70 @@ mark.hl {
 .guide-hit:hover { border-color: var(--gold-400, #e8b23a); }
 .guide-hit small { color: var(--ink-500, #5b6b62); font-size: 11px; }
 
+/* ---- 本周概览条（首页） ---- */
+.week-band {
+  background: linear-gradient(180deg, #fdf6e4 0%, #fbf3dd 100%);
+  border-top: 1px solid rgba(232, 178, 58, 0.35);
+  border-bottom: 1px solid rgba(232, 178, 58, 0.35);
+}
+.week-inner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.week-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #8a6410;
+  background: #f6e3b4;
+  border-radius: 4px;
+  padding: 4px 9px;
+}
+.week-facts {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: #4a4433;
+}
+.week-facts strong {
+  font-size: 16px;
+  color: #7a5a0c;
+  margin-right: 2px;
+}
+.week-links {
+  margin-left: auto;
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+}
+.week-links a {
+  color: var(--green-700, #0b5d3b);
+  border-bottom: 1px dashed rgba(11, 93, 59, 0.4);
+}
+.week-links a:hover {
+  border-bottom-style: solid;
+}
+.week-demo {
+  font-size: 11.5px;
+  color: #8a6410;
+  border: 1px solid rgba(232, 178, 58, 0.5);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+@media (max-width: 640px) {
+  .week-links {
+    margin-left: 0;
+  }
+}
+
     </style>
     <style>
       .preview-bar {
@@ -2042,6 +2106,21 @@ mark.hl {
             <a href="#" onclick="quick('社团'); return false">社团招新</a>
             <a href="#" onclick="quick('简历'); return false">简历</a>
           </div>
+        </div>
+      </section>
+
+      <section class="week-band" aria-label="本周概览">
+        <div class="container week-inner">
+          <span class="week-label">本周</span>
+          <ul class="week-facts" id="week-facts">
+            <li><strong>—</strong> 条新增</li>
+            <li><strong>—</strong> 场活动即将开始</li>
+          </ul>
+          <span class="week-links">
+            <a href="#calendar">看日历</a>
+            <a href="#stats">数据看板</a>
+          </span>
+          <span class="week-demo">演示数据</span>
         </div>
       </section>
 
@@ -2243,6 +2322,25 @@ mark.hl {
       var foot = document.getElementById("stat-foot");
       if (foot) foot.textContent = "口径：只统计已发布内容；演示页为 14 条样例数据，正式站数字来自数据库。";
     }
+
+    function renderWeek() {
+        var box = document.getElementById("week-facts");
+        if (!box) return;
+        var now = new Date(2026, 11, 4, 9, 0);
+        var weekAgo = new Date(now.getTime() - 7 * 24 * 3600 * 1000);
+        var pub = ITEMS.filter(function (i) { return i.status !== "hidden"; });
+        var fresh = pub.filter(function (i) {
+          var m = itemMoment(i);
+          return m && m >= weekAgo && m <= now;
+        });
+        var soon = pub.filter(function (i) {
+          var m = itemMoment(i);
+          return i.kind === "event" && m && m >= now;
+        });
+        box.innerHTML =
+          "<li><strong>" + fresh.length + "</strong> 条新增</li>" +
+          "<li><strong>" + soon.length + "</strong> 场活动即将开始</li>";
+      }
 
     function renderCats() {
         const counts = {};
@@ -2917,6 +3015,7 @@ mark.hl {
         document.getElementById("list").scrollIntoView({ behavior: "smooth" });
       }
 
+      renderWeek();
       renderStats();
       renderCats();
       renderCalendar();

@@ -3,13 +3,15 @@ import { CATEGORIES } from "@nicheknow/shared";
 import { SearchBox } from "@/components/search-box";
 import { ItemCard } from "@/components/item-card";
 import { getCategoryCounts, getItems } from "@/lib/api";
+import { getStats } from "@/lib/stats";
 
 const HOT = ["讲座", "奖学金", "选课", "校车", "社团招新", "简历"];
 
 export default async function HomePage() {
-  const [counts, all] = await Promise.all([
+  const [counts, all, stats] = await Promise.all([
     getCategoryCounts(),
     getItems({ pageSize: 60 }),
+    getStats(),
   ]);
 
   const events = all.items.filter((i) => i.kind === "event").slice(0, 4);
@@ -38,6 +40,29 @@ export default async function HomePage() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="week-band" aria-label="本周概览">
+        <div className="container week-inner">
+          <span className="week-label">本周</span>
+          <ul className="week-facts">
+            <li>
+              <strong>{stats.thisWeek.newItems}</strong> 条新增
+            </li>
+            <li>
+              <strong>{stats.thisWeek.upcomingEvents}</strong> 场活动即将开始
+            </li>
+            <li>
+              <strong>{CATEGORIES.length}</strong> 个分类 ·{" "}
+              <strong>{stats.totals.sourcesWithItems}</strong> 个来源有内容
+            </li>
+          </ul>
+          <span className="week-links">
+            <Link href="/calendar">看日历</Link>
+            <Link href="/stats">数据看板</Link>
+          </span>
+          {stats.demo ? <span className="week-demo">演示数据</span> : null}
         </div>
       </section>
 

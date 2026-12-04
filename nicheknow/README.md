@@ -690,3 +690,19 @@ python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首�
 - `/v1/robots.txt` 无需改动：它只声明 `Sitemap:` 指向这份文件。
 
 自检：`python tools/verify_seo.py` 54 项（新增 9 项：指南全收录、用 slug、无重复链接、权重、lastmod、缺 slug 跳过、不传 guides 时不出现、路由接线）。
+
+## 30. 首页「本周」条（第 28 步）
+
+首页第二屏给一条横向概览，回答「最近有什么新的」——不用先点进看板。
+
+| 指标 | 来源 | 口径 |
+|---|---|---|
+| 条新增 | `stats.thisWeek.newItems` | `published_at` 落在最近 7 天 |
+| 场活动即将开始 | `stats.thisWeek.upcomingEvents` | `starts_at ∈ [now, now+7d]` 的 event |
+| 个来源有内容 | `stats.totals.sourcesWithItems` | 至少一条已发布条目的来源 |
+
+- 数据来自 `GET /v1/stats`（与 `/stats` 页同一接口，不新增后端）；接口不可用时 `getStats()` 回落到 `demoStats()`，条上标「演示数据」。
+- 两个出口：「看日历」`/calendar`、「数据看板」`/stats`——条本身不是链接，避免整块可点造成的误触。
+- 预览页同款 `#week-facts`，用演示时钟 `2026-12-04 09:00` 现算，保证离线也能看到非零数字。
+
+自检：`python apps/api/tools/verify_stats.py`（52 项，含本周条 11 项）。
