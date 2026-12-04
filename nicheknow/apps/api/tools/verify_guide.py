@@ -173,6 +173,20 @@ def main() -> int:
     check("预览格局：section 都在 main 内", preview.index("</main>") > preview.index('id="sources"'))
     check("每个 section 都有容器", preview.count('class="section"') <= preview.count('class="container"'))
 
+    print("10) 材料清单可勾选")
+    web = ROOT / "apps/web"
+    checklist = (web / "components" / "guide-checklist.tsx").read_text(encoding="utf-8")
+    detail = (web / "app/guides/[slug]/page.tsx").read_text(encoding="utf-8")
+    css = (web / "app/globals.css").read_text(encoding="utf-8")
+    check("勾选组件存在", "export function GuideChecklist" in checklist)
+    check("组件是客户端组件", '"use client"' in checklist)
+    check("勾选只存本地", "nk:guide:" in checklist and "localStorage" in checklist)
+    check("无障碍标签", "aria-label={`已备" in checklist)
+    check("全部备齐有提示", "都齐了，可以出发" in checklist)
+    check("指南页使用组件", "GuideChecklist slug={guide.slug}" in detail)
+    check("不再手写材料列表", "guide-materials" not in detail)
+    check("勾选样式存在", ".checklist-item label" in css and ".checklist-done" in css)
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")

@@ -181,6 +181,7 @@ pnpm lint && pnpm typecheck
 - 第 32 步：零结果兜底（热词 / 可能相关的指南 / 分类），并补上预览页缺失的 `escapeHtml`。
 - 第 33 步：公开来源页显示最近一次采集（crawl_runs 相关子查询 → 「12-04 06:10 · 入库 3 条」）。
 - 第 34 步：演示模式下来源页也有「最近采集」（`run_repo.latest_by_source()` 供种子行使用，不伪造 `last_ok_at`）。
+- 第 35 步：办事材料清单可勾选（`guide-checklist.tsx`，只存 localStorage）。
 下一步对应的候选（未开始）：官网适配器覆盖更多院系、订阅邮件（需成本，暂缓）。
 - 第 18 步已完成：公开来源页 `/sources` + `GET /v1/sources`（14 来源，状态与后台同源）。
 

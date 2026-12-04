@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GuideChecklist } from "@/components/guide-checklist";
 import { notFound } from "next/navigation";
 import { categoryBySlug, formatDate, SITE_DOMAIN } from "@nicheknow/shared";
 import { getGuide, getRelatedItemsForGuide } from "@/lib/guides";
@@ -66,11 +67,7 @@ export default async function GuidePage({ params }: Props) {
         <section className="guide-section" aria-label="需要带什么">
           <h2>需要带什么</h2>
           {guide.materials.length > 0 ? (
-            <ul className="guide-materials">
-              {guide.materials.map((material) => (
-                <li key={material}>{material}</li>
-              ))}
-            </ul>
+            <GuideChecklist slug={guide.slug} materials={guide.materials} />
           ) : (
             <p className="guide-muted">没有特别要求，带上校园卡即可。</p>
           )}
