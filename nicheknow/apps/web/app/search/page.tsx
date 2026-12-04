@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CAMPUSES, CATEGORIES, type CampusSlug, type CategorySlug } from "@nicheknow/shared";
+import {
+  CAMPUSES,
+  CATEGORIES,
+  HOT_SEARCHES,
+  type CampusSlug,
+  type CategorySlug,
+} from "@nicheknow/shared";
 import { SearchBox } from "@/components/search-box";
 import { ItemCard } from "@/components/item-card";
 import { search } from "@/lib/api";
+import { getGuides } from "@/lib/guides";
 
 export const metadata: Metadata = {
   title: "搜索",
@@ -65,6 +72,10 @@ export default async function SearchPage({
   // 后端返回的命中词（含同义扩展）与原始查询一起做高亮
   const highlightQuery = [q, ...(result.terms ?? [])].filter(Boolean).join(" ");
   const suggestion = result.suggestion ?? null;
+  // 零结果时才有必要多拉一次指南：既省一次请求，也避免正常搜索被它拖慢
+  const rescued = result.items.length === 0 ? await getGuides({ pageSize: 3 }) : [];
+  const hotWords = HOT_SEARCHES.filter((word) => word !== q).slice(0, 6);
+  const nearby = CATEGORIES.filter((c) => c.slug !== category).slice(0, 8);
 
   return (
     <div className="container">
@@ -176,11 +187,60 @@ export default async function SearchPage({
               </Link>
             </p>
           ) : null}
-          可以试试更换关键词、去掉筛选条件，或
-          <Link href="/about#takedown" style={{ color: "var(--green-700)" }}>
-            告诉我们你缺什么
-          </Link>
-          。
+
+          <div className="rescue">
+            <div className="rescue-block">
+              <span className="rescue-title">换个说法试试</span>
+              <span className="rescue-chips">
+                {hotWords.map((word) => (
+                  <Link
+                    key={word}
+                    className="chip"
+                    href={chipHref(sp, { q: word, page: undefined })}
+                  >
+                    {word}
+                  </Link>
+                ))}
+              </span>
+            </div>
+
+            {rescued.length > 0 && (
+              <div className="rescue-block">
+                <span className="rescue-title">也许你要办的是</span>
+                <span className="rescue-chips">
+                  {rescued.map((g) => (
+                    <Link key={g.id} className="guide-hit" href={`/guides/${g.slug}`}>
+                      {g.title}
+                      <small>{g.dept}</small>
+                    </Link>
+                  ))}
+                </span>
+              </div>
+            )}
+
+            <div className="rescue-block">
+              <span className="rescue-title">或者按分类翻</span>
+              <span className="rescue-chips">
+                {nearby.map((c) => (
+                  <Link
+                    key={c.slug}
+                    className="chip"
+                    href={chipHref(sp, { category: c.slug, q: undefined, page: undefined })}
+                  >
+                    {c.name}
+                  </Link>
+                ))}
+              </span>
+            </div>
+          </div>
+
+          <p className="rescue-foot">
+            也可以
+            <Link href="/about#takedown" style={{ color: "var(--green-700)" }}>
+              告诉我们你缺什么
+            </Link>
+            ——没人收录的信息，我们会补。
+          </p>
         </div>
       )}
 

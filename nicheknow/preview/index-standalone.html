@@ -684,6 +684,40 @@ mark.hl {
   margin-bottom: 6px;
 }
 
+/* 零结果兜底：热词 / 指南 / 分类三块，替代一句「换个关键词」 */
+.rescue {
+  display: grid;
+  gap: 14px;
+  margin: 20px auto 8px;
+  max-width: 640px;
+  text-align: left;
+}
+
+.rescue-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.rescue-title {
+  flex: 0 0 96px;
+  color: var(--ink-500);
+  font-size: 13px;
+}
+
+.rescue-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1 1 auto;
+}
+
+.rescue-foot {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
 /* ---------- 详情 ---------- */
 
 .detail {
@@ -2374,6 +2408,38 @@ mark.hl {
           .join("");
       }
 
+      // 统一转义：状态、标题、摘要都来自演示数据，但只要进 innerHTML 就必须转义
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function emptyState(q) {
+        const hot = HOT_WORDS.filter((w) => w !== q)
+          .slice(0, 6)
+          .map((w) => `<a class="chip" href="#" onclick="quick('${escapeHtml(w)}'); return false">${escapeHtml(w)}</a>`)
+          .join("");
+        const cats = CATEGORIES.filter(([slug]) => slug !== catFilter)
+          .slice(0, 6)
+          .map(([slug, name]) => `<a class="chip" href="#" onclick="filterCat('${escapeHtml(slug)}'); return false">${escapeHtml(name)}</a>`)
+          .join("");
+        const guides = GUIDES.slice(0, 3)
+          .map(
+            (g) =>
+              `<a class="guide-hit" href="#" onclick="focusGuide('${escapeHtml(g.title)}'); return false">${escapeHtml(g.title)}</a>`,
+          )
+          .join("");
+        return `<div class="empty"><strong>没有找到“${escapeHtml(q)}”相关内容</strong>
+          <div class="rescue">
+            <div class="rescue-block"><span class="rescue-title">换个说法试试</span><span class="rescue-chips">${hot}</span></div>
+            <div class="rescue-block"><span class="rescue-title">也许你要办的是</span><span class="rescue-chips">${guides}</span></div>
+            <div class="rescue-block"><span class="rescue-title">或者按分类翻</span><span class="rescue-chips">${cats}</span></div>
+          </div></div>`;
+      }
+
       function renderItems(rows, q) {
         const hl = (text) => {
           if (!q) return text;
@@ -2406,7 +2472,7 @@ mark.hl {
           </li>`,
               )
               .join("")
-          : `<div class="empty"><strong>没有找到相关内容</strong>试试更换关键词或清空筛选。</div>`;
+          : emptyState(q);
       }
 
       let catFilter = "";

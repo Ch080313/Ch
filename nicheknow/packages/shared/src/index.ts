@@ -116,6 +116,18 @@ export const SITE_NAME = "泥车知道";
 export const SITE_DOMAIN = "nicheknow.cn";
 export const SITE_TAGLINE = "东南大学校园信息聚合";
 
+/** 零结果时给用户的「换个说法试试」——挑的是真有人搜、且站内确有内容的词。 */
+export const HOT_SEARCHES: readonly string[] = [
+  "讲座",
+  "奖学金",
+  "校车",
+  "选课",
+  "图书馆",
+  "宿舍报修",
+  "成绩单",
+  "志愿者",
+] as const;
+
 export function categoryBySlug(slug: string): Category | undefined {
   return CATEGORIES.find((c) => c.slug === slug);
 }

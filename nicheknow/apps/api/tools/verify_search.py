@@ -253,6 +253,23 @@ def main() -> int:
     check(f"补办能命中指南（{len(hits)} 条）", bool(hits))
     check("命中含学生证补办", any(g["slug"] == "student-card-reissue" for g in hits))
 
+    # 8.9) 零结果兜底
+    ws = ROOT.parents[1]
+    shared_src = (ws / "packages/shared/src/index.ts").read_text(encoding="utf-8")
+    page_src = (ws / "apps/web/app/search/page.tsx").read_text(encoding="utf-8")
+    css_src = (ws / "apps/web/app/globals.css").read_text(encoding="utf-8")
+    preview_src = (ws / "preview/index.html").read_text(encoding="utf-8")
+    check("HOT_SEARCHES 已定义", "export const HOT_SEARCHES" in shared_src)
+    check("热词不少于 6 个", shared_src.count('",\n') >= 6)
+    check("搜索页引入热词", "HOT_SEARCHES" in page_src)
+    check("搜索页引入指南", "getGuides" in page_src)
+    check("只在零结果时取指南", "result.items.length === 0 ? await getGuides" in page_src)
+    check("搜索页渲染 rescue", 'className="rescue"' in page_src and 'className="rescue-title"' in page_src)
+    check("样式有 .rescue", ".rescue {" in css_src)
+    check("预览有 emptyState", "function emptyState(" in preview_src and "emptyState(q)" in preview_src)
+    check("预览补了 escapeHtml", "function escapeHtml(" in preview_src)
+    check("预览空态含三块提示", preview_src.count("rescue-block") >= 3)
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:

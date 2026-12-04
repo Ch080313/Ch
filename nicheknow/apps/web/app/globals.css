@@ -676,6 +676,40 @@ mark.hl {
   margin-bottom: 6px;
 }
 
+/* 零结果兜底：热词 / 指南 / 分类三块，替代一句「换个关键词」 */
+.rescue {
+  display: grid;
+  gap: 14px;
+  margin: 20px auto 8px;
+  max-width: 640px;
+  text-align: left;
+}
+
+.rescue-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.rescue-title {
+  flex: 0 0 96px;
+  color: var(--ink-500);
+  font-size: 13px;
+}
+
+.rescue-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1 1 auto;
+}
+
+.rescue-foot {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
 /* ---------- 详情 ---------- */
 
 .detail {
