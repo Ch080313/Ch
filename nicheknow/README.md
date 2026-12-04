@@ -729,3 +729,26 @@ python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首�
 - 顺带修掉一处结构问题：`#guides` 之前嵌在 `#list` 的容器里、`#stats`/`#sources` 落在 `</main>` 之后——现在各 section 都在 `main` 内、各自带 `.container`。
 
 自检：`python apps/api/tools/verify_guide.py`（69 项，含本节 7 项）；`check_preview_js.py` 的期望值新增 `guide-campus-row`/`matchCampus`。
+
+## 33. 适配器扩到五个来源（第 31 步）
+
+第 17 步只接了教务处与图书馆；这一轮把「学院官网」也纳入，验证同一套声明式解析器能不能吃下结构差异很大的页面。
+
+| 来源 | 列表项 | 标题 | 日期 | 实测 |
+|---|---|---|---|---|
+| `seu_jwc` 教务处 | `li.msg-text-item` | `div.msg-text-title a[title]` | `span.msg-text-date` | 108 条 |
+| `seu_lib` 图书馆 | `li.list-item` | `a.name` | `span.time`（`MM-DD`） | 16 条 |
+| `seu_arch` 建筑学院 | `li.news` | `div.news_title` | `div.news_time`（`YYYY.MM.DD`） | 36 条 |
+| `seu_radio` 信息学院 | `li.news1` | `div.news_title1 a[title]` | `div.news_time`（`MM-DD`） | 30 条 |
+| `seu_civil` 土木学院 | `li.news` | `div.news_title a[title]` | `div.news_time`（`YYYY.MM.DD`） | 26 条 |
+
+两条经验写进了解析器：
+
+1. **标题取「更长的那一个」**。很多学院页面可见文本被截成「关于公示……的通知...」，而 `title` 属性是全文；反过来也有站点只有可见文本。规则是 `len(title 属性) >= len(可见文本)` 时用属性，否则用可见文本。
+2. **公众号链接一律拦在 policy**。信息学院与土木学院的列表里都混着 `mp.weixin.qq.com`，适配器照常产出候选，由 `policy.check_url` 拒绝并记进 `rejected`——适配器不承担合规判断，避免以后改规则要动五个文件。
+
+真实入库验证：`--source seu_radio --limit 2` 与 `--source seu_civil --limit 2` 各入库 2 条（均为 `research / notice`），来源健康度显示「正常2」。
+
+注意：信息学院首页有一条标题没有 `title` 属性、可见文本本身就被站点截断成「…」，这不是解析缺陷，是源站如此；自检只断言「截断不超过 2 条」。
+
+自检：`python apps/api/tools/verify_adapter.py`（62 项，新增两院 15 项）。

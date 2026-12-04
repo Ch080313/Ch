@@ -6,7 +6,10 @@
 已登记来源：
 
 - `seu_jwc` 教务处首页：`li.msg-text-item` → `div.msg-text-title a[title]`，日期 `span.msg-text-date`；
-- `seu_lib` 图书馆首页：`li.list-item` → `a.name[title]`，日期 `span.time`（`MM-DD`，年份按当年推断）。
+- `seu_lib` 图书馆首页：`li.list-item` → `a.name[title]`，日期 `span.time`（`MM-DD`，年份按当年推断）；
+- `seu_arch` 建筑学院：`li.news` → `div.news_title`，日期 `div.news_time`（`YYYY.MM.DD`）；
+- `seu_radio` 信息学院：`li.news1` → `div.news_title1 a[title]`，日期 `div.news_time`（`MM-DD`）；
+- `seu_civil` 土木学院：`li.news` → `div.news_title a[title]`，日期 `div.news_time`（`YYYY.MM.DD`）。
 
 约束（与 `app/ingest/policy.py` 一致）：只收官网链接；公众号 / 微博 / 小红书等平台的条目在
 `collect()` 里被 `policy.check_url` 拒绝并记入 `rejected`，不会静默丢弃。
@@ -87,6 +90,24 @@ SPECS: dict[str, Spec] = {
         item_class="list-item",
         link_class="name",
         date_class="time",
+    ),
+    "seu_radio": Spec(
+        source_id="seu_radio",
+        name="东南大学信息科学与工程学院",
+        list_url="https://radio.seu.edu.cn/",
+        item_class="news1",
+        title_class="news_title1",
+        date_class="news_time",
+        date_tag="div",
+    ),
+    "seu_civil": Spec(
+        source_id="seu_civil",
+        name="东南大学土木工程学院",
+        list_url="https://civil.seu.edu.cn/",
+        item_class="news",
+        title_class="news_title",
+        date_class="news_time",
+        date_tag="div",
     ),
     "seu_arch": Spec(
         source_id="seu_arch",
@@ -220,7 +241,10 @@ def parse_list(html: str, base_url: str, spec: Spec, *, now: datetime | None = N
     seen: set[str] = set()
     for row in parser.items:
         href = row.get("url", "").strip()
-        title = (row.get("title_text") or row.get("title_attr") or "").strip()
+        # 站点常用「截断的可见文本 + 完整 title 属性」：取更长的一个，避免标题以「...」结尾
+        text_title = (row.get("title_text") or "").strip()
+        attr_title = (row.get("title_attr") or "").strip()
+        title = attr_title if len(attr_title) >= len(text_title) else text_title
         raw_date = (row.get("date") or "").strip()
         if spec.date_class and not raw_date:
             continue  # 配了日期选择器却取不到日期：多半是导航 / 栏目入口

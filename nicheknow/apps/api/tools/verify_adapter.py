@@ -15,6 +15,8 @@ API_DIR = HERE.parents[1]
 ROOT = API_DIR.parents[0]
 FIXTURE = API_DIR / "tests" / "fixtures" / "jwc_index.html"
 LIB_FIXTURE = API_DIR / "tests" / "fixtures" / "lib_index.html"
+RADIO_FIXTURE = API_DIR / "tests" / "fixtures" / "radio_index.html"
+CIVIL_FIXTURE = API_DIR / "tests" / "fixtures" / "civil_index.html"
 
 sys.path.insert(0, str(API_DIR))
 
@@ -107,7 +109,11 @@ def main() -> int:
     check(adapters.parse_date("12-28", now=later).year == 2026, "跨年月日推上一年")
     check(adapters.parse_date("", now=fixed) is None, "空日期返回 None")
 
-    check(set(adapters.sources()) == {"seu_jwc", "seu_lib", "seu_arch"}, "登记表含三个来源", str(list(adapters.sources())))
+    check(
+        set(adapters.sources()) == {"seu_jwc", "seu_lib", "seu_arch", "seu_radio", "seu_civil"},
+        "登记表含五个来源",
+        str(sorted(adapters.sources())),
+    )
     check(adapters.sources()["seu_lib"]["name"] == "东南大学图书馆", "来源中文名正确")
     check(adapters.sources()["seu_arch"]["name"] == "东南大学建筑学院", "学院来源中文名正确")
 
@@ -117,6 +123,37 @@ def main() -> int:
     check(all(r.published_at is not None for r in arch_rows), "建筑学院每条都有日期")
     check(any("荣休教授" in r.title or "喜报" in r.title for r in arch_rows), "建筑学院标题正确")
     check(all(r.title.count(r.title[:6]) == 1 for r in arch_rows if len(r.title) > 8), "标题没有重复拼接")
+
+    # —— 第 31 步：信息学院（dy 截断标题 + MM-DD）与土木学院（YYYY.MM.DD）——
+    radio_html = RADIO_FIXTURE.read_text(encoding="utf-8")
+    radio_rows = adapters.parse_list(radio_html, "https://radio.seu.edu.cn/", adapters.SPECS["seu_radio"])
+    check(len(radio_rows) >= 20, "信息学院能解析出条目", f"实际 {len(radio_rows)}")
+    check(len({r.url for r in radio_rows}) == len(radio_rows), "信息学院链接无重复")
+    check(all(r.published_at is not None for r in radio_rows), "信息学院每条都有日期")
+    check(all(r.published_at.year == 2026 for r in radio_rows), "信息学院 MM-DD 推对年份")
+    truncated = [r for r in radio_rows if r.title.endswith("...")]
+    check(len(truncated) <= 2, "信息学院标题基本完整（截断不超过 2 条）", f"{len(truncated)} 条截断")
+    check(any("双选结果" in r.title for r in radio_rows), "信息学院抓到了完整标题")
+    radio_hosts = {r.url.split("/")[2] for r in radio_rows}
+    check(radio_hosts <= {"radio.seu.edu.cn", "mp.weixin.qq.com"}, "信息学院只有官网与公众号两种主机", str(sorted(radio_hosts)))
+    check(any("mp.weixin.qq.com" in r.url for r in radio_rows), "信息学院列表混有公众号（用于验证过滤）")
+
+    civil_html = CIVIL_FIXTURE.read_text(encoding="utf-8")
+    civil_rows = adapters.parse_list(civil_html, "https://civil.seu.edu.cn/", adapters.SPECS["seu_civil"])
+    check(len(civil_rows) >= 20, "土木学院能解析出条目", f"实际 {len(civil_rows)}")
+    check(all(r.published_at is not None for r in civil_rows), "土木学院每条都有日期")
+    check(all(not r.title.endswith("...") for r in civil_rows), "土木学院标题完整（无截断）")
+    check(any("智慧建造" in r.title for r in civil_rows), "土木学院抓到了真实标题")
+    civil_hosts = {r.url.split("/")[2] for r in civil_rows}
+    check(civil_hosts <= {"civil.seu.edu.cn", "mp.weixin.qq.com"}, "土木学院只有官网与公众号", str(sorted(civil_hosts)))
+    check(sum("civil.seu.edu.cn" in r.url for r in civil_rows) >= 15, "土木学院多数是官网文章")
+    wechat_rows = [r for r in civil_rows if "mp.weixin.qq.com" in r.url]
+    check(all(policy.check_url(r.url) for r in wechat_rows), "土木学院的公众号链接会被 policy 拒绝")
+
+    from app.db.seed_data import SOURCES_RAW  # noqa: E402
+
+    source_ids = {s["id"] for s in SOURCES_RAW}
+    check("seu_radio" in source_ids and "seu_civil" in source_ids, "两个新来源已登记到种子")
 
     cli = (API_DIR / "app" / "ingest" / "run.py").read_text(encoding="utf-8")
     for token in ('--source', "--limit", "adapters.collect", "report.rejected.extend"):

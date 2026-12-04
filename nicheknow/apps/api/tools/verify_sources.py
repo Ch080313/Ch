@@ -43,7 +43,7 @@ async def main() -> int:
     section("1) 种子回落")
     data = await source_repo.list_sources(None)
     cards = data["items"]
-    check("返回 14 个来源", len(cards) == 14)
+    check("返回 16 个来源", len(cards) == 16)
     check("全部字段可序列化", all(isinstance(c, dict) and c["id"] and c["name"] for c in cards))
     check("不含错误原文", all("last_error" not in c for c in cards))
     check("含中文机构类型标签", all(c["org_type_label"] for c in cards))
@@ -114,7 +114,7 @@ async def main() -> int:
             for row in rows():
                 conn.execute(insert, row)
     rows = conn.execute(source_sql.PUBLIC_LIST_SQL).fetchall()
-    check("SQL 返回全部来源", len(rows) == 14)
+    check("SQL 返回全部来源", len(rows) == 16)
     check("SQL 带 item_count 列", "item_count" in [d[0] for d in conn.execute(source_sql.PUBLIC_LIST_SQL).description])
     conn.close()
 
