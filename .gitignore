@@ -24,3 +24,4 @@ desktop.ini
 *.tmp
 ~$*
 nicheknow/apps/api/tools/_inline_check.js
+.tmp-*/

@@ -471,3 +471,51 @@ python tools/verify_search.py   # 107 项（其中 8.7 节 11 项专测排序）
 cd apps/api
 python tools/check_preview_js.py     # 内联 JS 语法 + 关键区块 + 单文件版
 ```
+
+## 21. 官网适配器（第 17 步）
+
+第 17 步把「采集」从夹具推进到**真实官网**：先从教务处首页做起（`jwc.seu.edu.cn`）。
+选它的原因很实际——列表结构稳定（`li.msg-text-item` + `span.msg-text-date`）、更新频繁、
+属于 A 级官方来源，出错时也最容易核对。
+
+### 抓取链路
+
+```
+列表页 → parse_jwc_list() → Candidate(url, title, published_at)
+      → policy.check_url()（公众号 / 微博 / 小红书等一律拒绝）
+      → fetch_html() 抓详情页（每条间隔 0.8s）
+      → RawDoc → pipeline.process() → 分类 / 去重 / 入库
+      → report_source_health() 回写来源健康度
+```
+
+要点：
+
+- **不引第三方解析库**：`html.parser` 足够处理这个列表页，也保证无网络环境仍能跑自检；
+- 标题只取 `div.msg-text-title` 里的 `a`——`li` 里第一个 `a` 是分类（「教务信息」），
+  早先版本把它当标题，结果列表第一条永远是分类页；
+- 列表里混着的 `mp.weixin.qq.com` 链接不会被无声丢弃：它们进 `rejected`，
+  既出现在报告里，也让来源健康度知道「这批里有被策略挡下的」；
+- 详情页抓取失败不中断整批：记一条 `rejected` 继续下一条，单条失败不会拖垮整轮。
+
+### 命令
+
+```bash
+cd apps/api
+python -m app.ingest.run --source seu_jwc --limit 3 --db .tmp-adapter/real.db
+python -m app.ingest.run --source seu_jwc --limit 5 --dry-run --json   # 只看报告
+python tools/verify_adapter.py          # 离线：夹具解析 + 入库链路 + CLI 接线
+python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首页
+```
+
+### 实测（2026-12-04）
+
+- 首页解析出 **108 条**，日期全部带 `+08:00`；
+- 取前 3 条抓详情入库：2 条 `academics/notice`、1 条 `arts/event`，来源显示「东南大学教务处」；
+- 用 `MOOC` 搜索能命中这 3 条——真实抓来的数据直接进了检索链路；
+- 来源健康度显示 `正常1 · 从未成功12`（其余来源还没接）。
+
+### 边界
+
+- 正文抽取仍是规则化的（标题/时间/校区/主办），复杂版式需要针对性适配器；
+- 目前只接了教务处一个来源，其余来源按 `adapters.sources()` 逐家补；
+- 抓取前需确认目标站点的 robots / 转载政策，本项目的原则是**只存标题、摘要与回链**。

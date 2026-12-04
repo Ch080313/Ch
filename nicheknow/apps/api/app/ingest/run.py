@@ -121,24 +121,46 @@ def report_source_health(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="泥车知道采集流水线（离线夹具模式）")
+    parser = argparse.ArgumentParser(description="泥车知道采集流水线（夹具 / 真实官网适配器）")
     parser.add_argument("--db", default=str(API_DIR / "dev.db"), help="sqlite 目标库路径")
     parser.add_argument("--fixture", action="store_true", help="使用 tests/fixtures 下的本地页面")
+    parser.add_argument("--source", default="", help="真实来源适配器 id（如 seu_jwc），需要联网")
+    parser.add_argument("--limit", type=int, default=5, help="真实来源每轮最多抓几条")
     parser.add_argument("--dry-run", action="store_true", help="只打印报告，不写库")
     parser.add_argument("--json", action="store_true", help="以 JSON 输出报告")
     args = parser.parse_args(argv)
 
-    if not args.fixture:
-        print("目前只实现了离线夹具模式，请加 --fixture（真实来源适配器在后续阶段）", file=sys.stderr)
+    rejected: list[tuple[str, str]] = []
+    if args.source:
+        from . import adapters
+
+        table = adapters.sources()
+        if args.source not in table:
+            print(f"未知适配器：{args.source}（可选：{', '.join(table)}）", file=sys.stderr)
+            return 2
+        raws, rejected = adapters.collect(
+            list_url=str(table[args.source]["list_url"]),
+            source_id=args.source,
+            limit=max(1, args.limit),
+        )
+        if not raws:
+            print(f"抓取失败，没有拿到条目：{rejected[:1]}", file=sys.stderr)
+            return 1
+    elif args.fixture:
+        raws = fixtures.load_docs()
+    else:
+        print("请指定 --fixture 或 --source seu_jwc", file=sys.stderr)
         return 2
 
-    raws: list[RawDoc] = fixtures.load_docs()
+    if rejected:
+        print(f"列表阶段跳过 {len(rejected)} 条（平台限制或抓取失败）", file=sys.stderr)
     db_path = Path(args.db)
 
     conn = None if args.dry_run else open_db(db_path)
     existing = existing_titles(conn) if conn else []
 
     rows, events, report = process(raws, sources_map(), existing)
+    report.rejected.extend(rejected)
 
     if conn is not None:
         with conn:
