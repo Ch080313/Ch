@@ -147,6 +147,18 @@ export default async function SearchPage({
         </span>
       </div>
 
+      {result.guides && result.guides.length > 0 && (
+        <div className="guide-hits">
+          <span className="guide-hits-label">办事指南</span>
+          {result.guides.map((g) => (
+            <Link key={g.id} className="guide-hit" href={`/guides/${g.slug}`}>
+              {g.title}
+              <small>{g.dept}</small>
+            </Link>
+          ))}
+        </div>
+      )}
+
       {result.items.length > 0 ? (
         <ul className="item-list">
           {result.items.map((item) => (

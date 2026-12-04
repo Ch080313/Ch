@@ -7,9 +7,9 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..db import repo
+from ..db import guide_repo, repo
 from ..db.session import get_session
-from ..schemas import CampusSlug, CategorySlug, SearchResult, SuggestResponse
+from ..schemas import CampusSlug, CategorySlug, GuideHit, SearchResult, SuggestResponse
 from ..search import get_engine
 
 router = APIRouter(tags=["search"])
@@ -33,7 +33,7 @@ async def search(
 ) -> SearchResult:
     items = await repo.pool(session)
     engine = get_engine(items)
-    return engine.search(
+    result = engine.search(
         q,
         category=category,
         campus=campus,
@@ -43,6 +43,11 @@ async def search(
         page_size=page_size,
         sort=sort,
     )
+    # 只带 3 条：搜索结果的主体仍是条目，指南是「顺手给一个入口」
+    if q.strip():
+        rows, _ = await guide_repo.list_guides(session, q=q, page_size=3)
+        result.guides = [GuideHit(**{k: row.get(k, "") for k in GuideHit.model_fields}) for row in rows]
+    return result
 
 
 @router.get("/suggest", response_model=SuggestResponse, summary="搜索下拉建议")

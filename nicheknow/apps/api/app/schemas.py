@@ -51,6 +51,20 @@ class Item(BaseModel):
     tags: list[str] = []
 
 
+class GuideHit(BaseModel):
+    """搜索结果里的办事指南摘要（只带列表要用的字段）。"""
+
+    id: str
+    slug: str
+    title: str
+    dept: str = ""
+    category: str = ""
+    campus: str = ""
+    summary: str = ""
+    category_name: str = ""
+    campus_name: str = ""
+
+
 class SearchResult(BaseModel):
     items: list[Item]
     total: int
@@ -60,6 +74,8 @@ class SearchResult(BaseModel):
     # 命中词（前端用于 <mark> 高亮）与零结果兜底建议
     terms: list[str] = []
     suggestion: str | None = None
+    # 同一关键词命中的办事指南（搜索不只给「通知」，也给「怎么办」）
+    guides: list[GuideHit] = []
 
 
 class Suggestion(BaseModel):

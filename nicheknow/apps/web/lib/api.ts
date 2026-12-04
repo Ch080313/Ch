@@ -74,6 +74,19 @@ function normalizeResult(raw: RawRecord): SearchResult {
     tookMs: Number(raw.took_ms ?? raw.tookMs ?? 0),
     terms: Array.isArray(raw.terms) ? (raw.terms as string[]) : [],
     suggestion: (raw.suggestion ?? null) as string | null,
+    guides: Array.isArray(raw.guides)
+      ? (raw.guides as RawRecord[]).map((g) => ({
+          id: String(g.id ?? ""),
+          slug: String(g.slug ?? ""),
+          title: String(g.title ?? ""),
+          dept: String(g.dept ?? ""),
+          category: String(g.category ?? ""),
+          campus: String(g.campus ?? ""),
+          summary: String(g.summary ?? ""),
+          categoryName: String(g.category_name ?? g.categoryName ?? ""),
+          campusName: String(g.campus_name ?? g.campusName ?? ""),
+        }))
+      : [],
   };
 }
 

@@ -668,3 +668,14 @@ python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首�
 **失败再试一轮**：`--retries 1`（默认）时，第一轮失败的来源等 `--retry-delay`（默认 15 秒）后重跑，成功的来源不重跑；两轮都失败才汇总为「仍失败」。dry-run 不等待；要单轮结果就加 `--retries 0`。
 
 自检：`python tools/verify_schedule.py` 42 项（单元键值、入口接线、批量覆盖全部来源、部分失败退出码、重试行为、文档命令、无新依赖）。
+
+## 28. 搜索里的办事指南（第 25 步）
+
+「补办学生证」这种查询，用户要的不是一条通知，而是「去哪办」。搜索结果现在会顺手带 3 条指南。
+
+- 后端 `GET /v1/search` 的响应多一个 `guides` 数组（`GuideHit`：id/slug/title/dept/category/campus/summary/分类与校区中文名）。
+- 只带 3 条、只在一页里出现在结果上方——指南是入口，不该挤掉条目。
+- 检索复用指南自己的打分（标题 6 / 关键词 4 / 部门 2 …），与 `/guides` 页同一套，不另写一份规则。
+- 前端 `search/page.tsx` 渲染 `.guide-hits` 条：金色左边框 + 药丸链接，点进 `/guides/{slug}`。空关键词不查指南（浏览态没有「相关指南」可言）。
+
+自检：`python tools/verify_search.py` 116 项（新增 9 项：模型字段、路由接线、只带 3 条、前端归一化、页面与样式、`补办` 能命中 `student-card-reissue`）。

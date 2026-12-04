@@ -1920,3 +1920,37 @@ mark.hl {
 @media (max-width: 640px) {
   .bar-row { grid-template-columns: 5.5em 1fr 2.4em; }
 }
+
+/* 搜索结果里的办事指南提示 */
+.guide-hits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--green-200, #cfe2d6);
+  border-left: 3px solid var(--gold-400, #e8b23a);
+  border-radius: 10px;
+  background: var(--green-50, #f4f8f4);
+}
+.guide-hits-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green-700, #0b5d3b);
+  letter-spacing: .04em;
+}
+.guide-hit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--green-200, #cfe2d6);
+  background: #fff;
+  font-size: 13px;
+  color: var(--ink, #1f2a24);
+  text-decoration: none;
+}
+.guide-hit:hover { border-color: var(--gold-400, #e8b23a); }
+.guide-hit small { color: var(--ink-500, #5b6b62); font-size: 11px; }

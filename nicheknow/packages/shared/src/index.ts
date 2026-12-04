@@ -95,6 +95,19 @@ export interface SearchResult {
   terms?: string[];
   /** 零结果时的“你是不是想找” */
   suggestion?: string | null;
+  guides?: GuideHit[];
+}
+
+export interface GuideHit {
+  id: string;
+  slug: string;
+  title: string;
+  dept?: string;
+  category?: string;
+  campus?: string;
+  summary?: string;
+  categoryName?: string;
+  campusName?: string;
 }
 
 export const SITE_NAME = "泥车知道";

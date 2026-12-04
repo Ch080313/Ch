@@ -229,6 +229,30 @@ def main() -> int:
     print(f"延迟：P95={p95:.2f}ms  P50={statistics.median(timings):.2f}ms")
     check(p95 < 300, f"P95 < 300ms（实际 {p95:.2f}ms）")
 
+    print("\n8.8) 搜索结果附带办事指南")
+    root = ROOT.parents[1]  # nicheknow/
+    schemas_src = (ROOT / "app/schemas.py").read_text(encoding="utf-8")
+    router_src = (ROOT / "app/routers/search.py").read_text(encoding="utf-8")
+    api_ts = (root / "apps/web/lib/api.ts").read_text(encoding="utf-8")
+    page_tsx = (root / "apps/web/app/search/page.tsx").read_text(encoding="utf-8")
+    css = (root / "apps/web/app/globals.css").read_text(encoding="utf-8")
+
+    check("有 GuideHit 模型", "class GuideHit(BaseModel)" in schemas_src)
+    check("结果里有 guides 字段", "guides: list[GuideHit] = []" in schemas_src)
+    check("路由调用指南检索", "guide_repo.list_guides" in router_src)
+    check("只带 3 条", "page_size=3" in router_src)
+    check("前端归一化 guides", "raw.guides" in api_ts)
+    check("页面渲染指南提示", "guide-hits" in page_tsx)
+    check("样式存在", ".guide-hits" in css)
+
+    # 行为：指南检索本身能命中（复用 guide service，不依赖网络）
+    from app.db.guide_seed import GUIDES_RAW  # noqa: PLC0415
+    from app.services import guide as guide_svc  # noqa: PLC0415
+
+    hits = guide_svc.search(GUIDES_RAW, "补办")
+    check(f"补办能命中指南（{len(hits)} 条）", bool(hits))
+    check("命中含学生证补办", any(g["slug"] == "student-card-reissue" for g in hits))
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:
