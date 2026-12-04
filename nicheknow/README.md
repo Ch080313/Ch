@@ -474,14 +474,24 @@ python tools/check_preview_js.py     # 内联 JS 语法 + 关键区块 + 单文�
 
 ## 21. 官网适配器（第 17 步）
 
-第 17 步把「采集」从夹具推进到**真实官网**：先从教务处首页做起（`jwc.seu.edu.cn`）。
-选它的原因很实际——列表结构稳定（`li.msg-text-item` + `span.msg-text-date`）、更新频繁、
-属于 A 级官方来源，出错时也最容易核对。
+第 17 步把「采集」从夹具推进到**真实官网**，并做成**声明式**的：每个来源只描述
+「列表项长什么样、链接在哪、日期在哪」，解析器是一套通用 `html.parser` 状态机。
+新增来源是加一条 `Spec`，不是复制一份解析代码。
+
+| 来源 id | 站点 | 列表项 | 链接 | 日期 |
+|---|---|---|---|---|
+| `seu_jwc` | 教务处 `jwc.seu.edu.cn` | `li.msg-text-item` | `div.msg-text-title a[title]` | `span.msg-text-date`（`YYYY-MM-DD`） |
+| `seu_lib` | 图书馆 `lib.seu.edu.cn` | `li.list-item` | `a.name[title]` | `span.time`（`MM-DD`，按「不晚于今天」推年份） |
+
+为什么这两个来源：教务处信息密度最高、图书馆活动多，且两者列表结构**完全不同**
+（一个日期在右、一个日期在左，一个标题在 `div` 里、一个带 `name` 类），
+正好用来验证通用引擎不是只对一家站点过拟合。
+
 
 ### 抓取链路
 
 ```
-列表页 → parse_jwc_list() → Candidate(url, title, published_at)
+列表页 → parse_list(html, base, spec) → Candidate(url, title, published_at)
       → policy.check_url()（公众号 / 微博 / 小红书等一律拒绝）
       → fetch_html() 抓详情页（每条间隔 0.8s）
       → RawDoc → pipeline.process() → 分类 / 去重 / 入库
@@ -491,8 +501,9 @@ python tools/check_preview_js.py     # 内联 JS 语法 + 关键区块 + 单文�
 要点：
 
 - **不引第三方解析库**：`html.parser` 足够处理这个列表页，也保证无网络环境仍能跑自检；
-- 标题只取 `div.msg-text-title` 里的 `a`——`li` 里第一个 `a` 是分类（「教务信息」），
+- 教务处标题只取 `div.msg-text-title` 里的 `a`——`li` 里第一个 `a` 是分类（「教务信息」），
   早先版本把它当标题，结果列表第一条永远是分类页；
+- 图书馆首页混着 `javascript:void(0)` 与问卷星外链，解析阶段就按协议白名单丢掉；
 - 列表里混着的 `mp.weixin.qq.com` 链接不会被无声丢弃：它们进 `rejected`，
   既出现在报告里，也让来源健康度知道「这批里有被策略挡下的」；
 - 详情页抓取失败不中断整批：记一条 `rejected` 继续下一条，单条失败不会拖垮整轮。
@@ -502,6 +513,7 @@ python tools/check_preview_js.py     # 内联 JS 语法 + 关键区块 + 单文�
 ```bash
 cd apps/api
 python -m app.ingest.run --source seu_jwc --limit 3 --db .tmp-adapter/real.db
+python -m app.ingest.run --source seu_lib --limit 3 --db .tmp-adapter/real.db
 python -m app.ingest.run --source seu_jwc --limit 5 --dry-run --json   # 只看报告
 python tools/verify_adapter.py          # 离线：夹具解析 + 入库链路 + CLI 接线
 python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首页
@@ -509,13 +521,15 @@ python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首�
 
 ### 实测（2026-12-04）
 
-- 首页解析出 **108 条**，日期全部带 `+08:00`；
-- 取前 3 条抓详情入库：2 条 `academics/notice`、1 条 `arts/event`，来源显示「东南大学教务处」；
+- 教务处首页解析出 **108 条**，图书馆首页 **16 条**，日期全部带 `+08:00`；
+- 教务处取前 3 条抓详情入库：2 条 `academics/notice`、1 条 `arts/event`；
+- 图书馆取前 3 条入库，来源健康度变成 `正常2`；
 - 用 `MOOC` 搜索能命中这 3 条——真实抓来的数据直接进了检索链路；
 - 来源健康度显示 `正常1 · 从未成功12`（其余来源还没接）。
 
 ### 边界
 
 - 正文抽取仍是规则化的（标题/时间/校区/主办），复杂版式需要针对性适配器；
-- 目前只接了教务处一个来源，其余来源按 `adapters.sources()` 逐家补；
+- 目前接了教务处、图书馆两个来源，其余来源按 `SPECS` 逐家补（每加一家：`Spec` + 夹具 + 断言）；
+- 部分二级站点（研究生院、就业中心）本机 DNS 解析不到，暂未接入；
 - 抓取前需确认目标站点的 robots / 转载政策，本项目的原则是**只存标题、摘要与回链**。

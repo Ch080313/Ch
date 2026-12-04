@@ -138,11 +138,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.source not in table:
             print(f"未知适配器：{args.source}（可选：{', '.join(table)}）", file=sys.stderr)
             return 2
-        raws, rejected = adapters.collect(
-            list_url=str(table[args.source]["list_url"]),
-            source_id=args.source,
-            limit=max(1, args.limit),
-        )
+        raws, rejected = adapters.collect(args.source, limit=max(1, args.limit))
         if not raws:
             print(f"抓取失败，没有拿到条目：{rejected[:1]}", file=sys.stderr)
             return 1

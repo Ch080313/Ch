@@ -1,0 +1,3183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!--
+-->
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
+    <!-- 删除默认的苹果工具栏和菜单栏 ： 即启用 WebApp 全屏模式  -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- 忽略数字自动识别为电话号码 ,忽略识别邮箱 -->
+    <meta name="format-detection" content="telephone=no, email=no" />
+    <!-- 避免IE使用兼容模式 -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- 启用360浏览器的极速模式(webkit) -->
+    <meta name="renderer" content="webkit">
+
+    <title>东南大学图书馆</title>
+
+
+    <!--<link rel="stylesheet" href="./images/default/versionnew/css/bootstrap-select.css">
+    <link rel="stylesheet" href="./images/default/versionnew/swiper/swiper-3.4.1.min.css">
+    <link href="./images/default/versionnew/css/common.css" rel="stylesheet">
+    <link href="./images/default/versionnew/css/style.css" rel="stylesheet">
+    <link rel="stylesheet" href="./images/default/versionnew/css/index.css">-->
+
+	<link rel="stylesheet" href="./images/default/versionnew/css/bootstrap-select.css">
+    <link rel="stylesheet" href="./images/default/versionnew/swiper/idangerous.swiper.css">
+    <link href="./images/default/versionnew/css/common.css" rel="stylesheet">
+    <link href="./images/default/versionnew/css/style.css" rel="stylesheet">
+    <link rel="stylesheet" href="./images/default/versionnew/css/index.css">
+	<link rel="stylesheet" href="./images/default/versionnew/css/color-blue/update_color.css">
+	
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+      <script src="js/respond.min.js"></script>
+    <![endif]-->
+</head>
+
+<body>
+    <div class="wrap" style="background-color:#eee;">
+        <!--sticky buttons-->
+        <div class="sticky-bar">
+            <ul>
+                <li class="back-top">
+                    <a class="layer-toggle" href="#"></a>
+                </li>
+                <li class="collect">
+                    <a class="layer-toggle" href="#"></a>
+                </li>
+            </ul>
+        </div>
+        <!--二维码弹出框-->
+        <div id="weixin" class="ecode-wrap">
+            <img src="./images/default/versionnew/images/ecode_weixin.png" alt="">
+            <p>东南大学官方微信</p>
+        </div>
+        <div id="weibo" class="ecode-wrap">
+            <img src="./images/default/versionnew/images/ecode.png" alt="">
+            <p>东南大学官方微博</p>
+        </div>
+        <!--header start-->
+        <div class="index-page-top">
+            <div class="header">
+                <div class="section">
+					<div class="fr">
+                        <div class="nav-link cf">
+							<a href="http://libopac.seu.edu.cn/reader/redr_info.php" target="_blank"><img src="./images/default/versionnew/images/icon_my.png" alt="">我的图书馆</a>
+<a href="https://chatseu.seu.edu.cn/chatLib" target="_blank"><img src="./images/default/versionnew/images/icon-ask.png" alt="">咨询</a>
+<a href="https://library.seu.edu.cn/seu_en/" target="_blank"><img src="./images/default/versionnew/images/icon-en.png" alt="">English</a>
+<a class="weixin-link ecode-link" href="#weixin"><img src="/images/default/versionnew/images/icon-weixin.png" alt="">微信</a>
+<a class="weibo-link ecode-link" href="#weibo"><img src="/images/default/versionnew/images/icon-weibo.png" alt="">微博</a>
+							<span class="search">
+                                <input type="text" class="search-input" placeholder="请输入关键词" onKeyDown="huiche(event,4)">
+                                <img src="./images/default/versionnew/images/icon-search-white.png" alt="">
+                            </span>
+                        </div>
+						
+                        <div class="main-nav-collapse hidden-xs">
+                            <ul class="main-nav-navbar cf">
+                                
+                        <li class="nav-li">
+                            <a class="item-level-1" href="#" onclick="return false;">查找资源</a>
+                            <div class="pulldown">
+                                <div class="pulldown-menu">
+                                    <ul class="nav-list-level2 cf">
+   
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=17" target="_self">资源发现</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=2" target="_self">至善搜索</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=6" target="_self">超星中文发现</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=7" target="_self">读秀学术搜索</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=8" target="_self">多媒体搜索</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=10" target="_self">E-读</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=17">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=3" target="_self">查找图书</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=4" target="_self">馆藏目录</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=586" target="_self">中文电子书</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=688" target="_self">外文电子书</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=366" target="_self">东南荐读</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=14" target="_self">CADAL</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=15" target="_self">CASHL</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=3">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=18" target="_self">查找文章</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=19" target="_self">数据库</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=20" target="_self">期刊导航</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=390" target="_self">东南硕博论文</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=19&dbtype=21" target="_self">电子报纸</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=22" target="_self">专利信息</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=827" target="_self">自然指数期刊</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=18">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=23" target="_self">多媒体</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=25" target="_self">多媒体搜索</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=26" target="_self">超星学术视频</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=29" target="_self">好医生视频</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=31" target="_self">KUKE数字音乐</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=23">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=24" target="_self">东南特藏</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=32" target="_self">东南大学知识库</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=33" target="_self">东南硕博论文</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=391" target="_self">东南伦理道德库</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=34" target="_self">国鼎图书室</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=35" target="_self">饭牛草堂</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=24">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+                                        
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+  
+                        <li class="nav-li">
+                            <a class="item-level-1" href="#" onclick="return false;">科研支持</a>
+                            <div class="pulldown">
+                                <div class="pulldown-menu">
+                                    <ul class="nav-list-level2 cf">
+   
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=39" target="_self">研究服务</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=53" target="_self">查收查引</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=54" target="_self">科技查新</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=55" target="_self">原文传递</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=557" target="_self">数据服务</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=668" target="_self">知识产权服务</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=51" target="_self">专题定制与推送</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=39">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=40" target="_self">研究工具</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=61" target="_self">文献管理工具</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=558" target="_self">科研管理工具</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=559" target="_self">专利分析工具</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=62" target="_self">学术出版工具</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=560" target="_self">核心期刊目录</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=590" target="_self">学术资源地图</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=652" target="_self">数据科学平台</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=40">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=41" target="_self">学术评价</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=65" target="_self">学科态势分析</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=52" target="_self">学科前沿追踪</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=67" target="_self">科研绩效评估</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=66" target="_self">学术竞争力分析</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=71" target="_self">学科排名</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=561" target="_self">ESI专区</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=41">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=38" target="_self">学术成果</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=44" target="_self">东南大学知识库</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=46" target="_self">东南硕博论文</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=47" target="_self">东南专利</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=38">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=42" target="_self">学术帮助</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=75" target="_self">学科馆员</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=78" target="_self">学术交流</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=562" target="_self">学术讲座</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=826" target="_self">开放科学</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=595" target="_self">CSSCI投稿指南</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=49" target="_self">科研流程</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=50" target="_self">文献调研</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=59" target="_self">参考文献规范</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=42">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+                                        
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+  
+                        <li class="nav-li">
+                            <a class="item-level-1" href="#" onclick="return false;">教学支持</a>
+                            <div class="pulldown">
+                                <div class="pulldown-menu">
+                                    <ul class="nav-list-level2 cf">
+   
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=81" target="_self">教学支持</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=89" target="_self">空间服务</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=91" target="_self">外国教材中心</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=93" target="_self">教师荐购</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=87" target="_self">试题资源</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=539" target="_self">专业认证支持</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=631" target="_self">教材教参</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=81">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=82" target="_self">学习支持</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=94" target="_self">新生专栏</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=96" target="_self">信息素养讲座</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=613" target="_self">学习指南</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=98" target="_self">文献调研辅导</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=99" target="_self">论文写作指导</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=82">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=667" target="_self">学习资源</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=103" target="_self">东图微课</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=102" target="_self">开放课程</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=100" target="_self">空间服务</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=101" target="_self">原文传递</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=667">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=84" target="_self">互动交流</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=112" target="_self">智能咨询</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=108" target="_self">常见问题</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=109" target="_self">微信微博</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=106" target="_self">学科馆员</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=84">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=114" target="_self">读者权益</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=156" target="_self">学生</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=157" target="_self">教师</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=158" target="_self">校外读者</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=114">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+                                        
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+  
+                        <li class="nav-li">
+                            <a class="item-level-1" href="#" onclick="return false;">服务项目</a>
+                            <div class="pulldown">
+                                <div class="pulldown-menu">
+                                    <ul class="nav-list-level2 cf">
+   
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=116" target="_self">文献服务</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=126" target="_self">我的图书馆</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=123" target="_self">读者荐购</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=121" target="_self">特藏服务</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=122" target="_self">校外访问</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=127" target="_self">借阅权限</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=128" target="_self">委托借还</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=116">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=117" target="_self">咨询服务</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=133" target="_self">查收查引</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=135" target="_self">博士开题查新</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=136" target="_self">原文传递</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=117">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=118" target="_self">阅读推广</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=139" target="_self">读书节</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=141" target="_self">鸿声东南</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=152" target="_self">移动阅读</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=140" target="_self">书乐园</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=142" target="_self">读书会</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=819" target="_self">书目导航</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=118">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=119" target="_self">设备设施</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=144" target="_self">空间服务</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=145" target="_self">座位预约</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=146" target="_self">自助借还</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=148" target="_self">电子书借阅机</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=149" target="_self">电子读报机</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=150" target="_self">大屏展示</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=412" target="_self">数字视窗</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=119">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=120" target="_self">综合服务</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=437" target="_self">迎新季</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=413" target="_self">毕业季</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=436" target="_self">优质服务推广月</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=154" target="_self">微信微博</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=361" target="_self">来访预约</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=120">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+                                        
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+  
+                        <li class="nav-li">
+                            <a class="item-level-1" href="#" onclick="return false;">本馆概况</a>
+                            <div class="pulldown">
+                                <div class="pulldown-menu">
+                                    <ul class="nav-list-level2 cf">
+   
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=213" target="_self">关于我们</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=218" target="_self">本馆介绍</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=220" target="_self">开放时间</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=219" target="_self">本馆布局</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=222" target="_self">部门介绍</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=517" target="_self">年度报告</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=221" target="_self">本馆简讯</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=224" target="_self">研究生培养</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=213">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=214" target="_self">规章制度</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=225" target="_self">版权公告</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=226" target="_self">管理规则</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=227" target="_self">图书借阅</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=228" target="_self">证籍管理</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=230" target="_self">图书资产管理</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=231" target="_self">阅览室管理</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=214">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=215" target="_self">联系我们</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=233" target="_self">本馆电话</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=234" target="_self">电子邮箱</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=236" target="_self">智能咨询</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=235" target="_self">微信微博</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=124" target="_self">图书捐赠</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=215">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=216" target="_self">附设机构</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=237" target="_self">虚拟医学分馆</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=663" target="_self">外国教材中心</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=664" target="_self">知识产权中心</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=665" target="_self">数据研究中心</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=666" target="_self">青年阅读中心</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=216">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+    
+                                        <li class="nav-li-level2">
+
+	<a class="item-level-2" href="/descipt.php?fid=217" target="_self">党群工作</a>
+
+                                            
+
+                                            <ul class="nav-list-level3 cf">
+ 
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=258" target="_self">组织概况</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=568" target="_self">党史学习</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=257" target="_self">党建动态</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=259" target="_self">学习园地</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=260" target="_self">工会之家</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=261" target="_self">常用文书</a>
+                                                </li>
+     
+                                                <li class="nav-li-level3">
+                                                    <a class="item-level-3" href="/list.php?fid=606" target="_self">微党课</a>
+                                                </li>
+                                             
+											 <li class="nav-li-level3" style='display:none'>
+                                                    <a class="item-level-3" href="/descipt.php?fid=217">MORE++</a>
+                                                </li>   
+                                            </ul>
+                                        </li>
+                                        
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+    
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="logo-wrap cf">
+                        <a href="./" class="logo">
+                            <img src="./images/default/versionnew/images/logo.png" alt="">
+                        </a>
+                        <button type="button" class="navbar-toggle">
+                            <span class="sr-only">Toggle navigation</span>
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                        </button>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="mobile-main-nav-collapse visible-xs-block">
+                <div id="scroller"></div>
+            </div>
+			<script>
+	function addKeyword(keyword){
+		alert(keyword);return false;
+	AJAX.get(div,"/do/search.php?keyword="+keyword);
+}
+
+	function huiche(events,type)  //处理回车事件 
+	{ 
+		var eventSource;
+		var currentKey = events.charCode||events.keyCode;
+		if(document.all){eventSource =window.event.srcElement; }
+		else{eventSource = events.target;}
+		if(currentKey==13){ 
+			switch(type)
+			{
+				case 1: search_opac1();break;
+				case 2: search_opac2();break;
+				case 3: xhaoxing();break;
+
+				case 4:zn_seach();break;
+				case 5:search_data();break;
+				case 6:dSearch();break;
+			}
+		} 
+	}
+  function zn_seach(){
+  var keywords  = $(".search-input").val();
+  if(keywords == '')
+  {
+    alert("请输入关键词");
+    return false;
+  }
+  //console.log(123)
+  //addKeyword(keywords);
+  var url   =  "/search.php?keyword="+keywords;
+  window.open(url,"_blank");
+
+  }
+</script>
+<!--
+-->
+<div class="section">
+                <div class="tab-search r-tabs">
+                    <ul class="r-tabs-nav cf" role="tablist">
+						<li class="r-tabs-tab">
+                            <a class="r-tabs-anchor" href="#searchtabs-1" aria-controls="profile" role="tab" data-toggle="tab">至善搜索</a>
+                        </li>
+                        <li class="r-tabs-tab">
+                            <a class="r-tabs-anchor" href="#searchtabs-2" aria-controls="profile" role="tab" data-toggle="tab">馆藏目录</a>
+                        </li>
+                        <li class="r-tabs-tab">
+                            <a class="r-tabs-anchor" href="#searchtabs-3" aria-controls="profile" role="tab" data-toggle="tab">中文检索</a>
+                        </li>
+                        <li class="r-tabs-tab active">
+                            <a class="r-tabs-anchor" href="#searchtabs-4" aria-controls="profile" role="tab" data-toggle="tab">数据库</a>
+                        </li>
+                        <li class="r-tabs-tab">
+                            <a class="r-tabs-anchor" href="#searchtabs-5" aria-controls="profile" role="tab" data-toggle="tab">多媒体检索</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="cf">
+                            <div class="tab-search-content-left">
+                                <div class="r-tabs-accordition-title">
+                                    <a class="r-tabs-anchor" href="#searchtabs-1" aria-controls="profile" role="tab" data-toggle="tab">至善搜索</a>
+                                </div>
+                                <div role="tabpanel" class="tab-pane" id="searchtabs-1">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="keywords1" placeholder="一站式检索主要中外文电子资源和馆藏目录" onKeyDown="huiche(event,1)" name="keyword1">
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-search" onClick="search_opac1()" style='color: #FFF;cursor: pointer;'>
+                                                检索
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <ul class="tab-friend-link-list">
+									<li>
+<span class="friend-link-label"><img src="./images/default/versionnew/images/icon_search_tag_1.png" alt=""></span>                                            
+                                            <a href="http://libopac.seu.edu.cn" class="friend-link">馆藏目录</a>
+                                            <a href="/module/eds/" class="friend-link">期刊导航</a>
+         <a href="/list.php?fid=19" class="friend-link">数据库导航</a>
+	<a href="/list.php?fid=122" class="friend-link">校外访问</a>
+                                            <!--a href="#" class="more">
+                                                <img src="./images/default/versionnew/images/icon_arrow_circle_white.png" alt="">
+                                            </a-->
+                                        </li>
+                                        
+                                    </ul>
+                                </div>
+                                <div class="r-tabs-accordition-title">
+                                    <a class="r-tabs-anchor" href="#searchtabs-2" aria-controls="profile" role="tab" data-toggle="tab">馆藏目录</a>
+                                </div>
+                                <div role="tabpanel" class="tab-pane" id="searchtabs-2">
+                                    <div class="input-group">
+										<div class="input-group-btn">
+                                            <select class="tab-select selectpicker" id="tmp_type">
+                                                <option value="title">题  名</option>
+                                                <option value="author">责任者</option>
+                                                <option value="keyword">主题词</option>
+                                                <option value="isbn">ISBN/ISSN</option>
+                                                <option value="asordno">订购号</option>
+                                                <option value="coden">分类号</option>
+                                                <option value="callno">索书号</option>
+                                                <option value="publisher">出版社</option>
+                                                <option value="series">丛书名</option>
+                                                <option value="tpinyin">题名拼音</option>
+                                                <option value="apinyin">责任者拼音</option>
+                                            </select>
+                                        </div>
+                                        <input type="text" class="form-control" onKeyDown="huiche(event,2)"  id="keywords2" placeholder="查找馆藏纸本图书和期刊资源">
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-search" onClick="search_opac2()" style='color: #FFF;cursor: pointer;'>
+                                                检索
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <ul class="tab-friend-link-list">
+										<li>
+<span class="friend-link-label"><img src="./images/default/versionnew/images/icon_search_tag_1.png" alt=""></span>
+<a href="http://libopac.seu.edu.cn/opac/search_more.php" class="friend-link">多字段检索</a>
+<a href="/list.php?fid=626" class="friend-link">馆藏布局</a>
+                                            <a href="/bencandy.php?fid=227&aid=1742" class="friend-link">借阅规则</a>
+                                            <a href="/list.php?fid=625" class="friend-link">借阅方法</a> 
+  <!--a href="/list.php?fid=16" class="friend-link">随书光盘</a--> 
+                                            <a href="list.php?fid=123" class="friend-link">读者荐购</a>
+                                            </a>
+   <a href="https://seu.newbook.pro/" class="friend-link" target="_blank">新书通报</a>
+                                            </a>
+                                        </li>
+<li>
+<span class="friend-link-label"><img src="./images/default/versionnew/images/icon_search_tag_1.png" alt=""></span>
+                                            <a href="descipt.php?fid=366" class="friend-link">阅读推荐</a>
+  <a href="/list.php?fid=546" class="friend-link">每天一本电子书</a>     
+                                            <a href="/list.php?fid=273" class="friend-link">读书节</a>        
+                                            <a href="/list.php?fid=415" class="friend-link">鸿声东南</a>
+ <a href="/list.php?fid=142" class="friend-link">读书会</a>
+ <a href="http://libsly.seu.edu.cn" class="friend-link">书乐园</a>
+                                        </li>
+                                        
+                                    </ul>
+                                </div>
+                                <div class="r-tabs-accordition-title">
+                                    <a class="r-tabs-anchor" href="#searchtabs-3" aria-controls="profile" role="tab" data-toggle="tab">中文检索</a>
+                                </div>
+                                <div role="tabpanel" class="tab-pane" id="searchtabs-3">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control"  onKeyDown="huiche(event,3)"  id="keywords3"  placeholder="一站式查找所有中文电子资源">
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-search"  onClick="xhaoxing()" style='color: #FFF;cursor: pointer;'>
+                                                检索
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <ul class="tab-friend-link-list">
+										<li>
+	<span class="friend-link-label"><img src="./images/default/versionnew/images/icon_search_tag_1.png" alt=""></span>
+ <a href="https://ss.zhizhen.com/help" class="friend-link">使用帮助</a>
+          <a href="http://libopac.seu.edu.cn" class="friend-link">馆藏目录</a>
+	<a href="/module/eds/" class="friend-link">期刊导航</a>
+	<a href="/list.php?fid=19&lan_sign=cn" class="friend-link">中文数据库</a>
+		<a href="/list.php?fid=122" class="friend-link">校外访问</a>
+	<!--a href="#" class="more"><img src="./images/default/versionnew/images/icon_arrow_circle_white.png" alt=""></a-->
+</li>
+                                        
+                                    </ul>
+                                </div>
+                                <div class="r-tabs-accordition-title active">
+                                    <a class="r-tabs-anchor" href="#searchtabs-4" aria-controls="profile" role="tab" data-toggle="tab">数据库</a>
+                                </div>
+                                <div role="tabpanel" class="tab-pane active" id="searchtabs-4">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control"  onKeyDown="huiche(event,5)"  id="keywords4" placeholder="输入数据库名">
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-search" onClick="search_data()" style='color: #FFF;cursor: pointer;'>
+                                                检索
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <ul class="tab-friend-link-list">
+										<li>
+	<span class="friend-link-label"><img src="./images/default/versionnew/images/icon_search_tag_1.png" alt=""></span>
+	<a href="/list.php?fid=256" class="friend-link">版权公告</a>
+	<a href="/list.php?fid=122" class="friend-link">校外访问</a>
+	<a href="/list.php?fid=836" class="friend-link">使用帮助</a>
+	<a href="/module/lectures/?tag=3" class="friend-link">数据库培训</a>
+	<a href="/list.php?fid=19" class="friend-link">数据库导航   <img src="./images/default/versionnew/images/icon_arrow_circle_white.png" alt=""></a>
+</li>
+<li>
+	<span class="friend-link-label"><img src="./images/default/versionnew/images/icon_search_tag_3.png" alt=""></span>
+	<a href="https://www.cnki.net/" class="friend-link" target="_blank">知网</a>
+	<a href="https://g.wanfangdata.com.cn/" class="friend-link" target="_blank">万方</a>
+	<a href="/bencandy.php?fid=250&id=1468" class="friend-link" target="_blank">超星</a>
+	<a href="https://m-tob.jd.com/" class="friend-link" target="_blank">京东读书</a>
+	<a href="https://book.sciencereading.cn/" class="friend-link" target="_blank">科学文库</a> 
+    <a href="https://lib-seu.wqxuetang.com/" class="friend-link" target="_blank">文泉学堂</a>
+	<a href="http://www.airitilibrary.cn/" class="friend-link" target="_blank">华艺</a>
+	<!--a href="/bencandy.php?fid=250&id=7956" class="friend-link">中国共产党思想理论库</a-->
+	<a href="https://www.cnbksy.cn/" class="friend-link" target="_blank">近代报刊全库</a>
+	<a href="http://library.koolearn.com/" class="friend-link" target="_blank">新东方</a>
+	<a href="/list.php?fid=19&filter_sign=lan&filter_value=250" class="more" title="中文数据库导航"><img src="./images/default/versionnew/images/icon_arrow_circle_white.png" alt=""></a>
+</li>
+<li>
+	<span class="friend-link-label"><img src="./images/default/versionnew/images/icon_search_tag_2.png" alt=""></span>
+	<a href="https://www.sciencedirect.com/" class="friend-link" target="_blank">Elsevier</a>
+	<a href="https://link.springer.com/" class="friend-link" target="_blank">Springer</a> 	
+	<a href="https://onlinelibrary.wiley.com/" class="friend-link" target="_blank">Wiley</a>
+	<a href="https://www.engineeringvillage.com/search/quick.url" class="friend-link" target="_blank">Ei</a>
+	<a href="https://webofknowledge.com/" class="friend-link" target="_blank" title="Web of Science">WoS</a>	
+	<a href="https://ieeexplore.ieee.org/" class="friend-link" target="_blank">IEEE</a>
+	<a href="http://pubs.acs.org/" class="friend-link" target="_blank">ACS</a>
+	<a href="https://www.nature.com/" class="friend-link" target="_blank">Nature</a>
+	<a href="http://www.sciencedirect.com/" class="friend-link" target="_blank">Cell</a>
+	<a href="http://www.itextbook.cn/" class="friend-link" target="_blank">爱教材</a>
+	<a href="/list.php?fid=19&filter_sign=lan&filter_value=251" class="more" title="外文数据库导航"><img src="./images/default/versionnew/images/icon_arrow_circle_white.png" alt=""></a>
+</li>
+                                    </ul>
+                                </div>
+                                <div class="r-tabs-accordition-title">
+                                    <a class="r-tabs-anchor" href="#searchtabs-5" aria-controls="profile" role="tab" data-toggle="tab">多媒体检索</a>
+                                </div>
+                                <div role="tabpanel" class="tab-pane" id="searchtabs-5">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" placeholder="查找本馆的多媒体资源" onKeyDown="huiche(event,6)" id='dmtSearch'>
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-search" onclick='dSearch()' style='color: #FFF;cursor: pointer;'>
+                                                检索
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <ul class="tab-friend-link-list">
+										<li>
+<span class="friend-link-label"><img src="./images/default/versionnew/images/icon_search_tag_1.png" alt=""></span>
+<a href="http://10.9.4.30/" class="friend-link" target="_blank">本馆多媒体服务平台</a>
+
+	<a href="https://ssvideo.superlib.com/" class="friend-link" target="_blank">超星学术视频</a>
+	<a href="http://library.koolearn.com/" class="friend-link" target="_blank">新东方多媒体学习库</a>
+	<a href="https://www.jove.com/" class="friend-link" target="_blank">JoVE视频实验期刊</a>
+	
+</li>
+<li>
+<span class="friend-link-label"><img src="./images/default/versionnew/images/icon_search_tag_1.png" alt=""></span>
+<a href="https://www.kuke.com/" class="friend-link" target="_blank">KUKE数字音乐</a>
+
+	<a href="http://js.twbxyz.net/html/homeKy/" class="friend-link" target="_blank">博学易知考研库</a>
+	<a href="http://js.twbxyz.net/html/homeKs/" class="friend-link" target="_blank">博学易知考试库</a>
+	<a href="https://www.12371.cn/xxsx/yskt/" class="friend-link" target="_blank">主题教育有声课堂</a>
+	<a href="https://www.12371.cn/special/dkkjl/" class="friend-link" target="_blank">党课开讲啦</a>
+</li>
+                                        
+                                        
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="tab-search-content-right">
+								<!--<p class="page-info"><big>$todydb[uv]</big>网站在线人数</p>
+                                <div class="split-line"></div>
+                                <p class="page-info"><big>$jgCount</big>当日进馆人数</p>
+                                <div class="split-line"></div>
+                                <p class="page-info"><big>$now</big>可约研修间</p>-->
+                                <p class="page-info"><big>449</big>网站访问人数</p>
+								 <!--p class="page-info"><a href='#' target='_blank'><big>467</big></a>网站在线人数</p-->
+                                <div class="split-line"></div>
+                                <p class="page-info"><a href='lib.php' target='_blank'><big>1505</big></a>当日进馆人数</p>
+                                <div class="split-line"></div>
+                                <p class="page-info"><a href='http://libic.seu.edu.cn' target='_blank'><big>23</big></a>可约研修间</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="icon-group">
+                <div class="section">
+					<a class="icon-group-item" href="list.php?fid=53">
+                        <span class="group-item-img">
+                            <img src="./images/default/versionnew/images/group-item-img-1.png" alt="">
+                        </span>
+                        <span class="group-item-name">查收查引</span>
+                    </a>
+                    <a class="icon-group-item" href="list.php?fid=54">
+                        <span class="group-item-img">
+                            <img src="./images/default/versionnew/images/group-item-img-2.png" alt="">
+                        </span>
+                        <span class="group-item-name">科技查新</span>
+                    </a>
+                    <a class="icon-group-item" href="https://libic.seu.edu.cn">
+                        <span class="group-item-img">
+                            <img src="./images/default/versionnew/images/group-item-img-3.png" alt="">
+                        </span>
+                        <span class="group-item-name">空间预约</span>
+                    </a>
+        <a class="icon-group-item" href="list.php?fid=55">
+                        <span class="group-item-img">
+                            <img src="./images/default/versionnew/images/group-item-img-5.png" alt="">
+                        </span>
+                        <span class="group-item-name">原文传递</span>
+                    </a>
+                    <a class="icon-group-item" href="module/lectures/?tag=2">
+                        <span class="group-item-img">
+                            <img src="./images/default/versionnew/images/group-item-img-4.png" alt="">
+                        </span>
+                        <span class="group-item-name">本馆讲座</span>
+                    </a>
+          <a class="icon-group-item" href="https://www.yuntaigo.com/seu.html" title="您选书，图书馆买单">
+                        <span class="group-item-img">
+                            <img src="./images/default/versionnew/images/group-item-img-7.png" alt="">
+                        </span>
+                        <span class="group-item-name">推荐购买</span>
+                    </a>
+            <a class="icon-group-item" href="list.php?fid=366">
+                        <span class="group-item-img">
+                            <img src="./images/default/versionnew/images/group-item-img-6.png" alt="">
+                        </span>
+                        <span class="group-item-name">东南荐读</span>
+                    </a>
+
+           
+                    <a class="icon-group-item" href="list.php?fid=103">
+                        <span class="group-item-img">
+                            <img src="./images/default/versionnew/images/group-item-img-8.png" alt="">
+                        </span>
+                        <span class="group-item-name">东图微课</span>
+                    </a>
+                    <a class="icon-group-item" href="https://library.seu.edu.cn/libyingxin/" target="_blank">
+                        <span class="group-item-img">
+                            <img src="./images/default/versionnew/images/group-item-img-9.png" alt="">
+                        </span>
+                        <span class="group-item-name">新生专栏</span>
+                    </a>
+                    <a class="icon-group-item" href="list.php?fid=122">
+                        <span class="group-item-img">
+                            <img src="./images/default/versionnew/images/group-item-img-10.png" alt="">
+                        </span>
+                        <span class="group-item-name">校外访问</span>
+                    </a>
+                </div>
+            </div>
+			<div id="page-bg-carousel" class="carousel slide" data-interval="10000" data-ride="carousel">
+                <!-- Wrapper for slides -->
+                <div class="carousel-inner" role="listbox">
+                    <div class="item active">
+    <a href='/list.php?fid=844' target=""><img src="/m_upload/images/homepage/FP-BG-2026-1029.jpg" alt="东大学人文献展"></a>
+</div>
+
+<div class="item">
+    <a href='https://mp.weixin.qq.com/s/Besf3a6f-FdrHN_ncf0ZOw' target="_blank"><img src="/m_upload/images/homepage/FP-BG-2026-1014.png" alt="东大学人文献展"></a>
+</div>
+
+<div class="item">
+    <a href='https://mp.weixin.qq.com/s/xz1Fo5oAo-9grFCwn9udQQ' target="_blank"><img src="/m_upload/images/homepage/FP-BG-2026-1009.png" alt="建院画展"></a>
+</div>
+
+
+<!--div class="item">
+    <a href='https://mp.weixin.qq.com/s/aZn5mZJILFEWiMwACB-fZQ' target="_blank"><img src="/m_upload/images/homepage/FP-BG-2026-0521.png" alt=""></a>
+</div-->
+
+<div class="item">
+    <a href='https://mp.weixin.qq.com/s/xF4sfroVueLPPpMx3mFfcQ'><img src="/m_upload/images/homepage/FP-BG-2026-0928.jpg" alt="素养讲座"></a>
+</div>
+
+<div class="item">
+   <a href="https://mp.weixin.qq.com/s/7shhuG30LiBzLvl_BE3VwQ" target="_blank"><img src="/m_upload/images/homepage/FP-BG-2026-1010.png" alt="共享资料室"></a>
+</div>
+
+<!--div class="item">
+    <a href="https://mp.weixin.qq.com/s/yPHzNTv9y035erExr5rQzQ" target="_blank"><img src="/m_upload/images/homepage/FP-BG-2026-0313.png" alt=""></a>
+</div-->
+
+<!--div class="item">
+    <a href='javascript:void(0);'><img src="/m_upload/images/homepage/FP-BG-2026-0403-1.png" alt="藏书章"></a>
+</div-->
+
+<!--div class="item">
+    <a href='javascript:void(0);'><img src="/m_upload/images/homepage/page_bg.png" alt=""></a>
+</div-->
+
+
+<div class="item">
+	<a href='/list.php?fid=218'>
+		<video id="v1" autoplay muted loop style="width: 100%;height:100%;object-fit:fill;">
+			<source  src="/m_upload/images/homepage/FP-BG-main.mp4">
+		</video>
+	</a>
+</div>
+                </div>
+				<a class="left carousel-control" href="#page-bg-carousel" role="button" data-slide="prev">
+                    <span class="icon-chevron-left" aria-hidden="true"></span>
+                    <span class="sr-only">Previous</span>
+                </a>
+                <a class="right carousel-control" href="#page-bg-carousel" role="button" data-slide="next">
+                    <span class="icon-chevron-right" aria-hidden="true"></span>
+                    <span class="sr-only">Next</span>
+                </a>
+            </div>
+        </div>
+        <!--header end-->
+        <div class="main">
+            <div class="section">
+                <div class="news-event-wrap cf">
+                    <div class="index-caursol-wrap">
+                        <div id="carousel-example-generic" class="carousel slide" data-ride="carousel">
+                            <!-- Wrapper for slides -->
+                            <div class="carousel-inner" role="listbox">
+								<div class="item active">
+<a href="/list.php?fid=718" target="_blank"><div style="position:absolute;width:60px;height:20px;left:475px;top:40px;"><img src="/m_upload/more-small.png" alt=""></div></a>
+<a href="/m_upload/2026-12.pdf"><img src="/m_upload/2026-12.png" alt=""></a>
+<div class="carousel-caption">
+<span class="carousel-page">1/5</span>
+<a class="swiper-caption">图书馆2026年12月活动安排</a></div>
+</div>
+
+
+<div class="item">
+<a href="/list.php?fid=718" target="_blank"><div style="position:absolute;width:60px;height:20px;left:475px;top:40px;"><img src="/m_upload/more-small.png" alt=""></div></a>
+<a href="/bencandy.php?fid=263&id=12155" target="_blank"><img src="/m_upload/images/homepage/news2611-02.jpg" alt=""></a>
+<div class="carousel-caption">
+<span class="carousel-page">2/5</span>
+<a class="swiper-caption" >图书馆在首届高校图书馆“AI+管理服务”大赛中荣获佳绩</a></div>
+</div>
+
+
+<div class="item">
+<a href="/list.php?fid=718" target="_blank"><div style="position:absolute;width:60px;height:20px;left:475px;top:40px;"><img src="/m_upload/more-small.png" alt=""></div></a>
+<a href="/bencandy.php?fid=263&id=12096" target="_blank"><img src="/m_upload/images/homepage/news2609-2.jpg" alt=""></a>
+<div class="carousel-caption">
+<span class="carousel-page">3/5</span>
+<a class="swiper-caption" >图书馆开展“读给远方的家人与朋友”图书集市随手借活动</a></div>
+</div>
+
+<div class="item">
+<a href="/list.php?fid=718" target="_blank"><div style="position:absolute;width:60px;height:20px;left:475px;top:40px;"><img src="/m_upload/more-small.png" alt=""></div></a>
+<a href="/bencandy.php?fid=263&id=12097" target="_blank"><img src="/m_upload/images/homepage/news2609-3.jpg" alt=""></a>
+<div class="carousel-caption">
+<span class="carousel-page">4/5</span>
+<a class="swiper-caption" >东南大学图书馆2026年外文原版图书秋季荐购展圆满落幕</a></div>
+</div>
+
+
+<div class="item">
+<a href="/list.php?fid=718" target="_blank"><div style="position:absolute;width:60px;height:20px;left:475px;top:40px;"><img src="/m_upload/more-small.png" alt=""></div></a>
+<a href="/bencandy.php?fid=263&id=12095" target="_blank"><img src="/m_upload/images/homepage/news2609-4.jpg" alt=""></a>
+<div class="carousel-caption">
+<span class="carousel-page">5/5</span>
+<a class="swiper-caption" >南京高校（江宁地区）图书馆联合体2026年度工作会议在我馆召开</a></div>
+</div>
+
+
+
+
+
+                            </div>
+
+                            <!-- Controls -->
+                            <a class="left carousel-control" href="#carousel-example-generic" role="button" data-slide="prev">
+                                <span class="icon-chevron-left" aria-hidden="true"></span>
+                                <span class="sr-only">Previous</span>
+                            </a>
+                            <a class="right carousel-control" href="#carousel-example-generic" role="button" data-slide="next">
+                                <span class="icon-chevron-right" aria-hidden="true"></span>
+                                <span class="sr-only">Next</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="news-events">
+                        <div class="card">
+						    <div class="card-header">
+                                <a href="/list.php?fid=263" class="more">更多</a>
+                                <div class="title">新闻资讯</div>
+                            </div>
+                            <!--<div class="card-header">
+                                <a href="http://lib.seu.edu.cn/list.php?fid=263" class="more">更多</a>
+                                <div class="title">新闻资讯</div>
+                            </div>-->
+                            <ul>
+								<li class="list-item" >
+	<span class="time">12-03</span> <a class="name"  href="/bencandy.php?fid=263&id=12330" title="图书馆开展“读给千年的遗韵与探新”图书集市随手借活动" target="_self"><span class="tag-green">新闻</span>图书馆开展“读给千年的遗韵与探新”图书集市随手借活动</a> 
+</li>
+								<li class="list-item">
+                                    <span class="time">12-03</span>
+                                    <a class="name" href="/bencandy.php?fid=263&id=12328" title="学科服务零距离，开放科学面对面——图书馆“学科服务宣传日”活动成功举办"><span class="tag-green">新闻</span>学科服务零距离，开放科学面对面——图书馆“学科服务宣传日”活动成功举办</a>
+                                </li>
+<li class="list-item">
+                                    <span class="time">12-01</span>
+                                    <a class="name" href="/bencandy.php?fid=263&id=12327" title="图书馆开展“长征精神砺初心”图书集市随手借活动"><span class="tag-green">新闻</span>图书馆开展“长征精神砺初心”图书集市随手借活动</a>
+                                </li>
+<li class="list-item">
+                                    <span class="time">12-01</span>
+                                    <a class="name" href="/bencandy.php?fid=263&id=12326" title="图书馆2026年“馆长听你说”活动成功举办"><span class="tag-green">新闻</span>图书馆2026年“馆长听你说”活动成功举办</a>
+                                </li>
+<li class="list-item">
+                                    <span class="time">11-30</span>
+                                    <a class="name" href="/bencandy.php?fid=263&id=12324" title="东南大学图书馆2026年度馆员知识技能大赛圆满举办"><span class="tag-green">新闻</span>东南大学图书馆2026年度馆员知识技能大赛圆满举办</a>
+                                </li>
+<li class="list-item">
+                                    <span class="time">11-30</span>
+                                    <a class="name" href="/bencandy.php?fid=263&id=12323" title="深耕信息素养，助力科研启航——2026秋季学期四牌楼、丁家桥校区专题讲座顺利举办"><span class="tag-green">新闻</span>深耕信息素养，助力科研启航——2026秋季学期四牌楼、丁家桥校区专题讲座顺利举办</a>
+                                </li>
+<li class="list-item">
+                                    <span class="time">11-30</span>
+                                    <a class="name" href="/bencandy.php?fid=263&id=12322" title="图书馆2026年12月活动安排"><span class="tag-red">公告</span>图书馆2026年12月活动安排</a>
+                                </li>
+<li class="list-item">
+                                    <span class="time">11-27</span>
+                                    <a class="name" href="/bencandy.php?fid=263&id=12241" title="丁捷诗画集《时间投下的诱饵》（中英文版）分享会在东南大学举行"><span class="tag-green">新闻</span>丁捷诗画集《时间投下的诱饵》（中英文版）分享会在东南大学举行</a>
+                                </li>
+
+                                
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="action-events">
+                        <div class="card">
+                            
+							<div class="card-header">
+<a href="/list.php?fid=662" class="more">更多</a>
+<div class="title">活动讲座</div>
+</div>
+<div class="cf">
+<ul class="cf" style="float:left;width:50%">
+<li class="list-item active">
+<div class="action">
+<a href="/m_upload/2026-12.pdf"  class="name" title="" target="_blank"><b>图书馆12月活动安排</b></a>
+<div class="caption">
+<span class="time">12月1日-12月31日</span>
+<span class="offline">点击查看详情</span>
+</div>
+</div>
+</li>
+
+<li class="list-item">
+<div class="action">
+<a href="javascript:void(0);" class="name" target="" title="学科服务宣传日">学科服务宣传日</a>
+<div class="caption">
+<span class="time">12月1日</span>
+<span class="offline">九龙湖校区橘园食堂前</span>
+</div>
+</div>
+</li>
+
+<li class="list-item">
+<div class="action">
+<a href="javascript:void(0);" class="name" target="" title="围炉夜话“我的世界观——你眼中的世界是什么样的？”">围炉夜话“我的世界观——你眼中的世界是什么样的？”</a>
+<div class="caption">
+<span class="time">12月4日-12月5日</span>
+<span class="offline">李文正图书馆B102、四牌楼校区图书馆103室</span>
+</div>
+</div>
+</li>
+
+
+<li class="list-item">
+<div class="action">
+<a href="javascript:void(0);" class="name" target="" title="“阅见新岁·书香迎新”图书馆嘉年华">“阅见新岁·书香迎新”图书馆嘉年华</a>
+<div class="caption">
+<span class="time">12月22日</span>
+<span class="offline">李文正图书馆</span>
+</div>
+</div>
+</li>
+</ul>
+<ul class="cf" style="float:left;width:50%">
+<li class="list-item">
+<div class="action">
+<a href="https://v.wjx.cn/vm/YDWjY3W.aspx#"  class="name" title="图书馆信息素养讲座反馈调查问卷(秋季版）" target="_blank"><b>图书馆信息素养讲座反馈调查问卷(秋季版）</b></a>
+<div class="caption">
+<span class="time">9月-12月</span>
+<span class="time">在线调查</span>
+</div>
+</div>
+</li>
+
+<li class="list-item">
+<div class="action">
+<a href="javascript:void(0);" class="name" target="" title="“新时代·新经典·新篇章”主题书展">“新时代·新经典·新篇章”主题书展</a>
+<div class="caption">
+<span class="time">12月1日-12月31日</span>
+<span class="offline">李文正图书馆二楼中厅</span>
+</div>
+</div>
+</li>
+
+<li class="list-item">
+<div class="action">
+<a href="javascript:void(0);"  class="name"  title="“智能纪元”主题书展”" target="_blank">“智能纪元”主题书展</a>
+<div class="caption">
+<span class="time">12月1日-12月31日</span>
+<span class="offline">李文正图书馆新书展示室A100</span>
+</div>
+</div>
+</li>
+
+<li class="list-item">
+<div class="action">
+<a href="javascript:void(0);"  class="name"  title="第四届中国当代中青年书法精英作品研究展" target="_blank">第四届中国当代中青年书法精英作品研究展</a>
+<div class="caption">
+<span class="time">12月</span>
+<span class="offline">李文正图书馆展览中心B204</span>
+</div>
+</div>
+</li>
+
+
+
+</ul>
+</div>
+                        </div>
+                    </div>
+                    <div class="resource-events">
+                        <div class="card">
+                            
+							<div class="card-header">
+                                <a href="list.php?fid=264" class="more">更多</a>
+                                <div class="title">资源动态</div>
+                            </div>
+							<ul>
+							<li class="list-item">
+                                    <span class="time">04-23</span>
+									<a class="name" href="/bencandy.php?fid=264&id=11053" title="东南大学图书馆中外文图书资源建设 读者需求调查问卷"  target="_self">
+                                        <span class="tag-purple">通知</span>东南大学图书馆中外文图书资源建设 读者需求调查问卷</a>
+                                </li><li class="list-item">
+                                    <span class="time">11-30</span>
+									<a class="name" href="/bencandy.php?fid=264&id=12321" title="Scopus AI 开通试用"  target="_self">
+                                        <span class="tag-olian">试用</span>Scopus AI 开通试用</a>
+                                </li><li class="list-item">
+                                    <span class="time">09-30</span>
+									<a class="name" href="/bencandy.php?fid=264&id=12104" title="Web of Science AI平台正式开通"  target="_self">
+                                        <span class="tag-orange">已购</span>Web of Science AI平台正式开通</a>
+                                </li><li class="list-item">
+                                    <span class="time">08-26</span>
+									<a class="name" href="/bencandy.php?fid=264&id=12048" title="Web of Science Research Assistant（Web of Science AI研究助手）开通试用"  target="_self">
+                                        <span class="tag-olian">试用</span>Web of Science Research Assistant（Web of Science AI研究助手）开通试用</a>
+                                </li><li class="list-item">
+                                    <span class="time">08-20</span>
+									<a class="name" href="/bencandy.php?fid=264&id=12044" title="Cell Press子刊《Matter》正式开通"  target="_self">
+                                        <span class="tag-orange">已购</span>Cell Press子刊《Matter》正式开通</a>
+                                </li><li class="list-item">
+                                    <span class="time">07-01</span>
+									<a class="name" href="/bencandy.php?fid=264&id=12042" title="EBSCO&#40;BSU&#41;独家收录INFORMS与AOM顶级期刊"  target="_self">
+                                        <span class="tag-orange">已购</span>EBSCO&#40;BSU&#41;独家收录INFORMS与AOM顶级期刊</a>
+                                </li><li class="list-item">
+                                    <span class="time">06-30</span>
+									<a class="name" href="/bencandy.php?fid=264&id=12036" title=" H.W. Wilson专题数据库（应用科技全文库）已开通使用（使用期限：2026.7.1-2027.6.30）"  target="_self">
+                                        <span class="tag-orange">已购</span> H.W. Wilson专题数据库（应用科技全文库）已开通使用（使用期限：2026.7.1-2027.6.30）</a>
+                                </li><li class="list-item">
+                                    <span class="time">05-22</span>
+									<a class="name" href="/bencandy.php?fid=264&id=11790" title="“闻道”科学导航试用，科研全流程智能升级！"  target="_self">
+                                        <span class="tag-olian">试用</span>“闻道”科学导航试用，科研全流程智能升级！</a>
+                                </li>
+							</ul>
+                        </div>
+                    </div>
+                </div>
+				 <h3 class="module-title">AI资源聚合</h3>
+				<div class="main-adv-wrap cf">
+					<div class="col-sm-4">
+	<a href="/list.php?fid=744" class="item"> <img src="/upload/ai/ai02.jpg" alt="文献资源推荐" /> <span class="main-adv-title">文献资源推荐</span> </a> 
+</div>
+<div class="col-sm-4">
+	<a href="/list.php?fid=745" class="item"> <img src="/upload/ai/ai01.jpg" alt="国内AI大模型" /> <span class="main-adv-title">国内AI大模型</span> </a> 
+</div>
+<div class="col-sm-4">
+	<a href="/list.php?fid=746" class="item"> <img src="/upload/ai/ai03.jpg" alt="网络资源导航" /> <span class="main-adv-title">网络资源导航</span> </a> 
+</div>   
+                </div>
+                <h3 class="module-title">特色专区</h3>
+                <div class="main-adv-wrap cf">
+					<!--1行左-->
+<div class="col-sm-4">
+<a href="/list.php?fid=704" class="item" title="学术服务专区">
+<img src="./m_upload/images/homepage/FP-SP-2023-1016.png" alt="学术服务专区">
+<span class="main-adv-title">学术服务专区</span>
+</a>
+</div>
+
+<!--1行中-->
+<div class="col-sm-4">
+<a href="/list.php?fid=844" target="_blank" class="item" title="2026年优质服务推广月">
+<img src="/m_upload/images/homepage/FP-SP-2026-1029.jpg" alt="2026年优质服务推广月">
+<span class="main-adv-title">2026年优质服务推广月</span>
+</a>
+</div>
+
+
+
+<!--1行右-->
+<div class="col-sm-4">
+<a href="/list.php?fid=822" class="item" title="2026年读书节">
+<img src="/m_upload/images/homepage/FP-SP-2026-0408.png" alt="2026年读书节">
+<span class="main-adv-title"> 2026年读书节</span>
+</a>
+</div>
+
+<!--2行左-->
+<div class="col-sm-4">
+<a href="https://ir.seu.edu.cn/" class="item" title="东南大学知识库">
+<img src="./images/default/versionnew/images/news-img-4.png" alt="东南大学知识库">
+<span class="main-adv-title">东南大学知识库</span>
+</a>
+</div>
+
+
+<!--2行中-->
+<div class="col-sm-4">
+<a href="https://library.seu.edu.cn/ipc/" class="item" title="东南大学高校国家知识产权信息服务中心">
+<img src="/upload_files/article/457/1_20250324152916.png" alt="东南大学高校国家知识产权信息服务中心">
+<span class="main-adv-title">东南大学高校国家知识产权信息服务中心</span>
+</a>
+</div>
+
+<!--2行右-->
+<div class="col-sm-4">
+<a href="/list.php?fid=711" class="item" title="院系服务清单">
+<img src="./m_upload/images/homepage/FP-SP-2026-1016.png" alt="院系服务清单">
+<span class="main-adv-title">院系服务清单</span>
+</a>
+</div>
+
+                    
+                </div>
+                <h3 class="module-title">常用服务</h3>
+                <div class="service-common-list cf">
+					<div class="col-sm-4">
+                        <div class="service-list-item">
+                            <ul class="service-list-group cf">
+                                <li>
+                                    <h4>资源发现</h4>
+                                    <div class="service-list">
+                                        <a href="/list.php?fid=2">至善搜索</a>
+                                        <a href="list.php?fid=6">超星中文发现</a>
+                                        <a href="list.php?fid=7">读秀学术搜索</a>
+                                        <a href="list.php?fid=590">学术资源地图</a>
+                                    </div>
+                                </li>
+                                <li>
+                                    <h4>东南特藏</h4>
+                                    <div class="service-list">
+                                        <a href="list.php?fid=46">东南硕博论文库</a>
+                                        <a href="list.php?fid=32">东南大学知识库</a>
+                                        <a href="list.php?fid=34">国鼎图书室</a>
+                                        <a href="list.php?fid=35">饭牛草堂</a>
+                                    </div>
+                                </li>
+                                <li>
+                                    <h4>多媒体</h4>
+                                    <div class="service-list">
+<a href="list.php?fid=8">多媒体搜索</a>
+                                        <a href="list.php?fid=26">超星学术视频</a>
+                                        <a href="list.php?fid=31">KUKE数字音乐</a>
+                                        <a href="bencandy.php?fid=251&id=7728">JoVE视频</a>
+                                    </div>
+                                </li>
+                                <li>
+                                    <h4>研究工具</h4>
+                                    <div class="service-list">
+                                        <a href="list.php?fid=61">文献管理</a>
+                                        <a href="list.php?fid=558">科研管理</a>
+                                        <a href="list.php?fid=559">专利分析</a>
+                                        <a href="list.php?fid=827">自然指数期刊</a>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="service-list-item">
+                            <ul class="service-list-group cf">
+                                <li>
+                                    <h4>研究服务</h4>
+                                    <div class="service-list">
+                                        <a href="list.php?fid=53">查收查引</a>
+                                        <a href="list.php?fid=54">科技查新</a>
+                                        <a href="list.php?fid=55">原文传递</a>
+                                        <a href="list.php?fid=58">知识产权</a>
+                                    </div>
+                                </li>
+                                <li>
+                                    <h4>教学支持</h4>
+                                    <div class="service-list">
+                                        <a href="list.php?fid=89">空间服务</a>
+                                        <a href="http://www.itextbook.cn/" target="_blank">教材教参</a>
+                                        <a href="list.php?fid=91">外国教材中心</a>
+                                        <a href="list.php?fid=93">教师荐购</a>
+                                    </div>
+                                </li>
+                                <li>
+                                    <h4>学术帮助</h4>
+                                    <div class="service-list">
+                                        <a href="list.php?fid=704">ESI通报</a>
+                                        <a href="list.php?fid=686">学术快报</a>
+                                        <a href="list.php?fid=595">CSSCI投稿</a>
+                                        <a href="list.php?fid=826">开放科学</a>
+
+                                    </div>
+                                </li>
+                                <li>
+                                    <h4>学习支持</h4>
+                                    <div class="service-list">
+                                        <a href="list.php?fid=613">学习指南</a>
+                                        <a href="https://library.seu.edu.cn/libyingxin/" target="_blank">新生专栏</a>
+                                        <a href="list.php?fid=103">东图微课</a>
+                                        <!--a href="list.php?fid=16">随书光盘</a-->
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="service-list-item">
+                            <ul class="service-list-group cf">
+                                <li>
+                                    <h4>阅读推广</h4>
+                                    <div class="service-list">
+                                        <a href="list.php?fid=546">每天一本电子书</a>
+   <a href="list.php?fid=415">鸿声东南</a>
+                                        <a href="list.php?fid=140">书乐园</a>
+                                        <a href=""> </a>
+                                    </div>
+                                </li>
+                                <li>
+                                    <h4>关于我们</h4>
+                                    <div class="service-list">
+                                        <a href="list.php?fid=218">本馆介绍</a>
+                                        <a href="list.php?fid=220">开放时间</a>
+                                        <a href="list.php?fid=219">本馆布局</a>
+                                        <a href="list.php?fid=221">本馆简讯</a>
+                                    </div>
+                                </li>
+                                <li>
+                                    <h4>综合服务</h4>
+                                    <div class="service-list">
+                                        <a href="list.php?fid=776">读书节</a>
+                                        <a href="list.php?fid=783">毕业季</a>
+                                        <a href="list.php?fid=838">迎新季</a>
+                                        <a href="list.php?fid=844">优质服务推广月</a>
+                                    </div>
+                                </li>
+                                <li>
+                                    <h4>联系我们</h4>
+                                    <div class="service-list">
+                                        <a href="list.php?fid=233">本馆电话</a>
+                                        <a href="list.php?fid=112">智能咨询</a>
+                                        <a href="list.php?fid=234">电子邮箱</a>
+                                        <a href="list.php?fid=124">图书捐赠</a>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                </div>
+
+                <h3 class="module-title"><a href="/list.php?fid=764" target="_blank" style='color:#405133'>爱上阅读</a></h3>
+
+                <div class="read-aec-con">
+					<a class="arrow-left" href="#"></a>
+                    <a class="arrow-right" href="#"></a>
+                  
+					<div class="swiper-container"  >
+                        <div class="swiper-wrapper"  >
+							<div class="swiper-slide" style="width:200px !important;">
+	<div class="book-img">
+		<a href="/bencandy.php?fid=537&id=11396"> <img src="/upload_files/article/457/1_20261103123456.png" alt="" /> </a> 
+	</div>
+	<p class="book-name">
+		<a href="/bencandy.php?fid=537&id=11396">局外人</a> 
+	</p>
+<!--1-->
+</div>
+<div class="swiper-slide" style="width:200px !important;">
+	<div class="book-img">
+		<a href="/bencandy.php?fid=537&id=8440"> <img src="/upload_files/article/457/1_20261105123456.png" alt="" /> </a> 
+	</div>
+	<p class="book-name">
+		<a href="/bencandy.php?fid=537&id=8440">无人生还</a> 
+	</p>
+<!--2-->
+</div>
+<div class="swiper-slide" style="width:200px !important;">
+	<div class="book-img">
+		<a href="/bencandy.php?fid=537&id=8906"> <img src="/upload_files/article/457/1_20261106123456.png" alt="" /> </a> 
+	</div>
+	<p class="book-name">
+		<a href="/bencandy.php?fid=537&id=8906">献给阿尔吉侬的花束</a> 
+	</p>
+<!--3-->
+</div>
+<div class="swiper-slide" style="width:200px !important;">
+	<div class="book-img">
+		<a href="/bencandy.php?fid=537&id=11051"> <img src="/upload_files/article/457/1_20261110123456.png" alt="" /> </a> 
+	</div>
+	<p class="book-name">
+		<a href="/bencandy.php?fid=537&id=11051">被嫌弃的松子的一生</a> 
+	</p>
+<!--4-->
+</div>
+<div class="swiper-slide" style="width:200px !important;">
+	<div class="book-img">
+		<a href="/bencandy.php?fid=537&id=11425"> <img src="/upload_files/article/457/1_20261111123456.png" alt="" /> </a> 
+	</div>
+	<p class="book-name">
+		<a href="/bencandy.php?fid=537&id=11425">挪威的森林</a> 
+	</p>
+<!--5-->
+</div>
+<div class="swiper-slide" style="width:200px !important;">
+	<div class="book-img">
+		<a href="/bencandy.php?fid=537&id=12143"> <img src="/upload_files/article/457/1_20261113123456.png" alt="" /> </a> 
+	</div>
+	<p class="book-name">
+		<a href="/bencandy.php?fid=537&id=12143">关于我母亲的谎言</a> 
+	</p>
+<!--6-->
+</div>
+<div class="swiper-slide" style="width:200px !important;">
+	<div class="book-img">
+		<a href="/bencandy.php?fid=537&id=8046"> <img src="/upload_files/article/457/1_20261116123456.png" alt="" /> </a> 
+	</div>
+	<p class="book-name">
+		<a href="/bencandy.php?fid=537&id=8046">万历十五年</a> 
+	</p>
+<!--7-->
+</div>
+<div class="swiper-slide" style="width:200px !important;">
+	<div class="book-img">
+		<a href="/bencandy.php?fid=537&id=8221"> <img src="/upload_files/article/457/1_20261119123456.png" alt="" /> </a> 
+	</div>
+	<p class="book-name">
+		<a href="/bencandy.php?fid=537&id=8221">上帝掷骰子吗</a> 
+	</p>
+<!--8-->
+</div>
+<div class="swiper-slide" style="width:200px !important;">
+	<div class="book-img">
+		<a href="/bencandy.php?fid=537&id=12160"> <img src="/upload_files/article/457/1_20261123123456.png" alt="" /> </a> 
+	</div>
+	<p class="book-name">
+		<a href="/bencandy.php?fid=537&id=12160">奥兰多</a> 
+	</p>
+<!--9-->
+</div>
+<div class="swiper-slide" style="width:200px !important;">
+	<div class="book-img">
+		<a href="/bencandy.php?fid=537&id=12188"> <img src="/upload_files/article/457/1_20261127123456.png" alt="" /> </a> 
+	</div>
+	<p class="book-name">
+		<a href="/bencandy.php?fid=537&id=12188">沉默的病人</a> 
+	</p>
+<!--10-->
+</div>
+                          
+                        </div>
+                        <div class="swiper-button-prev"></div>
+                        <div class="swiper-button-next"></div>
+                    </div>
+			
+                </div>
+            </div>
+        </div>
+		<script>
+//馆藏目录
+    function search_opac1() {
+	
+		var tmp_keywords = document.getElementById('keywords1').value;
+        tmp_keywords = $.trim(tmp_keywords);
+        if (tmp_keywords.length == 0 || tmp_keywords == '输入任意关键词可检索图书、期刊或其他资源....') {
+            alert('检索词不能为空');
+        } else {
+            tmp_search = encodeURIComponent(tmp_keywords);
+               //url = "http://lib.seu.edu.cn/show.htm";
+			   //url = "https://search.ebscohost.com/login.aspx?direct=true&authtype=ip,guest&custid=s1397862&groupid=main&profile=eds&bquery="+tmp_search;
+				 url = "https://research.ebsco.com/c/26ojzk/search/results?q="+tmp_search;
+           window.open(url)
+        }
+    }
+
+	//馆藏目录
+    function search_opac2() {
+	
+        var tmp_keywords = document.getElementById('keywords2').value;
+        var tmp_type = document.getElementById('tmp_type').value;
+        //var tmp_type = 'title';
+		
+        tmp_keywords = $.trim(tmp_keywords);
+		
+        if (tmp_keywords.length == 0 || tmp_keywords == '请输入检索词') {
+            alert('检索词不能为空');
+        } else {
+            tmp_search = encodeURIComponent(tmp_keywords);
+            url = "http://libopac.seu.edu.cn/opac/openlink.php?strSearchType="+tmp_type+"&historyCount=1&strText="+tmp_search+"&doctype=ALL&match_flag=forward&displaypg=20&sort=CATA_DATE&orderby=desc&showmode=list&dept=ALL&x=20&y=22"
+			
+           window.open(url)
+        }
+    }
+
+	//中文检搜
+    function xhaoxing() {
+        var tmp_keywords = document.getElementById('keywords3').value;
+        tmp_keywords = $.trim(tmp_keywords);
+        if (tmp_keywords.length == 0 || tmp_keywords == '请输入检索词') {
+            alert('检索词不能为空');
+        } else {
+            tmp_search = encodeURIComponent(tmp_keywords);
+            url = "http://ss.zhizhen.com/s?sw="+tmp_search+"&size=15&isort=0&x=0_313";
+            window.open(url)
+        }
+    }
+	
+	//数据库
+    function search_data() {
+        var tmp_keywords = document.getElementById('keywords4').value;
+        tmp_keywords = $.trim(tmp_keywords);
+		
+        if (tmp_keywords.length == 0 || tmp_keywords == '请输入检索词') {
+            alert('检索词不能为空');
+        } else {
+            tmp_search = encodeURIComponent(tmp_keywords);
+            url = "/list.php?fid=19&skey="+tmp_search;
+            window.open(url)
+        }
+    }
+
+	//数据库
+    function dSearch() {
+        var tmp_keywords = document.getElementById('dmtSearch').value;
+        tmp_keywords = $.trim(tmp_keywords);
+		
+        if (tmp_keywords.length == 0 || tmp_keywords == '请输入检索词') {
+            alert('检索词不能为空');
+        } else {
+            tmp_search = encodeURIComponent(tmp_keywords);
+            url = "http://10.9.4.30/index.php?m=content&c=index&a=lists&show=&catid=&keyword="+tmp_search+"&header_id="
+            window.open(url)
+        }
+    }
+</script>
+<!--AI馆员入口代码-->
+<script type="text/javascript" src="https://robot.chaoxing.com/sdk/CxRobotSdkJs.js"></script>
+<script type="text/javascript">
+    CxRobotSdkJs.init("https://robot.chaoxing.com/embedChat?unitId=24608&robotId=6c677b064dc7409992d6c0f06006d174&groupId=0&openType=openUrl&openPage=coze", "aa7e74c340d215885d93f451a6b086a7");
+</script>
+
+<script>
+/*
+(function(){
+    var bp = document.createElement('script');
+    var curProtocol = window.location.protocol.split(':')[0];
+    if (curProtocol === 'https'){
+   bp.src = 'https://zz.bdstatic.com/linksubmit/push.js';
+  }
+  else{
+  bp.src = 'http://push.zhanzhang.baidu.com/push.js';
+  }
+    var s = document.getElementsByTagName("script")[0];
+    s.parentNode.insertBefore(bp, s);
+})();*/
+</script>
+<!--
+-->
+<!--footer start-->
+        <div class="footer">
+            <div class="top">
+                <div class="section">
+                    <div class="fl">
+                        <a class="dropdown" id="dLabel" title="收缩/展开">
+                            网站地图
+                            <span class="arrow-down"></span>
+                        </a>
+                    </div>
+                    <span class="viewer-num fr">已有32734573人访问</span>
+                </div>
+				<!--div style="margin-top:10px;"></div-->
+            </div>
+            <div class="foot-content">
+                <div class="foot-bg"></div>
+                <div class="section minus-margin-top">
+                    <div class="site-map">
+                        
+						 
+                    <dl>
+                        <dt>
+                        <span class="cate-detail-tit">查找资源</span>
+                    </dt>
+                        <dd>
+                            <ul class="nav-list-level2 cf">
+ 
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=17" target="_self">资源发现</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=2" target="_self">至善搜索</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=6" target="_self">超星中文发现</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=7" target="_self">读秀学术搜索</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=8" target="_self">多媒体搜索</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=10" target="_self">E-读</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=17" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=3" target="_self">查找图书</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=4" target="_self">馆藏目录</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=586" target="_self">中文电子书</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=688" target="_self">外文电子书</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=366" target="_self">东南荐读</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=14" target="_self">CADAL</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=15" target="_self">CASHL</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=3" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=18" target="_self">查找文章</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=19" target="_self">数据库</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=20" target="_self">期刊导航</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=390" target="_self">东南硕博论文</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=19&dbtype=21" target="_self">电子报纸</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=22" target="_self">专利信息</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=827" target="_self">自然指数期刊</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=18" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=23" target="_self">多媒体</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=25" target="_self">多媒体搜索</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=26" target="_self">超星学术视频</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=29" target="_self">好医生视频</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=31" target="_self">KUKE数字音乐</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=23" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=24" target="_self">东南特藏</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=32" target="_self">东南大学知识库</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=33" target="_self">东南硕博论文</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=391" target="_self">东南伦理道德库</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=34" target="_self">国鼎图书室</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=35" target="_self">饭牛草堂</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=24" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		                              
+                            </ul>
+                        </dd>
+                    </dl>
+       
+                    <dl>
+                        <dt>
+                        <span class="cate-detail-tit">科研支持</span>
+                    </dt>
+                        <dd>
+                            <ul class="nav-list-level2 cf">
+ 
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=39" target="_self">研究服务</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=53" target="_self">查收查引</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=54" target="_self">科技查新</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=55" target="_self">原文传递</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=557" target="_self">数据服务</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=668" target="_self">知识产权服务</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=51" target="_self">专题定制与推送</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=39" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=40" target="_self">研究工具</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=61" target="_self">文献管理工具</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=558" target="_self">科研管理工具</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=559" target="_self">专利分析工具</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=62" target="_self">学术出版工具</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=560" target="_self">核心期刊目录</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=590" target="_self">学术资源地图</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=652" target="_self">数据科学平台</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=40" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=41" target="_self">学术评价</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=65" target="_self">学科态势分析</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=52" target="_self">学科前沿追踪</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=67" target="_self">科研绩效评估</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=66" target="_self">学术竞争力分析</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=71" target="_self">学科排名</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=561" target="_self">ESI专区</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=41" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=38" target="_self">学术成果</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=44" target="_self">东南大学知识库</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=46" target="_self">东南硕博论文</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=47" target="_self">东南专利</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=38" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=42" target="_self">学术帮助</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=75" target="_self">学科馆员</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=78" target="_self">学术交流</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=562" target="_self">学术讲座</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=826" target="_self">开放科学</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=595" target="_self">CSSCI投稿指南</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=49" target="_self">科研流程</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=50" target="_self">文献调研</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:block">
+                                                <a class="item-level-3" href="/descipt.php?fid=42" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		                              
+                            </ul>
+                        </dd>
+                    </dl>
+       
+                    <dl>
+                        <dt>
+                        <span class="cate-detail-tit">教学支持</span>
+                    </dt>
+                        <dd>
+                            <ul class="nav-list-level2 cf">
+ 
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=81" target="_self">教学支持</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=89" target="_self">空间服务</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=91" target="_self">外国教材中心</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=93" target="_self">教师荐购</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=87" target="_self">试题资源</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=539" target="_self">专业认证支持</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=631" target="_self">教材教参</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=81" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=82" target="_self">学习支持</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=94" target="_self">新生专栏</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=96" target="_self">信息素养讲座</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=613" target="_self">学习指南</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=98" target="_self">文献调研辅导</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=99" target="_self">论文写作指导</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=82" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=667" target="_self">学习资源</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=103" target="_self">东图微课</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=102" target="_self">开放课程</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=100" target="_self">空间服务</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=101" target="_self">原文传递</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=667" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=84" target="_self">互动交流</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=112" target="_self">智能咨询</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=108" target="_self">常见问题</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=109" target="_self">微信微博</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=106" target="_self">学科馆员</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=84" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=114" target="_self">读者权益</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=156" target="_self">学生</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=157" target="_self">教师</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=158" target="_self">校外读者</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=114" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		                              
+                            </ul>
+                        </dd>
+                    </dl>
+       
+                    <dl>
+                        <dt>
+                        <span class="cate-detail-tit">服务项目</span>
+                    </dt>
+                        <dd>
+                            <ul class="nav-list-level2 cf">
+ 
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=116" target="_self">文献服务</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=126" target="_self">我的图书馆</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=123" target="_self">读者荐购</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=121" target="_self">特藏服务</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=122" target="_self">校外访问</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=127" target="_self">借阅权限</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=128" target="_self">委托借还</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=116" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=117" target="_self">咨询服务</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=133" target="_self">查收查引</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=135" target="_self">博士开题查新</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=136" target="_self">原文传递</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=117" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=118" target="_self">阅读推广</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=139" target="_self">读书节</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=141" target="_self">鸿声东南</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=152" target="_self">移动阅读</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=140" target="_self">书乐园</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=142" target="_self">读书会</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=819" target="_self">书目导航</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=118" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=119" target="_self">设备设施</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=144" target="_self">空间服务</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=145" target="_self">座位预约</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=146" target="_self">自助借还</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=148" target="_self">电子书借阅机</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=149" target="_self">电子读报机</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=150" target="_self">大屏展示</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=412" target="_self">数字视窗</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=119" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=120" target="_self">综合服务</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=437" target="_self">迎新季</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=413" target="_self">毕业季</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=436" target="_self">优质服务推广月</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=154" target="_self">微信微博</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=361" target="_self">来访预约</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=120" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		                              
+                            </ul>
+                        </dd>
+                    </dl>
+       
+                    <dl>
+                        <dt>
+                        <span class="cate-detail-tit">本馆概况</span>
+                    </dt>
+                        <dd>
+                            <ul class="nav-list-level2 cf">
+ 
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=213" target="_self">关于我们</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=218" target="_self">本馆介绍</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=220" target="_self">开放时间</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=219" target="_self">本馆布局</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=222" target="_self">部门介绍</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=517" target="_self">年度报告</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=221" target="_self">本馆简讯</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=224" target="_self">研究生培养</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=213" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=214" target="_self">规章制度</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=225" target="_self">版权公告</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=226" target="_self">管理规则</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=227" target="_self">图书借阅</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=228" target="_self">证籍管理</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=230" target="_self">图书资产管理</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=231" target="_self">阅览室管理</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=214" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=215" target="_self">联系我们</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=233" target="_self">本馆电话</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=234" target="_self">电子邮箱</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=236" target="_self">智能咨询</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=235" target="_self">微信微博</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=124" target="_self">图书捐赠</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=215" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=216" target="_self">附设机构</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=237" target="_self">虚拟医学分馆</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=663" target="_self">外国教材中心</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=664" target="_self">知识产权中心</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=665" target="_self">数据研究中心</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=666" target="_self">青年阅读中心</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=216" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		   
+                                <li class="nav-li-level2">
+                                    <a class="item-level-2"  href="/do/descipt.php?fid=217" target="_self">党群工作</a>
+
+                                    <ul class="nav-list-level3 cf">
+                                        
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=258" target="_self">组织概况</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=568" target="_self">党史学习</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=257" target="_self">党建动态</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=259" target="_self">学习园地</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=260" target="_self">工会之家</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=261" target="_self">常用文书</a>
+                                        </li>
+                                      
+                                        <li class="nav-li-level3">
+                                            <a class="item-level-3" href="/list.php?fid=606" target="_self">微党课</a>
+                                        </li>
+    
+
+											<li class="nav-li-level3" style="display:none">
+                                                <a class="item-level-3" href="/descipt.php?fid=217" target="_self">MORE++</a>
+                                            </li>	
+                                    </ul>
+                                </li>
+    		                              
+                            </ul>
+                        </dd>
+                    </dl>
+      
+                    </div>
+                </div>
+				<div style="margin-top:20px;"></div>
+            </div>
+			<div class="friend-link-wrap">
+				<div class="section newFooter">
+					
+					<div class="newFooterLeft">
+					<a href="http://lib.seu.edu.cn"><img src="./images/default/versionnew/images/logofoot.png"></a>
+												<div class="newFooterLeftCenter">
+							<span style="color:#fff">地址：江苏省南京市江宁区东南大学路2号</span><span>&nbsp;&nbsp;&nbsp;&nbsp;</span>
+							<span style="color:#fff">邮编：211189</span><span>&nbsp;&nbsp;&nbsp;&nbsp;</span>
+							<span style="color:#fff">邮箱：</span>
+							<a href="mailto:library@pub.seu.edu.cn" class="friend-link">library@pub.seu.edu.cn</a>
+							
+						</div>
+                        <div>
+							<a href="http://www.seu.edu.cn" class="friend-link">东南大学</a><span class="fengge-xie">|</span>
+							<a href="http://www.calis.edu.cn/" class="friend-link">CALIS</a><span class="fengge-xie">|</span>
+							<a href="http://cadal.edu.cn" class="friend-link">CADAL</a><span class="fengge-xie">|</span>
+							<a href="http://www.cashl.edu.cn/" class="friend-link">CASHL</a><span class="fengge-xie">|</span>
+							<a href="https://www.jalis.nju.edu.cn/" class="friend-link">JALIS</a><span class="fengge-xie">|</span>
+							<a href="http://portal.e-library.com.cn/?o=9910" class="friend-link">江苏工程文献中心</a><!--span class="fengge-xie">|</span>
+							<a href="http://njal-jn.seu.edu.cn/" class="friend-link">江宁高校联合体</a><span class="fengge-xie">|</span>
+							<a href="http://www.zylm.superlib.net" class="friend-link">卓越联盟</a-->
+
+							
+						</div>
+					</div>
+					<div class="newFooterRight">
+						<div>
+							<img src="./images/default/versionnew/images/dn-wx.png">
+							<div class="newFooterRightText">图书馆微信</div>
+						</div>
+						<div>
+							<img src="./images/default/versionnew/images/dn-wb.png">
+							<div class="newFooterRightText">图书馆微博</div>
+						</div>
+					</div>
+				</div>
+				<div class="section visible-xs-block" style="display:none;">
+                      <div class="section">
+<a href="http://www.seu.edu.cn/" class="friend-link"  target='_blank'>东南大学</a>
+                        <a href="http://www.calis.edu.cn/" class="friend-link"  target='_blank'>CALIS</a>
+                        <a href="http://cadal.zju.edu.cn/" class="friend-link"  target='_blank'>CADAL</a>
+                        <a href="http://www.cashl.edu.cn/" class="friend-link"  target='_blank'>CASHL</a>
+                        <a href="https://www.jalis.nju.edu.cn/" class="friend-link"  target='_blank'>JALIS管理中心</a>
+                        <a href="http://portal.e-library.com.cn/?o=9910" class="friend-link"  target='_blank'>江苏工程文献中心</a>
+                        <a href="http://njal-jn.seu.edu.cn/" class="friend-link"  target='_blank'>江宁高校联合体</a>
+                        <a href="http://www.zylm.superlib.net" class="friend-link"  target='_blank'>卓越联盟</a>
+                        
+</div>
+                </div>
+            </div>
+            <div class="btm">
+                <div class="section">
+                    <p class="copy-right">版权所有© 东南大学图书馆</p>
+                </div>
+            </div>
+        </div>
+        <!--footer end-->
+    </div>
+    <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+    <script src="./images/default/versionnew/js/jquery/1.12.4/jquery.min.js"></script>
+    <!-- Include all compiled plugins (below), or include individual files as needed -->
+    <script type="text/javascript" src="./images/default/versionnew/js/modernizr.min.js"></script>
+    <script src="./images/default/versionnew/js/fastclick.js"></script>
+    <script src="./images/default/versionnew/js/bootstrap-select.js"></script>
+    <script src="./images/default/versionnew/js/jquery.hoverIntent.minified.js"></script>
+    <script src="./images/default/versionnew/js/iscroll.js"></script>
+	<script src="./images/default/versionnew/js/slide.js"></script>
+    <script src="./images/default/versionnew/js/placeholders.min.js"></script>
+    <script src="./images/default/versionnew/js/bootstrap.min.js"></script>
+    <script src="./images/default/versionnew/swiper/idangerous.swiper.scrollbar-2.1.js"></script>
+    <script src="./images/default/versionnew/js/common.js" charset="utf-8"></script>
+	<script src="./images/default/versionnew/js/float.js"></script>
+
+    <script>
+        var windowWidth = $(window).width()
+        var num = 5
+        if(windowWidth<1200){
+            num=4
+        }
+        if(windowWidth<992){
+            num=3
+        }
+        if(windowWidth<752){
+            num=1
+        }
+        var mySwiper =  new Swiper('.swiper-container',{
+            slidesPerView: num,
+            spaceBetween: 30,
+			//下面的数字可以更新每次滑动的图片数量
+			slidesPerGroup:1,
+			loop:true
+        })
+        $('.arrow-left').on('click', function(e){
+            e.preventDefault()
+            mySwiper.swipePrev()
+        })
+        $('.arrow-right').on('click', function(e){
+            e.preventDefault()
+            mySwiper.swipeNext()
+        })
+    </script>
+	<script>
+			
+        $(".filter-list-item input").on('click',function (e) {
+			$(this).parent().addClass("active").siblings().removeClass("active");
+			
+			var ids = ""; //初始化一个数组，用来存取input的value值
+			$.each($(".filter-list-item"), function(i) {
+				if ($(this).hasClass('active')) {
+					
+					ids += $(this).find("input").val() +"###";
+				}
+			});
+
+			$(".table-responsive").hide()
+			$.ajax({
+				url: '/do/get_db.php',//后台地址--填自己后台地址
+				type: 'post',
+				//traditional: true,  //这里设置为true
+				dataType:"json",
+				data: {
+					"type":"databasenew",
+					"skey":encodeURIComponent($("#skey").val()),
+					"ids":ids
+					
+				},//传给后台相应数据
+				success:function (res) {
+					if(res['code'] == 200){
+						$(".table-responsive_more").html()
+						var htm = '<table class="dn-table"><tr><th>序号</th><th>名称</th><th>语种</th><th>详情</th></tr><tbody>';
+						$.each(res['results'],function(index,info){
+							var findex = index + 1
+							htm += '<tr><td>'+findex+'</td><td><a href="'+info.tmp_origin_link+'">'+info.title+'</a> '+info.tmpnews + ' ' +info.tmptest+'</td><td>'+info.fname+'</td><td><a href="./bencandy.php?fid='+info.fid+'&id='+info.aid+'">点击查看</a></td></tr>';
+
+						})
+
+						htm +'</tbody></table>';
+						$(".table-responsive_more").html(htm)
+
+					}else{
+						$(".table-responsive_more").html()
+						var htm = "<p style='font-size:1.2em;'>"+res['msg']+"</p>"
+						$(".table-responsive_more").html(htm)
+					}
+					console.log(res)
+					//if(res.responseText){}
+					
+				},
+				error:function(e) {
+					console.log(e)
+				}
+			})
+        });
+	</script>
+	<!--网站流量统计-->
+	<!--script LANGUAGE="JavaScript" src="/do/count.php?fid=1"></script-->
+	<SCRIPT LANGUAGE="JavaScript" src="/module/count/js.php?fid=1"></SCRIPT> 
+	<!--栏目访问统计-->
+	<script language="JavaScript">
+	document.write('<div style="display:none;"><iframe src="/do/click.php?job=job_fid&fid=&aid=" width=0 height=0></iframe></div>');
+	</script>
+	<script>jQuery(".mr_frbox").slide({titCell:"",mainCell:".mr_frUl ul",autoPage:true,effect:"leftLoop",autoPlay:false,vis:4});</script>
+</body>
+
+</html>

@@ -1,20 +1,23 @@
 """真实官网适配器：把来源网站列表页解析成 `RawDoc`。
 
-目前实现了教务处首页（`jwc.seu.edu.cn`）——它是学校信息密度最高、更新最勤的一类来源，
-列表结构也最稳定（`li.msg-text-item` + `span.msg-text-date`）。
+实现方式是**声明式**的：每个来源只描述「列表项长什么样、链接在哪、日期在哪」，
+解析器用一套通用的 `html.parser` 状态机。这样新增来源是加一条 `Spec`，而不是复制一份解析代码。
 
-设计约束（与 `app/ingest/policy.py` 一致）：
+已登记来源：
 
-- 只抓列表里指向**允许域名**的链接；指向公众号 / 微博等平台的条目直接跳过（不采集个人号）；
-- 列表页只给标题与日期，正文要逐条抓详情页，因此默认 `limit=5` 且每条之间 `DELAY` 秒，
-  避免对学校服务器造成压力；
-- 抓取失败不抛给全局，返回时把失败记在 `Report.rejected` 里，由采集任务写回来源健康度。
+- `seu_jwc` 教务处首页：`li.msg-text-item` → `div.msg-text-title a[title]`，日期 `span.msg-text-date`；
+- `seu_lib` 图书馆首页：`li.list-item` → `a.name[title]`，日期 `span.time`（`MM-DD`，年份按当年推断）。
+
+约束（与 `app/ingest/policy.py` 一致）：只收官网链接；公众号 / 微博 / 小红书等平台的条目在
+`collect()` 里被 `policy.check_url` 拒绝并记入 `rejected`，不会静默丢弃。
 """
 
 from __future__ import annotations
 
+import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -27,6 +30,7 @@ from .pipeline import RawDoc
 UA = "Mozilla/5.0 (compatible; nicheknow-bot/0.1; +https://nicheknow.cn/about)"
 DELAY = 0.8
 TZ = timezone(timedelta(hours=8))
+DATE_FORMATS = ("%Y-%m-%d", "%Y/%m/%d", "%m-%d", "%m/%d")
 
 
 def fetch_html(url: str, *, timeout: float = 20.0, retries: int = 2) -> str:
@@ -34,7 +38,9 @@ def fetch_html(url: str, *, timeout: float = 20.0, retries: int = 2) -> str:
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     last: Exception | None = None
     for attempt in range(retries + 1):
-        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml"})
+        req = urllib.request.Request(
+            url, headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml"}
+        )
         try:
             with opener.open(req, timeout=timeout) as resp:
                 raw = resp.read()
@@ -47,46 +53,115 @@ def fetch_html(url: str, *, timeout: float = 20.0, retries: int = 2) -> str:
     raise RuntimeError(f"抓取失败：{url} -> {last}")
 
 
-class _ListParser(HTMLParser):
-    """从教务处首页里抽 `li.msg-text-item` 的链接与日期。"""
+@dataclass(frozen=True, slots=True)
+class Spec:
+    """一个来源的列表页特征。"""
 
-    def __init__(self) -> None:
+    source_id: str
+    name: str
+    list_url: str
+    item_class: str = ""
+    item_tag: str = "li"
+    link_tag: str = "a"
+    link_class: str = ""
+    link_parent_class: str = ""  # 链接必须在这个 class 的容器内（避开分类入口）
+    date_tag: str = "span"
+    date_class: str = ""
+    title_attr: str = "title"
+
+
+SPECS: dict[str, Spec] = {
+    "seu_jwc": Spec(
+        source_id="seu_jwc",
+        name="东南大学教务处",
+        list_url="https://jwc.seu.edu.cn/",
+        item_class="msg-text-item",
+        link_parent_class="msg-text-title",
+        date_class="msg-text-date",
+    ),
+    "seu_lib": Spec(
+        source_id="seu_lib",
+        name="东南大学图书馆",
+        list_url="https://lib.seu.edu.cn/",
+        item_class="list-item",
+        link_class="name",
+        date_class="time",
+    ),
+}
+
+
+def parse_date(text: str, *, now: datetime | None = None) -> datetime | None:
+    """解析 `2026-12-02` / `12-02` 这类日期；只有月日时按「不晚于今天」推断年份。"""
+    value = text.strip()
+    if not value:
+        return None
+    now = now or datetime.now(TZ)
+    for fmt in DATE_FORMATS:
+        try:
+            parsed = datetime.strptime(value, fmt)
+        except ValueError:
+            continue
+        if fmt in ("%m-%d", "%m/%d"):
+            year = now.year
+            if parsed.month > now.month:  # 12 月看到「01-05」是明年的
+                year -= 1
+            return parsed.replace(year=year, tzinfo=TZ)
+        return parsed.replace(tzinfo=TZ)
+    # 兜底：文本里带 2026-12-02 但前后有杂字
+    found = re.search(r"(20\d{2})[-/](\d{1,2})[-/](\d{1,2})", value)
+    if found:
+        return datetime(int(found.group(1)), int(found.group(2)), int(found.group(3)), tzinfo=TZ)
+    return None
+
+
+class _ListParser(HTMLParser):
+    def __init__(self, spec: Spec) -> None:
         super().__init__(convert_charrefs=True)
+        self.spec = spec
         self.items: list[dict[str, str]] = []
         self._current: dict[str, str] | None = None
-        self._in_title = False
+        self._in_parent = False
         self._in_date = False
+
+    def _matches(self, tag: str, attr: dict[str, str], *, want_tag: str, want_class: str) -> bool:
+        return tag == want_tag and (not want_class or want_class in attr.get("class", ""))
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attr = {key: (value or "") for key, value in attrs}
-        if tag == "li" and "msg-text-item" in attr.get("class", ""):
-            if self._current and self._current.get("url"):
-                self.items.append(self._current)
-            self._current = {}
-            return
+        spec = self.spec
+
         if self._current is None:
+            if self._matches(tag, attr, want_tag=spec.item_tag, want_class=spec.item_class):
+                self._current = {}
             return
-        if tag == "div":
-            # 只有 msg-text-title 里的 a 才是文章链接；li 里第一个 a 往往是分类（如「教务信息」）
-            if "msg-text-title" in attr.get("class", ""):
-                self._in_title = True
+
+        if tag == "a" and self._current.get("url"):
             return
-        if tag == "a" and self._in_title and not self._current.get("url"):
-            href = attr.get("href", "")
-            title = attr.get("title", "").strip()
-            if href:
-                self._current["url"] = href
-                self._current["title"] = title
-        elif tag == "span" and "msg-text-date" in attr.get("class", ""):
+        if tag == "a" and (not spec.link_parent_class or self._in_parent):
+            if not spec.link_class or spec.link_class in attr.get("class", ""):
+                href = attr.get("href", "").strip()
+                if href:
+                    self._current["url"] = href
+                    self._current["title"] = attr.get(spec.title_attr, "").strip()
+                    return
+        if (
+            spec.link_parent_class
+            and tag in ("div", "span", "li")
+            and spec.link_parent_class in attr.get("class", "")
+        ):
+            self._in_parent = True
+            return
+        if self._matches(tag, attr, want_tag=spec.date_tag, want_class=spec.date_class):
             self._in_date = True
             self._current.setdefault("date", "")
 
     def handle_endtag(self, tag: str) -> None:
-        if tag == "span":
+        spec = self.spec
+        if tag == spec.date_tag:
             self._in_date = False
-        elif tag == "div":
-            self._in_title = False
-        elif tag == "li" and self._current is not None:
+        if self._in_parent and tag in ("div", "span", "li"):
+            self._in_parent = False
+        if tag == spec.item_tag and self._current is not None:
             if self._current.get("url"):
                 self.items.append(self._current)
             self._current = None
@@ -109,8 +184,8 @@ class Candidate:
     published_at: datetime | None
 
 
-def parse_jwc_list(html: str, base_url: str) -> list[Candidate]:
-    parser = _ListParser()
+def parse_list(html: str, base_url: str, spec: Spec, *, now: datetime | None = None) -> list[Candidate]:
+    parser = _ListParser(spec)
     parser.feed(html)
     parser.close()
 
@@ -124,35 +199,41 @@ def parse_jwc_list(html: str, base_url: str) -> list[Candidate]:
         if href.endswith("/list.htm") or "/list.htm" in href:
             continue  # 分类入口，不是文章
         absolute = urllib.parse.urljoin(base_url, href)
+        if not absolute.lower().startswith(("http://", "https://")):
+            continue  # javascript: / mailto: / 锚点
         if absolute in seen:
             continue
         seen.add(absolute)
-        published = None
-        raw_date = row.get("date", "")
-        try:
-            published = datetime.strptime(raw_date, "%Y-%m-%d").replace(tzinfo=TZ)
-        except ValueError:
-            published = None
-        out.append(Candidate(url=absolute, title=title, published_at=published))
+        out.append(
+            Candidate(url=absolute, title=title, published_at=parse_date(row.get("date", ""), now=now))
+        )
     return out
 
 
+def parse_jwc_list(html: str, base_url: str) -> list[Candidate]:
+    """向后兼容的薄封装。"""
+    return parse_list(html, base_url, SPECS["seu_jwc"])
+
+
 def collect(
-    *,
-    list_url: str = "https://jwc.seu.edu.cn/",
     source_id: str = "seu_jwc",
+    *,
     limit: int = 5,
     fetch_detail: bool = True,
 ) -> tuple[list[RawDoc], list[tuple[str, str]]]:
-    """抓列表 → 过滤 → （可选）抓详情，返回 (docs, rejected)。"""
+    """抓列表 → 策略过滤 → （可选）抓详情，返回 (docs, rejected)。"""
+    spec = SPECS.get(source_id)
+    if spec is None:
+        raise KeyError(f"未登记的来源：{source_id}")
+
     rejected: list[tuple[str, str]] = []
     try:
-        html = fetch_html(list_url)
+        html = fetch_html(spec.list_url)
     except RuntimeError as exc:
-        return [], [(list_url, str(exc))]
+        return [], [(spec.list_url, str(exc))]
 
     docs: list[RawDoc] = []
-    for candidate in parse_jwc_list(html, list_url):
+    for candidate in parse_list(html, spec.list_url, spec):
         if len(docs) >= limit:
             break
         reason = policy.check_url(candidate.url)
@@ -181,10 +262,4 @@ def collect(
 
 def sources() -> dict[str, dict[str, Any]]:
     """适配器登记表，供 CLI / worker 遍历。"""
-    return {
-        "seu_jwc": {
-            "name": "东南大学教务处",
-            "list_url": "https://jwc.seu.edu.cn/",
-            "parser": "jwc",
-        }
-    }
+    return {key: {"name": spec.name, "list_url": spec.list_url} for key, spec in SPECS.items()}

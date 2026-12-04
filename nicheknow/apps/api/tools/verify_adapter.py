@@ -7,13 +7,14 @@
 from __future__ import annotations
 
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve()
 API_DIR = HERE.parents[1]
 ROOT = API_DIR.parents[0]
 FIXTURE = API_DIR / "tests" / "fixtures" / "jwc_index.html"
+LIB_FIXTURE = API_DIR / "tests" / "fixtures" / "lib_index.html"
 
 sys.path.insert(0, str(API_DIR))
 
@@ -87,17 +88,43 @@ def main() -> int:
     check("seu_jwc" in table, "适配器登记表含教务处")
     check(table["seu_jwc"]["list_url"].startswith("https://jwc.seu.edu.cn"), "登记表里的列表页地址正确")
 
+    # —— 声明式多来源：图书馆页面的结构完全不同（a.name + span.time），同一引擎要能解析 ——
+    lib_html = LIB_FIXTURE.read_text(encoding="utf-8")
+    lib_rows = adapters.parse_list(lib_html, "https://lib.seu.edu.cn/", adapters.SPECS["seu_lib"])
+    check(len(lib_rows) >= 12, "图书馆首页能解析出条目", f"实际 {len(lib_rows)}")
+    check(all(c.url.startswith(("http://", "https://")) for c in lib_rows), "图书馆链接均为 http(s)")
+    check(sum("/bencandy.php" in c.url for c in lib_rows) >= 14, "图书馆多数链接指向文章页")
+    check(any("图书馆" in c.title for c in lib_rows), "图书馆标题非空且是中文")
+    lib_dated = [c for c in lib_rows if c.published_at]
+    check(len(lib_dated) >= 10, "图书馆条目能解析出月-日", f"{len(lib_dated)}/{len(lib_rows)}")
+    check(all(c.published_at.year == 2026 for c in lib_dated), "只有月日时推断出年份")
+
+    fixed = datetime(2026, 12, 4, tzinfo=timezone(timedelta(hours=8)))
+    check(adapters.parse_date("2026-12-02") is not None, "完整日期可解析")
+    check(adapters.parse_date("12-03", now=fixed).year == 2026, "当月月日推当年")
+    check(adapters.parse_date("01-05", now=fixed).year == 2026, "更早的月日推当年")
+    later = datetime(2027, 1, 3, tzinfo=timezone(timedelta(hours=8)))
+    check(adapters.parse_date("12-28", now=later).year == 2026, "跨年月日推上一年")
+    check(adapters.parse_date("", now=fixed) is None, "空日期返回 None")
+
+    check(set(adapters.sources()) == {"seu_jwc", "seu_lib"}, "登记表含两个来源", str(list(adapters.sources())))
+    check(adapters.sources()["seu_lib"]["name"] == "东南大学图书馆", "来源中文名正确")
+
     cli = (API_DIR / "app" / "ingest" / "run.py").read_text(encoding="utf-8")
     for token in ('--source', "--limit", "adapters.collect", "report.rejected.extend"):
         check(token in cli, f"CLI 接线：{token}")
     check("fetch_html" in (API_DIR / "app" / "ingest" / "adapters.py").read_text(encoding="utf-8"), "适配器有抓取函数")
 
     if "--live" in sys.argv:
-        docs, rejected = adapters.collect(limit=2)
+        docs, rejected = adapters.collect("seu_jwc", limit=2)
         check(len(docs) >= 1, "联网抓取拿到条目", f"{len(docs)} 条，拒绝 {rejected[:1]}")
         if docs:
             check(docs[0].title != "", "联网条目有标题")
             check(docs[0].html != "", "联网条目抓到了详情页")
+        lib_docs, lib_rejected = adapters.collect("seu_lib", limit=2)
+        check(len(lib_docs) >= 1, "联网抓取图书馆条目", f"{len(lib_docs)} 条，拒绝 {lib_rejected[:1]}")
+        if lib_docs:
+            check(lib_docs[0].html != "", "图书馆条目抓到了详情页")
 
     print(f"通过 {len(PASSED)} 项")
     for label in FAILED:
