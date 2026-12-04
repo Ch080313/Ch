@@ -30,7 +30,7 @@ from .pipeline import RawDoc
 UA = "Mozilla/5.0 (compatible; nicheknow-bot/0.1; +https://nicheknow.cn/about)"
 DELAY = 0.8
 TZ = timezone(timedelta(hours=8))
-DATE_FORMATS = ("%Y-%m-%d", "%Y/%m/%d", "%m-%d", "%m/%d")
+DATE_FORMATS = ("%Y-%m-%d", "%Y/%m/%d", "%Y.%m.%d", "%Y年%m月%d日", "%m-%d", "%m/%d")
 
 
 def fetch_html(url: str, *, timeout: float = 20.0, retries: int = 2) -> str:
@@ -68,6 +68,7 @@ class Spec:
     date_tag: str = "span"
     date_class: str = ""
     title_attr: str = "title"
+    title_class: str = ""  # 标题挂在这个 class 的容器里（有些站点标题不是 a[title]）
 
 
 SPECS: dict[str, Spec] = {
@@ -86,6 +87,15 @@ SPECS: dict[str, Spec] = {
         item_class="list-item",
         link_class="name",
         date_class="time",
+    ),
+    "seu_arch": Spec(
+        source_id="seu_arch",
+        name="东南大学建筑学院",
+        list_url="https://arch.seu.edu.cn/",
+        item_class="news",
+        title_class="news_title",
+        date_class="news_time",
+        date_tag="div",
     ),
 }
 
@@ -122,6 +132,7 @@ class _ListParser(HTMLParser):
         self._current: dict[str, str] | None = None
         self._in_parent = False
         self._in_date = False
+        self._in_title = False
 
     def _matches(self, tag: str, attr: dict[str, str], *, want_tag: str, want_class: str) -> bool:
         return tag == want_tag and (not want_class or want_class in attr.get("class", ""))
@@ -133,6 +144,8 @@ class _ListParser(HTMLParser):
         if self._current is None:
             if self._matches(tag, attr, want_tag=spec.item_tag, want_class=spec.item_class):
                 self._current = {}
+                self._in_title = False
+                self._in_date = False
             return
 
         if tag == "a" and self._current.get("url"):
@@ -142,7 +155,7 @@ class _ListParser(HTMLParser):
                 href = attr.get("href", "").strip()
                 if href:
                     self._current["url"] = href
-                    self._current["title"] = attr.get(spec.title_attr, "").strip()
+                    self._current.setdefault("title_attr", attr.get(spec.title_attr, "").strip())
                     return
         if (
             spec.link_parent_class
@@ -150,6 +163,14 @@ class _ListParser(HTMLParser):
             and spec.link_parent_class in attr.get("class", "")
         ):
             self._in_parent = True
+            return
+        if (
+            spec.title_class
+            and spec.title_class in attr.get("class", "")
+            and tag in ("div", "span", "h3", "h4", "a")
+        ):
+            self._in_title = True
+            self._current.setdefault("title_text", "")
             return
         if self._matches(tag, attr, want_tag=spec.date_tag, want_class=spec.date_class):
             self._in_date = True
@@ -159,6 +180,8 @@ class _ListParser(HTMLParser):
         spec = self.spec
         if tag == spec.date_tag:
             self._in_date = False
+        if self._in_title and tag in ("div", "span", "h3", "h4", "a"):
+            self._in_title = False
         if self._in_parent and tag in ("div", "span", "li"):
             self._in_parent = False
         if tag == spec.item_tag and self._current is not None:
@@ -167,7 +190,11 @@ class _ListParser(HTMLParser):
             self._current = None
 
     def handle_data(self, data: str) -> None:
-        if self._current is not None and self._in_date:
+        if self._current is None:
+            return
+        if self._in_title:
+            self._current["title_text"] = (self._current.get("title_text", "") + data).strip()
+        elif self._in_date:
             self._current["date"] = (self._current.get("date", "") + data).strip()
 
     def close(self) -> None:  # type: ignore[override]
@@ -193,10 +220,13 @@ def parse_list(html: str, base_url: str, spec: Spec, *, now: datetime | None = N
     seen: set[str] = set()
     for row in parser.items:
         href = row.get("url", "").strip()
-        title = row.get("title", "").strip()
+        title = (row.get("title_text") or row.get("title_attr") or "").strip()
+        raw_date = (row.get("date") or "").strip()
+        if spec.date_class and not raw_date:
+            continue  # 配了日期选择器却取不到日期：多半是导航 / 栏目入口
         if not href or not title:
             continue
-        if href.endswith("/list.htm") or "/list.htm" in href:
+        if href.lower().endswith("list.htm") or "/list.htm" in href:
             continue  # 分类入口，不是文章
         absolute = urllib.parse.urljoin(base_url, href)
         if not absolute.lower().startswith(("http://", "https://")):
@@ -205,7 +235,7 @@ def parse_list(html: str, base_url: str, spec: Spec, *, now: datetime | None = N
             continue
         seen.add(absolute)
         out.append(
-            Candidate(url=absolute, title=title, published_at=parse_date(row.get("date", ""), now=now))
+            Candidate(url=absolute, title=title, published_at=parse_date(raw_date, now=now))
         )
     return out
 

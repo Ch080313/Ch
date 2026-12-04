@@ -107,8 +107,16 @@ def main() -> int:
     check(adapters.parse_date("12-28", now=later).year == 2026, "跨年月日推上一年")
     check(adapters.parse_date("", now=fixed) is None, "空日期返回 None")
 
-    check(set(adapters.sources()) == {"seu_jwc", "seu_lib"}, "登记表含两个来源", str(list(adapters.sources())))
+    check(set(adapters.sources()) == {"seu_jwc", "seu_lib", "seu_arch"}, "登记表含三个来源", str(list(adapters.sources())))
     check(adapters.sources()["seu_lib"]["name"] == "东南大学图书馆", "来源中文名正确")
+    check(adapters.sources()["seu_arch"]["name"] == "东南大学建筑学院", "学院来源中文名正确")
+
+    arch_html = (API_DIR / "tests" / "fixtures" / "seu_arch_index.html").read_text(encoding="utf-8")
+    arch_rows = adapters.parse_list(arch_html, "https://arch.seu.edu.cn/", adapters.SPECS["seu_arch"])
+    check(len(arch_rows) >= 25, "建筑学院能解析出条目", f"实际 {len(arch_rows)}")
+    check(all(r.published_at is not None for r in arch_rows), "建筑学院每条都有日期")
+    check(any("荣休教授" in r.title or "喜报" in r.title for r in arch_rows), "建筑学院标题正确")
+    check(all(r.title.count(r.title[:6]) == 1 for r in arch_rows if len(r.title) > 8), "标题没有重复拼接")
 
     cli = (API_DIR / "app" / "ingest" / "run.py").read_text(encoding="utf-8")
     for token in ('--source', "--limit", "adapters.collect", "report.rejected.extend"):
