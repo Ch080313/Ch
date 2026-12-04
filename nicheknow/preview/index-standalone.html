@@ -1929,6 +1929,40 @@ mark.hl {
   .bar-row { grid-template-columns: 5.5em 1fr 2.4em; }
 }
 
+/* 搜索结果里的办事指南提示 */
+.guide-hits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--green-200, #cfe2d6);
+  border-left: 3px solid var(--gold-400, #e8b23a);
+  border-radius: 10px;
+  background: var(--green-50, #f4f8f4);
+}
+.guide-hits-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green-700, #0b5d3b);
+  letter-spacing: .04em;
+}
+.guide-hit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--green-200, #cfe2d6);
+  background: #fff;
+  font-size: 13px;
+  color: var(--ink, #1f2a24);
+  text-decoration: none;
+}
+.guide-hit:hover { border-color: var(--gold-400, #e8b23a); }
+.guide-hit small { color: var(--ink-500, #5b6b62); font-size: 11px; }
+
     </style>
     <style>
       .preview-bar {
@@ -2048,6 +2082,7 @@ mark.hl {
               <button class="chip" type="button" data-sort="upcoming" data-on="false" onclick="setSort('upcoming')">即将开始</button>
             </span>
           </div>
+          <div class="guide-hits" id="guide-hints" hidden></div>
           <ul class="item-list" id="items"></ul>
 
       <section class="section" id="guides">
@@ -2284,6 +2319,7 @@ mark.hl {
         lastRows = applySort(rows);
         lastQ = q;
         renderItems(lastRows, q);
+        renderGuideHints(q);
       }
 
   
@@ -2508,6 +2544,53 @@ mark.hl {
           keywords: "心理咨询 预约 情绪",
         },
       ];
+
+      // ---- 搜索时的「办事指南」提示：条目里找不到「怎么办」，就指到指南 ----
+      function pickGuides(q, limit = 3) {
+        const needle = String(q || "").toLowerCase().trim();
+        if (!needle) return [];
+        return GUIDES
+          .map((g) => {
+            const words = String(g.keywords || "").toLowerCase().split(/\s+/).filter(Boolean);
+            let s = 0;
+            if (g.title.toLowerCase().includes(needle)) s += 6;
+            if (words.some((w) => w.includes(needle) || needle.includes(w))) s += 4;
+            if (String(g.dept).toLowerCase().includes(needle)) s += 2;
+            if (String(g.summary).toLowerCase().includes(needle)) s += 1;
+            return { g, s };
+          })
+          .filter((x) => x.s > 0)
+          .sort((a, b) => b.s - a.s)
+          .slice(0, limit)
+          .map((x) => x.g);
+      }
+
+      function renderGuideHints(q) {
+        const box = document.getElementById("guide-hints");
+        const hits = pickGuides(q);
+        if (!hits.length) {
+          box.hidden = true;
+          box.innerHTML = "";
+          return;
+        }
+        box.hidden = false;
+        box.innerHTML =
+          '<span class="guide-hits-label">办事指南</span>' +
+          hits
+            .map(
+              (g) =>
+                `<a class="guide-hit" href="#guides" onclick="focusGuide('${escapeHtml(g.title)}'); return false">` +
+                `${escapeHtml(g.title)}<small>${escapeHtml(g.campus)} · ${escapeHtml(g.dept)}</small></a>`,
+            )
+            .join("");
+      }
+
+      function focusGuide(title) {
+        document.getElementById("q").value = title;
+        runSearch(title);
+        runGuideSearch(title);
+        document.getElementById("guides").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
 
       function paintGuides(rows) {
         const box = document.getElementById("guide-list");
