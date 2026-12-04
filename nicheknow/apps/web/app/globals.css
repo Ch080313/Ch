@@ -2072,3 +2072,11 @@ mark.hl {
 .checklist-done label { border-color: #bfe3cd; background: var(--green-50, #f2faf5); }
 .checklist-done span { color: var(--ink-500, #5b6b62); text-decoration: line-through; }
 .checklist-hint { margin: 0; font-size: 12px; color: var(--ink-500, #5b6b62); }
+
+/* 预览/详情共用：指南展开面板 */
+.guide-card-more { margin-top: 6px; font-size: 12px; color: var(--green-700, #127a4b); }
+.guide-detail { margin: 8px 0 4px; padding: 14px 16px; border: 1px solid var(--line, #e3e9e4); border-radius: 12px; background: #fff; }
+.guide-detail-meta { margin: 0 0 10px; font-size: 13px; color: var(--ink-500, #5b6b62); }
+.guide-detail-title { display: flex; gap: 10px; align-items: baseline; margin: 14px 0 8px; font-size: 14px; color: var(--green-800, #0b5d3b); }
+.guide-detail .checklist-count { font-size: 12px; font-weight: 600; color: var(--green-700, #127a4b); }
+.guide-detail .guide-steps { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.9; }

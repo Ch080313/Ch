@@ -621,6 +621,9 @@
       const GUIDES = [
         {
           title: "学生证补办",
+          slug: "student-card",
+          materials: ["学生证（如已丢失则带身份证）", "一寸照片 1 张", "补办申请表（现场填写）"],
+          steps: ["到服务大厅 3 号窗口说明补办", "填写申请表并提交材料", "缴纳工本费，领取回执", "3 个工作日后凭回执领取新证"],
           category: "生活",
           summary: "3 个工作日 · 工本费 10 元 ｜ 大学生活动中心 1 楼服务大厅 3 号窗口",
           dept: "学生工作部（处）学生事务中心",
@@ -630,6 +633,9 @@
         },
         {
           title: "宿舍报修",
+          slug: "dorm-repair",
+          materials: ["宿舍号与具体故障描述", "故障照片（可选）"],
+          steps: ["扫宿舍楼下二维码进入报修", "填写宿舍号、故障类型与联系方式", "等待维修师傅上门", "维修完成后确认并评价"],
           category: "生活",
           summary: "1–2 个工作日 · 免费（人为损坏另计） ｜ 线上报修（宿舍楼下二维码）",
           dept: "后勤管理处 维修中心",
@@ -639,6 +645,9 @@
         },
         {
           title: "成绩单与在读证明打印",
+          slug: "transcript",
+          materials: ["校园卡（用于自助机身份验证）", "如需英文版，带护照姓名拼写"],
+          steps: ["到教务处一楼自助打印机", "刷校园卡登录", "选择中文/英文成绩单或在读证明", "付费打印"],
           category: "学业",
           summary: "当场取 · 中文 5 元/份，英文 10 元/份 ｜ 教务处一楼自助打印机",
           dept: "教务处 学籍管理科",
@@ -648,6 +657,9 @@
         },
         {
           title: "校医转诊与医保报销",
+          slug: "medical",
+          materials: ["校园卡", "转诊单（校医院开具）", "发票原件与费用清单", "病历本"],
+          steps: ["校医院首诊并开具转诊单", "到定点医院就诊", "保留发票与清单", "回校医院医保窗口提交材料"],
           category: "生活",
           summary: "3–5 个工作日 · 免费 ｜ 校医院一楼医保窗口",
           dept: "校医院 医保办",
@@ -657,6 +669,9 @@
         },
         {
           title: "心理咨询预约",
+          slug: "counseling",
+          materials: ["校园卡"],
+          steps: ["线上预约或电话预约", "填写简要情况问卷", "按时到 402 室", "如需改期提前一天告知"],
           category: "生活",
           summary: "预约后 2 个工作日内 · 免费 ｜ 大学生活动中心 4 楼",
           dept: "心理健康教育中心",
@@ -719,8 +734,8 @@
         box.innerHTML = rows
           .map(
             (g) => `
-          <li>
-            <a class="guide-card" href="#guides" onclick="return false">
+          <li class="guide-item">
+            <a class="guide-card" href="#guides" onclick="toggleGuide('${escapeHtml(g.slug)}'); return false">
               <span class="guide-card-head">
                 <strong>${escapeHtml(g.title)}</strong>
                 <span class="badge badge-kind">${escapeHtml(g.category)}</span>
@@ -730,10 +745,79 @@
                 <span>${escapeHtml(g.dept)}</span>
                 <span>${escapeHtml(g.campus)} · ${escapeHtml(g.venue)}</span>
               </span>
+              <span class="guide-card-more">展开材料与步骤 ▾</span>
             </a>
+            <div class="guide-detail" id="guide-detail-${escapeHtml(g.slug)}" hidden></div>
           </li>`,
           )
           .join("");
+      }
+
+      function guideBySlug(slug) {
+        return GUIDES.find((g) => g.slug === slug);
+      }
+
+      function guideChecks(slug) {
+        try {
+          const raw = localStorage.getItem("nk:guide:" + slug);
+          const saved = raw ? JSON.parse(raw) : [];
+          return Array.isArray(saved) ? saved : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function toggleMaterial(slug, index) {
+        const done = guideChecks(slug);
+        done[index] = !done[index];
+        try {
+          localStorage.setItem("nk:guide:" + slug, JSON.stringify(done));
+        } catch {
+          // 存不下就只改当前页面
+        }
+        const box = document.getElementById("guide-detail-" + slug);
+        if (box) box.innerHTML = guideHtml(guideBySlug(slug));
+      }
+
+      function guideHtml(g) {
+        if (!g) return "";
+        const done = guideChecks(g.slug);
+        const got = g.materials.filter((_, index) => done[index]).length;
+        const ready = got === g.materials.length && g.materials.length > 0;
+        return `
+          <div class="guide-detail-inner">
+            <p class="guide-detail-meta"><strong>${escapeHtml(g.dept)}</strong> · ${escapeHtml(g.campus)} · ${escapeHtml(g.venue)}</p>
+            <h3 class="guide-detail-title">需要带什么<span class="checklist-count">已备 ${got} / ${g.materials.length}${ready ? '　都齐了，可以出发' : ''}</span></h3>
+            <ul class="checklist-list">
+              ${g.materials
+                .map(
+                  (material, index) => `
+                <li class="checklist-item ${done[index] ? "checklist-done" : ""}">
+                  <label>
+                    <input type="checkbox" ${done[index] ? "checked" : ""} onchange="toggleMaterial('${escapeHtml(g.slug)}', ${index})" aria-label="已备：${escapeHtml(material)}" />
+                    <span>${escapeHtml(material)}</span>
+                  </label>
+                </li>`,
+                )
+                .join("")}
+            </ul>
+            <p class="checklist-hint">勾选只存在这台设备的浏览器里，不会上传。</p>
+            <h3 class="guide-detail-title">怎么办</h3>
+            <ol class="guide-steps">
+              ${g.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}
+            </ol>
+          </div>`;
+      }
+
+      function toggleGuide(slug) {
+        const box = document.getElementById("guide-detail-" + slug);
+        if (!box) return;
+        const open = box.hidden;
+        document.querySelectorAll(".guide-detail").forEach((node) => { node.hidden = true; });
+        if (open) {
+          box.innerHTML = guideHtml(guideBySlug(slug));
+          box.hidden = false;
+        }
       }
 
       let guideCampus = "";

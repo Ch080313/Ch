@@ -71,6 +71,10 @@ def main() -> int:
         "renderGuideHints",
         "pickGuides",
         "focusGuide",
+        "toggleGuide",
+        "guideHtml",
+        "toggleMaterial",
+        "guide-card-more",
     ]
     missing = [name for name in expect if name not in text]
     print("缺失:", missing or "无")

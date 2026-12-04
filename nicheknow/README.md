@@ -812,3 +812,25 @@ python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首�
 一个实现细节：`useEffect` 的依赖只写 `[slug]`，不写 `materials`——后者是每次渲染的新数组，进了依赖会让 effect 反复执行、`setDone` 反复触发。
 
 自检：`python apps/api/tools/verify_guide.py`（77 项，新增 8 项：组件存在/客户端标记/只用 localStorage/无障碍标签/备齐提示/页面接入/旧列表已移除/样式存在）。
+
+## 38. 预览页指南可展开、材料可勾选（第 36 步）
+
+第 35 步的勾选清单只存在于 Next 应用里，而外部访客看的是静态预览——他们只能看到一行「学生证补办 · 3 个工作日」，看不到要带什么。
+
+这一轮把预览页的指南卡片做成可展开：
+
+- 卡片底部加「展开材料与步骤 ▾」，点开面板显示：办理部门 / 校区 / 地点、**材料清单（可勾选）**、办理步骤。
+- 勾选状态与 Next 应用同一套键：`localStorage` 的 `nk:guide:{slug}`，数组形式存布尔值。这样以后两处切来切去，勾过的还是勾过的（同一浏览器下）。
+- 顶部实时显示「已备 1 / 3」，全勾完出现「都齐了，可以出发」，与详情页文案一致。
+- 同一时刻只展开一个面板，避免整页被撑长。
+- 五条演示指南补齐了 `slug / materials / steps`；材料写的是真会用到的东西（学生证补办要照片和工本费、心理咨询只要校园卡）。
+
+验证方式与其它预览功能一致，外加一次 **node 逻辑测试**：把 `GUIDES`、`escapeHtml`、`guideChecks`、`guideHtml`、`toggleMaterial` 抽到一个 IIFE 里跑，伪造 `localStorage` 与空 `document`，断言：
+
+```
+guides 5 · materials 3 · steps 4
+checkbox count 3
+初始 0/3 ✓ → 勾第 1 条变 1/3 ✓（存储为 [true]）→ 取消回 0/3 ✓
+```
+
+自检：`python apps/api/tools/verify_guide.py`（86 项，新增 9 项）；`check_preview_js.py` 的期望值加了 `toggleGuide/guideHtml/toggleMaterial/guide-card-more`。

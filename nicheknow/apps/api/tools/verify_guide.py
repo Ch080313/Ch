@@ -187,6 +187,18 @@ def main() -> int:
     check("不再手写材料列表", "guide-materials" not in detail)
     check("勾选样式存在", ".checklist-item label" in css and ".checklist-done" in css)
 
+    print("11) 预览页指南展开与材料勾选")
+    preview = (ROOT / "preview/index.html").read_text(encoding="utf-8")
+    check("指南有 slug", 'slug: "student-card"' in preview)
+    check("指南有材料", "materials:" in preview and "一寸照片 1 张" in preview)
+    check("指南有步骤", "steps:" in preview and "填写申请表并提交材料" in preview)
+    check("可展开", "function toggleGuide(" in preview)
+    check("渲染详情", "function guideHtml(" in preview)
+    check("可勾选", "function toggleMaterial(" in preview)
+    check("勾选存本地", "nk:guide:" in preview)
+    check("展开样式", ".guide-detail" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+    check("预览校验覆盖展开", "toggleGuide" in (ROOT / "apps/api/tools/check_preview_js.py").read_text(encoding="utf-8"))
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")
