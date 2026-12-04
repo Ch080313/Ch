@@ -51,7 +51,9 @@ def _url(loc: str, *, lastmod: object = None, changefreq: str = "weekly", priori
     return "  <url>\n" + "\n".join(parts) + "\n  </url>"
 
 
-def build_sitemap(items: Iterable[object], *, today: object = None) -> str:
+def build_sitemap(
+    items: Iterable[object], *, guides: Iterable[object] | None = None, today: object = None
+) -> str:
     """items 需要带 `id` 与 `published_at`（pydantic 模型或 dict 均可）。"""
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -70,6 +72,20 @@ def build_sitemap(items: Iterable[object], *, today: object = None) -> str:
             continue
         lines.append(
             _url(f"/item/{item_id}", lastmod=_value(item, "published_at"), changefreq="monthly", priority="0.6")
+        )
+
+    # 办事指南单独成段：他们是「怎么办」的常青页，权重高于普通条目
+    for guide in guides or []:
+        slug = _value(guide, "slug")
+        if not slug:
+            continue
+        lines.append(
+            _url(
+                f"/guides/{slug}",
+                lastmod=_value(guide, "updated_at"),
+                changefreq="monthly",
+                priority="0.7",
+            )
         )
 
     lines += ["</urlset>", ""]

@@ -202,6 +202,7 @@ pnpm lint && pnpm typecheck
 - 第 22 步（采集运行记录）：`crawl_runs` 表（迁移 `0009_runs`）+ `app/services/runs.py`（`run_status/run_id/duration_ms/summarize` 纯函数）+ `app/db/run_repo.py`（sqlite / SQLAlchemy / 内存三态）+ 采集 CLI 每轮落库 + `GET /v1/admin/runs` + 后台「最近采集」表；`verify_runs.py` 39 项。
 - 第 23 步（定时采集）：deploy/systemd/nicheknow-ingest.service|.timer（oneshot + 06/12/18:10 + Persistent + 随机延迟）+ pp/ingest/batch.py（逐来源、单源失败不阻断、--retries 1 失败再试一轮）+ erify_schedule.py 42 项；`--retries 1` 失败来源再试一轮（等待 15 秒），不引入 Celery/APScheduler。
 - 第 25 步（搜索带指南）：`SearchResult.guides`（`GuideHit`）+ `routers/search.py` 调 `guide_repo.list_guides(q, page_size=3)`+ 前端 `.guide-hits` 条；`verify_search.py` 116 项。
+- 第 26 步（sitemap 收录指南）：`services/seo.build_sitemap(items, *, guides=None)` 追加 `/guides/{slug}`（priority 0.7、lastmod=updated_at），路由取 `guide_repo.list_guides(page_size=MAX_URLS)`；`verify_seo.py` 54 项。
 下一步候选：官网适配器（60 个来源的真实抓取）、只读看板页、订阅邮件（需成本，暂缓）。
 - 文档状态：PRD **v1.1**（吸收评审，见其第 0 章）、TECH_DESIGN 已对齐 v1.1、AGENT.md 本节同步。
 - 阻塞项：**机构公众号白名单**（首批 15 个校级 + 25 个院级/社团）尚未确定；公众号内容获取方式（合规 RSS / 授权转载 / 人工录入）需与校方确认。

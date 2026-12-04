@@ -679,3 +679,14 @@ python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首�
 - 前端 `search/page.tsx` 渲染 `.guide-hits` 条：金色左边框 + 药丸链接，点进 `/guides/{slug}`。空关键词不查指南（浏览态没有「相关指南」可言）。
 
 自检：`python tools/verify_search.py` 116 项（新增 9 项：模型字段、路由接线、只带 3 条、前端归一化、页面与样式、`补办` 能命中 `student-card-reissue`）。
+
+## 29. 站点地图收录指南（第 26 步）
+
+`/v1/sitemap.xml` 原来只有条目，办事指南是「常青页」却进不了搜索结果，等于白写。现在一并收录：
+
+- `build_sitemap(items, *, guides=None, today=None)`：指南链接 `/guides/{slug}`，`lastmod` 用 `updated_at`，`priority` 0.7（高于普通条目的 0.6）。
+- 条目按 `MAX_URLS=5000` 截断，指南不截断——指南是人工维护的，数量有限且每条都值得被搜到。
+- 没有 `slug` 的行直接跳过，不生成空链接。
+- `/v1/robots.txt` 无需改动：它只声明 `Sitemap:` 指向这份文件。
+
+自检：`python tools/verify_seo.py` 54 项（新增 9 项：指南全收录、用 slug、无重复链接、权重、lastmod、缺 slug 跳过、不传 guides 时不出现、路由接线）。

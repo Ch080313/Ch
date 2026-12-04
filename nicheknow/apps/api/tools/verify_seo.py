@@ -103,6 +103,27 @@ def main() -> int:
     check("JSON-LD 转义 <", 'replace(/</g, "\\\\u003c")' in page)
     check("OpenGraph 站点名", "siteName: SITE_NAME" in page)
 
+    print("\n[办事指南收录]")
+    from app.db.guide_seed import GUIDES_RAW  # noqa: PLC0415
+    from app.services.seo import build_sitemap as build2  # noqa: PLC0415
+
+    with_guides = build2(items, guides=GUIDES_RAW, today=date(2026, 12, 3))
+    g_root = ET.fromstring(with_guides)
+    locs = [el.text or "" for el in g_root.findall("s:url/s:loc", NS)]
+    guide_locs = [loc for loc in locs if "/guides/" in loc]
+    check("指南都被收录", len(guide_locs) == len(GUIDES_RAW), f"{len(guide_locs)} vs {len(GUIDES_RAW)}")
+    joined = " ".join(guide_locs)
+    check("指南链接用 slug", all(g["slug"] in joined for g in GUIDES_RAW))
+    check("链接无重复", len(locs) == len(set(locs)), str(len(locs) - len(set(locs))))
+    check("指南权重 0.7", with_guides.count("<priority>0.7</priority>") >= len(GUIDES_RAW))
+    check("指南带 lastmod", all(g["updated_at"][:10] in with_guides for g in GUIDES_RAW))
+    check("没有 slug 的指南被跳过", build2(items, guides=[{"title": "无 slug"}]).count("/guides/") == 0)
+    check("不传 guides 时不出现指南", "/guides/" not in body)
+
+    router_src = (ROOT / "apps/api/app/routers/seo.py").read_text(encoding="utf-8")
+    check("路由取指南数据", "guide_repo.list_guides" in router_src)
+    check("路由把 guides 传进去", "guides=guides" in router_src)
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")
