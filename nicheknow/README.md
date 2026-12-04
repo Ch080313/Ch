@@ -717,3 +717,15 @@ python tools/verify_adapter.py --live   # 联网：真的抓一遍教务处首�
 - 预览页没有来源映射，本轮不动（避免把「主办单位」当来源）。
 
 自检：`python apps/api/tools/verify_sources.py`（64 项，含本节 9 项）。
+
+## 32. 预览页办事指南按校区筛（第 30 步）
+
+外部访客打开的静态预览里，指南区原来只有一个关键词框——「我在丁家桥，这事能不能就近办」没法回答。
+
+- **校区 chip 按数据生成**：`renderGuideChips()` 从 `GUIDES` 现数每个校区的条数，只渲染真有指南的校区（演示数据是九龙湖 4 条、四牌楼 1 条），不会出现点了必然 0 条的「死 chip」。
+- **筛选语义**：`matchCampus` 先比校区；`线上` 可办的指南**不受校区限制**（选了九龙湖也能看到「线上办理」的条目），反过来选「线上」时只看线上。
+- 关键词与校区**叠加生效**（`九龙湖 + 补办` → 学生证补办），不是二选一。
+- 底部一行随选择变化，说明当前口径，避免「为什么只剩 4 条」。
+- 顺带修掉一处结构问题：`#guides` 之前嵌在 `#list` 的容器里、`#stats`/`#sources` 落在 `</main>` 之后——现在各 section 都在 `main` 内、各自带 `.container`。
+
+自检：`python apps/api/tools/verify_guide.py`（69 项，含本节 7 项）；`check_preview_js.py` 的期望值新增 `guide-campus-row`/`matchCampus`。

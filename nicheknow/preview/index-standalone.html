@@ -2027,6 +2027,15 @@ mark.hl {
   }
 }
 
+/* 详情页「来源」链接：点进去看该来源收录了什么 */
+.source-link {
+  color: var(--green-700, #0b5d3b);
+  border-bottom: 1px dashed rgba(11, 93, 59, 0.45);
+}
+.source-link:hover {
+  border-bottom-style: solid;
+}
+
     </style>
     <style>
       .preview-bar {
@@ -2135,18 +2144,20 @@ mark.hl {
       </section>
 
       <section class="section" id="calendar">
-      <div class="section-head">
-        <h2>日历</h2>
-        <span class="section-note">点某一天，只看那天的安排</span>
-      </div>
-      <div class="cal-week">
-        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
-      </div>
-      <div class="cal-grid" id="cal-grid"></div>
-      <p class="cal-foot" id="cal-foot">演示数据为 2026 年 12 月。</p>
-    </section>
+        <div class="container">
+          <div class="section-head">
+            <h2>日历</h2>
+            <span class="section-note">点某一天，只看那天的安排</span>
+          </div>
+          <div class="cal-week">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <p class="cal-foot" id="cal-foot">演示数据为 2026 年 12 月。</p>
+        </div>
+      </section>
 
-    <section class="section" id="list">
+      <section class="section" id="list">
         <div class="container">
           <div class="section-head">
             <h2 id="list-title">最新内容</h2>
@@ -2163,16 +2174,18 @@ mark.hl {
           </div>
           <div class="guide-hits" id="guide-hints" hidden></div>
           <ul class="item-list" id="items"></ul>
+        </div>
+      </section>
 
       <section class="section" id="guides">
         <div class="container">
           <div class="section-head">
             <h2>办事指南</h2>
-            <a class="more" href="#" onclick="runGuideSearch(''); return false">清空</a>
+            <a class="more" href="#" onclick="resetGuides(); return false">清空筛选</a>
           </div>
           <div class="result-head">
             <span id="guide-count">共 0 条</span>
-            <span>演示数据 · 以官方公告为准</span>
+            <span class="guide-campus" id="guide-campus-row"></span>
           </div>
           <form class="guide-search" onsubmit="runGuideSearch(document.getElementById('guide-q').value); return false">
             <input
@@ -2184,59 +2197,62 @@ mark.hl {
             />
             <button type="submit">搜索</button>
           </form>
+          <p class="cal-foot" id="guide-foot">按校区筛：只看该校区能办的；线上可办的不分校区。</p>
           <ul class="guide-list" id="guide-list" style="margin-top: 14px"></ul>
         </div>
       </section>
-        </div>
-      </section>
-    </main>
 
       <section class="section" id="stats">
-        <div class="section-head">
-          <h2>数据看板</h2>
-          <span class="section-note">演示数据 · 正式环境按已发布内容统计</span>
+        <div class="container">
+          <div class="section-head">
+            <h2>数据看板</h2>
+            <span class="section-note">演示数据 · 正式环境按已发布内容统计</span>
+          </div>
+          <div class="stat-grid" id="stat-grid"></div>
+          <p class="section-note" id="stat-foot"></p>
         </div>
-        <div class="stat-grid" id="stat-grid"></div>
-        <p class="section-note" id="stat-foot"></p>
       </section>
 
       <section class="section" id="sources">
-      <div class="section-head">
-        <h2>数据来源</h2>
-        <span class="section-note">只接机构来源，每条都带原文链接</span>
-      </div>
-      <ul class="source-list">
-        <li class="source-row">
-          <div class="source-main">
-            <a class="source-name" href="https://jwc.seu.edu.cn/" target="_blank" rel="noreferrer">东南大学教务处</a>
-            <span class="source-meta">院系/部处 · 官网 · A 级 · 3 天窗口</span>
+        <div class="container">
+          <div class="section-head">
+            <h2>数据来源</h2>
+            <span class="section-note">只接机构来源，每条都带原文链接</span>
           </div>
-          <span class="source-status status-healthy">正常更新</span>
-        </li>
-        <li class="source-row">
-          <div class="source-main">
-            <a class="source-name" href="https://lib.seu.edu.cn/" target="_blank" rel="noreferrer">东南大学图书馆</a>
-            <span class="source-meta">院系/部处 · 官网 · B 级 · 7 天窗口</span>
-          </div>
-          <span class="source-status status-healthy">正常更新</span>
-        </li>
-        <li class="source-row">
-          <div class="source-main">
-            <a class="source-name" href="https://arch.seu.edu.cn/" target="_blank" rel="noreferrer">东南大学建筑学院</a>
-            <span class="source-meta">院系/部处 · 官网 · A 级 · 3 天窗口</span>
-          </div>
-          <span class="source-status status-healthy">正常更新</span>
-        </li>
-        <li class="source-row">
-          <div class="source-main">
-            <span class="source-name">研究生院 / 就业中心</span>
-            <span class="source-meta">页面由脚本渲染，需要浏览器环境</span>
-          </div>
-          <span class="source-status status-unknown">待接入</span>
-        </li>
-      </ul>
-      <p class="source-foot">只采集学校与院系官网、机构认证号；不采集个人公众号、朋友圈与群聊；只存标题、摘要和链接，48 小时内响应下架请求。本站非官方，信息以学校发布为准。</p>
-    </section>
+          <ul class="source-list">
+            <li class="source-row">
+              <div class="source-main">
+                <a class="source-name" href="https://jwc.seu.edu.cn/" target="_blank" rel="noreferrer">东南大学教务处</a>
+                <span class="source-meta">院系/部处 · 官网 · A 级 · 3 天窗口</span>
+              </div>
+              <span class="source-status status-healthy">正常更新</span>
+            </li>
+            <li class="source-row">
+              <div class="source-main">
+                <a class="source-name" href="https://lib.seu.edu.cn/" target="_blank" rel="noreferrer">东南大学图书馆</a>
+                <span class="source-meta">院系/部处 · 官网 · B 级 · 7 天窗口</span>
+              </div>
+              <span class="source-status status-healthy">正常更新</span>
+            </li>
+            <li class="source-row">
+              <div class="source-main">
+                <a class="source-name" href="https://arch.seu.edu.cn/" target="_blank" rel="noreferrer">东南大学建筑学院</a>
+                <span class="source-meta">院系/部处 · 官网 · A 级 · 3 天窗口</span>
+              </div>
+              <span class="source-status status-healthy">正常更新</span>
+            </li>
+            <li class="source-row">
+              <div class="source-main">
+                <span class="source-name">研究生院 / 就业中心</span>
+                <span class="source-meta">页面由脚本渲染，需要浏览器环境</span>
+              </div>
+              <span class="source-status status-unknown">待接入</span>
+            </li>
+          </ul>
+          <p class="source-foot">只采集学校与院系官网、机构认证号；不采集个人公众号、朋友圈与群聊；只存标题、摘要和链接，48 小时内响应下架请求。本站非官方，信息以学校发布为准。</p>
+        </div>
+      </section>
+    </main>
 
   <footer class="site-footer">
       <div class="container">
@@ -2713,13 +2729,55 @@ mark.hl {
           .join("");
       }
 
+      let guideCampus = "";
+
+      function renderGuideChips() {
+        const row = document.getElementById("guide-campus-row");
+        if (!row) return;
+        const counts = new Map();
+        GUIDES.forEach((g) => counts.set(g.campus, (counts.get(g.campus) || 0) + 1));
+        const entries = [["", GUIDES.length], ...counts.entries()];
+        row.innerHTML = entries
+          .map(([campus, n]) => {
+            const on = campus === guideCampus ? "true" : "false";
+            const label = campus ? escapeHtml(campus) : "全部校区";
+            return `<button class="chip" type="button" data-campus="${escapeHtml(campus)}" data-on="${on}" onclick="setGuideCampus('${escapeHtml(campus)}')">${label} ${n}</button>`;
+          })
+          .join("");
+      }
+
+      function setGuideCampus(value) {
+        guideCampus = value || "";
+        renderGuideChips();
+        const foot = document.getElementById("guide-foot");
+        if (foot) {
+          foot.textContent = guideCampus
+            ? `当前只看「${guideCampus}」的指南；线上可办的指南不分校区。`
+            : "按校区筛：只看该校区能办的；线上可办的不分校区。";
+        }
+        runGuideSearch(document.getElementById("guide-q").value);
+      }
+
+      function resetGuides() {
+        const input = document.getElementById("guide-q");
+        if (input) input.value = "";
+        setGuideCampus("");
+      }
+
+      function matchCampus(guide) {
+        if (!guideCampus) return true;
+        if (guide.campus === guideCampus) return true;
+        // 线上可办的指南不受校区限制
+        return guideCampus !== "线上" && guide.campus === "线上";
+      }
+
       function runGuideSearch(raw) {
         const needle = String(raw || "").trim();
-        const rows = needle
-          ? GUIDES.filter((g) =>
-              [g.title, g.dept, g.venue, g.summary, g.keywords].join(" ").includes(needle),
-            )
-          : GUIDES;
+        const rows = GUIDES.filter((g) => matchCampus(g)).filter((g) =>
+          needle
+            ? [g.title, g.dept, g.venue, g.summary, g.keywords].join(" ").includes(needle)
+            : true,
+        );
         paintGuides(rows);
       }
 
@@ -3015,6 +3073,7 @@ mark.hl {
         document.getElementById("list").scrollIntoView({ behavior: "smooth" });
       }
 
+      renderGuideChips();
       renderWeek();
       renderStats();
       renderCats();

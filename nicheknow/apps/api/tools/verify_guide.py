@@ -163,6 +163,16 @@ def main() -> int:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     check("README 有第 10 步", "## 14. 办事指南（第 10 步）" in readme)
 
+    print("9) 预览页校区筛选")
+    preview = (ROOT / "preview/index.html").read_text(encoding="utf-8")
+    check("预览有校区 chip 容器", 'id="guide-campus-row"' in preview)
+    check("预览按校区过滤", "function matchCampus(" in preview)
+    check("预览动态生成 chip", "function renderGuideChips(" in preview)
+    check("预览有重置", "function resetGuides(" in preview)
+    check("预览筛选已初始化", "renderGuideChips();" in preview)
+    check("预览格局：section 都在 main 内", preview.index("</main>") > preview.index('id="sources"'))
+    check("每个 section 都有容器", preview.count('class="section"') <= preview.count('class="container"'))
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")
