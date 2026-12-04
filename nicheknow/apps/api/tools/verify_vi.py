@@ -38,6 +38,10 @@ header = (WEB / "components" / "site-header.tsx").read_text(encoding="utf-8")
 check("页头 import SchoolMark", "from \"@/components/school-mark\"" in header)
 check("页头渲染 <SchoolMark />", "<SchoolMark />" in header)
 check("页头不再直接写 SEU 字母", "SEU\n" not in header)
+check("导航高亮用 activeKeyOf", "activeKeyOf" in header)
+check("分类页按 kind 归类", "CATEGORY_KIND" in header)
+check("不再用 pathname 直接判高亮", "aria-current={pathname ===" not in header)
+check("导航含来源入口", 'href: "/sources"' in header)
 
 # 4. CSS 变量：品牌色 5 个全在 :root，且存在 .seal-img
 css = (WEB / "app" / "globals.css").read_text(encoding="utf-8")

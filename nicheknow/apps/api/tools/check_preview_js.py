@@ -62,7 +62,7 @@ def main() -> int:
         "guide-q",
         "runGuideSearch",
         "paintGuides",
-        "sort-row",
+        "sort-row", "data-nav", "setActiveNav",
         "setSort",
         "toggleDetail",
         "relatedItems",

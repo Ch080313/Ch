@@ -2,22 +2,48 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CATEGORIES } from "@nicheknow/shared";
 
 import { SchoolMark } from "@/components/school-mark";
 
 const NAV = [
-  { href: "/", label: "首页" },
-  { href: "/category/arts", label: "活动" },
-  { href: "/category/campus", label: "通知" },
-  { href: "/calendar", label: "日历" },
-  { href: "/guides", label: "指南" },
-  { href: "/sources", label: "来源" },
-  { href: "/mine", label: "我的" },
-  { href: "/about", label: "关于" },
+  { href: "/", label: "首页", key: "home" },
+  { href: "/category/arts", label: "活动", key: "activity" },
+  { href: "/category/campus", label: "通知", key: "notice" },
+  { href: "/calendar", label: "日历", key: "calendar" },
+  { href: "/guides", label: "指南", key: "guides" },
+  { href: "/sources", label: "来源", key: "sources" },
+  { href: "/mine", label: "我的", key: "mine" },
+  { href: "/about", label: "关于", key: "about" },
 ];
+
+/** 12 个分类合并成「活动 / 通知」两个入口，所以要先知道 slug 属于哪一类 */
+const CATEGORY_KIND = new Map(CATEGORIES.map((category) => [category.slug, category.kind]));
+
+/**
+ * 当前路径属于哪个导航项。
+ * 不能只用 `pathname === item.href`：分类页有 12 个 slug，详情页、搜索页更深，
+ * 那样会导致「点进去以后谁都不亮」。
+ */
+export function activeKeyOf(pathname: string): string {
+  if (pathname === "/") return "home";
+  if (pathname.startsWith("/category/")) {
+    const slug = pathname.split("/")[2] ?? "";
+    return CATEGORY_KIND.get(slug) === "notice" ? "notice" : "activity";
+  }
+  if (pathname.startsWith("/calendar")) return "calendar";
+  if (pathname.startsWith("/guides")) return "guides";
+  if (pathname.startsWith("/sources")) return "sources";
+  if (pathname.startsWith("/mine")) return "mine";
+  if (pathname.startsWith("/about")) return "about";
+  // 详情页按来源条目的分类判断，前端拿不到；退化成「通知」，至少不是首页亮着
+  if (pathname.startsWith("/item/")) return "notice";
+  return "";
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const activeKey = activeKeyOf(pathname);
 
   return (
     <header className="site-header">
@@ -36,7 +62,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              aria-current={pathname === item.href ? "page" : undefined}
+              aria-current={activeKey === item.key ? "page" : undefined}
             >
               {item.label}
             </Link>

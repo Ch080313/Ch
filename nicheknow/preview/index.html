@@ -32,7 +32,7 @@
       </div>
     </div>
 
-    <header class="site-header">
+    <header class="site-header" id="top">
       <div class="container header-inner">
         <a class="brand" href="#">
           <span class="seal" aria-hidden="true">SEU<small>1902</small></span>
@@ -41,15 +41,14 @@
             <span class="brand-sub">Southeast University</span>
           </span>
         </a>
-        <nav class="main-nav">
-          <a href="#" aria-current="page">首页</a>
-          <a href="#cats">活动</a>
-          <a href="#list">通知</a>
-          <a href="#list">日历</a>
-          <a href="#guides">指南</a><a href="#sources">来源</a>
-          <a href="#" id="mine-link" onclick="showMine(); return false">我的</a>
-          <a href="#" onclick="downloadIcs(); return false">导出日历</a>
-          <a href="#list">关于</a>
+        <nav class="main-nav" id="main-nav">
+          <a href="#top" data-nav="home" aria-current="page">首页</a>
+          <a href="#cats" data-nav="cats">活动</a>
+          <a href="#list" data-nav="list">通知</a>
+          <a href="#list" data-nav="calendar" onclick="try{setSort('upcoming')}catch(e){}">日历</a>
+          <a href="#guides" data-nav="guides">指南</a>
+          <a href="#sources" data-nav="sources">来源</a>
+          <a href="#" id="mine-link" data-nav="mine" onclick="showMine(); return false">我的</a>
         </nav>
         <a class="wordmark" href="#">泥车知道<span class="dot"></span></a>
       </div>
@@ -823,5 +822,57 @@
         showSuggest();
       }
     </script>
-  </body>
+  
+<script>
+  // 导航高亮：点击哪个亮哪个；滚动到某区块时跟随（点完 1.5 秒内不被覆盖）
+  (function () {
+    var nav = document.getElementById("main-nav");
+    if (!nav) return;
+    var links = Array.prototype.slice.call(nav.querySelectorAll("a[data-nav]"));
+    var byKey = {};
+    links.forEach(function (a) { byKey[a.dataset.nav] = a; });
+    var lockedUntil = 0;
+
+    function setActive(key, lock) {
+      links.forEach(function (a) {
+        if (a === byKey[key]) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+      if (lock) lockedUntil = Date.now() + 1500;
+    }
+
+    links.forEach(function (a) {
+      a.addEventListener("click", function () { setActive(a.dataset.nav, true); });
+    });
+
+    var map = { cats: "cats", list: "list", guides: "guides", sources: "sources" };
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(
+        function (entries) {
+          if (Date.now() < lockedUntil) return;
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting && map[entry.target.id]) setActive(map[entry.target.id], false);
+          });
+        },
+        { rootMargin: "-45% 0px -50% 0px" }
+      );
+      Object.keys(map).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+    }
+
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (Date.now() < lockedUntil) return;
+        if (window.scrollY < 160) setActive("home", false);
+      },
+      { passive: true }
+    );
+
+    window.setActiveNav = setActive;
+  })();
+</script>
+</body>
 </html>
