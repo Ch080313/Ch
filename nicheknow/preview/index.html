@@ -47,6 +47,7 @@
           <a href="#list" data-nav="list">通知</a>
           <a href="#calendar" data-nav="calendar">日历</a>
           <a href="#guides" data-nav="guides">指南</a>
+          <a href="#stats" data-nav="stats">看板</a>
           <a href="#sources" data-nav="sources">来源</a>
           <a href="#" id="mine-link" data-nav="mine" onclick="showMine(); return false">我的</a>
         </nav>
@@ -152,6 +153,15 @@
       </section>
     </main>
 
+      <section class="section" id="stats">
+        <div class="section-head">
+          <h2>数据看板</h2>
+          <span class="section-note">演示数据 · 正式环境按已发布内容统计</span>
+        </div>
+        <div class="stat-grid" id="stat-grid"></div>
+        <p class="section-note" id="stat-foot"></p>
+      </section>
+
       <section class="section" id="sources">
       <div class="section-head">
         <h2>数据来源</h2>
@@ -253,7 +263,29 @@
 
       const catName = (slug) => (CATEGORIES.find((c) => c[0] === slug) || ["", slug])[1];
 
-      function renderCats() {
+      function renderStats() {
+      var grid = document.getElementById("stat-grid");
+      if (!grid) return;
+      var pub = ITEMS.filter(function (i) { return i.status === "published"; });
+      var events = pub.filter(function (i) { return i.kind === "event"; });
+      var notices = pub.filter(function (i) { return i.kind === "notice"; });
+      var cards = [
+        [pub.length, "收录条目", "活动 " + events.length + " · 通知 " + notices.length],
+        [events.length, "活动", "带时间与地点"],
+        [notices.length, "通知", "以原文为准"],
+        [GUIDES.length, "办事指南", "去哪办 · 带什么"],
+        [4, "已接来源", "教务处 / 图书馆 / 建筑学院 / 研究生院"]
+      ];
+      grid.innerHTML = cards.map(function (c) {
+        return '<div class="stat-card"><span class="stat-num">' + c[0] +
+          '</span><span class="stat-label">' + c[1] +
+          '</span><span class="stat-note">' + c[2] + "</span></div>";
+      }).join("");
+      var foot = document.getElementById("stat-foot");
+      if (foot) foot.textContent = "口径：只统计已发布内容；演示页为 14 条样例数据，正式站数字来自数据库。";
+    }
+
+    function renderCats() {
         const counts = {};
         ITEMS.forEach((i) => (counts[i.cat] = (counts[i.cat] || 0) + 1));
         document.getElementById("cats-grid").innerHTML = CATEGORIES.map(
@@ -878,6 +910,7 @@
         document.getElementById("list").scrollIntoView({ behavior: "smooth" });
       }
 
+      renderStats();
       renderCats();
       renderCalendar();
       runSearch("");

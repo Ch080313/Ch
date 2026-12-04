@@ -1839,6 +1839,96 @@ mark.hl {
 .source-name { font-weight: 600; color: var(--ink-900, #16241d); text-decoration: none; }
 .source-meta { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-500, #5b6b62); }
 
+/* 数据看板（第 21 步）：数字先行，条形图只做相对比较，不做精确刻度 */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin: 18px 0 26px;
+}
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid var(--line, #dfe7e1);
+  border-radius: 14px;
+  background: #fff;
+}
+.stat-num {
+  font-family: var(--font-display, inherit);
+  font-size: 30px;
+  line-height: 1.1;
+  color: #0b5d3b;
+}
+.stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2f463c;
+}
+.stat-note {
+  font-size: 12px;
+  color: #6b7d73;
+}
+.board {
+  margin: 22px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line, #dfe7e1);
+  border-radius: 14px;
+  background: #fbfcf9;
+}
+.board-title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0b5d3b;
+}
+.bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 7.5em 1fr 3em;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.bar-name {
+  color: #2f463c;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar-name:hover { color: #0b5d3b; text-decoration: underline; }
+.bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #e7f1ea;
+  overflow: hidden;
+}
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #127a4b;
+}
+.bar-fill.gold { background: #e8b23a; }
+.bar-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #4a5a52;
+}
+.muted { color: #6b7d73; font-size: 13px; }
+@media (max-width: 640px) {
+  .bar-row { grid-template-columns: 5.5em 1fr 2.4em; }
+}
+
     </style>
     <style>
       .preview-bar {
@@ -1881,6 +1971,7 @@ mark.hl {
           <a href="#list" data-nav="list">通知</a>
           <a href="#calendar" data-nav="calendar">日历</a>
           <a href="#guides" data-nav="guides">指南</a>
+          <a href="#stats" data-nav="stats">看板</a>
           <a href="#sources" data-nav="sources">来源</a>
           <a href="#" id="mine-link" data-nav="mine" onclick="showMine(); return false">我的</a>
         </nav>
@@ -1986,6 +2077,15 @@ mark.hl {
       </section>
     </main>
 
+      <section class="section" id="stats">
+        <div class="section-head">
+          <h2>数据看板</h2>
+          <span class="section-note">演示数据 · 正式环境按已发布内容统计</span>
+        </div>
+        <div class="stat-grid" id="stat-grid"></div>
+        <p class="section-note" id="stat-foot"></p>
+      </section>
+
       <section class="section" id="sources">
       <div class="section-head">
         <h2>数据来源</h2>
@@ -2087,7 +2187,29 @@ mark.hl {
 
       const catName = (slug) => (CATEGORIES.find((c) => c[0] === slug) || ["", slug])[1];
 
-      function renderCats() {
+      function renderStats() {
+      var grid = document.getElementById("stat-grid");
+      if (!grid) return;
+      var pub = ITEMS.filter(function (i) { return i.status === "published"; });
+      var events = pub.filter(function (i) { return i.kind === "event"; });
+      var notices = pub.filter(function (i) { return i.kind === "notice"; });
+      var cards = [
+        [pub.length, "收录条目", "活动 " + events.length + " · 通知 " + notices.length],
+        [events.length, "活动", "带时间与地点"],
+        [notices.length, "通知", "以原文为准"],
+        [GUIDES.length, "办事指南", "去哪办 · 带什么"],
+        [4, "已接来源", "教务处 / 图书馆 / 建筑学院 / 研究生院"]
+      ];
+      grid.innerHTML = cards.map(function (c) {
+        return '<div class="stat-card"><span class="stat-num">' + c[0] +
+          '</span><span class="stat-label">' + c[1] +
+          '</span><span class="stat-note">' + c[2] + "</span></div>";
+      }).join("");
+      var foot = document.getElementById("stat-foot");
+      if (foot) foot.textContent = "口径：只统计已发布内容；演示页为 14 条样例数据，正式站数字来自数据库。";
+    }
+
+    function renderCats() {
         const counts = {};
         ITEMS.forEach((i) => (counts[i.cat] = (counts[i.cat] || 0) + 1));
         document.getElementById("cats-grid").innerHTML = CATEGORIES.map(
@@ -2712,6 +2834,7 @@ mark.hl {
         document.getElementById("list").scrollIntoView({ behavior: "smooth" });
       }
 
+      renderStats();
       renderCats();
       renderCalendar();
       runSearch("");

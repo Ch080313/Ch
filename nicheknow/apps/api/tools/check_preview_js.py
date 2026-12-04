@@ -63,6 +63,7 @@ def main() -> int:
         "runGuideSearch",
         "paintGuides",
         "sort-row", "data-nav", "setActiveNav", "renderCalendar", "cal-grid",
+        "renderStats", "stat-grid",
         "setSort",
         "toggleDetail",
         "relatedItems",
@@ -74,7 +75,7 @@ def main() -> int:
     standalone_text = standalone.read_text(encoding="utf-8") if standalone.exists() else ""
     standalone_ok = bool(standalone_text) and all(
         key in standalone_text
-        for key in ("runGuideSearch", "sort-row", "toggleDetail", "related-inline", "cal-grid")
+        for key in ("runGuideSearch", "sort-row", "toggleDetail", "related-inline", "cal-grid", "stat-grid")
     )
     print("单文件版包含指南/排序/详情:", standalone_ok)
 
