@@ -428,3 +428,20 @@ class SourceStats(BaseModel):
 class SourceList(BaseModel):
     items: list[SourceCard] = []
     stats: SourceStats = SourceStats()
+
+class SourceRun(BaseModel):
+    id: str
+    started_at: str
+    started_label: str = ""
+    status: Literal["ok", "empty", "failed"]
+    status_label: str = ""
+    fetched: int = 0
+    inserted: int = 0
+    duplicates: int = 0
+    rejected: int = 0
+    duration_ms: int = 0
+
+
+class SourceRunList(BaseModel):
+    source_id: str
+    items: list[SourceRun] = []

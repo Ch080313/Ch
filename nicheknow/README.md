@@ -834,3 +834,25 @@ checkbox count 3
 ```
 
 自检：`python apps/api/tools/verify_guide.py`（86 项，新增 9 项）；`check_preview_js.py` 的期望值加了 `toggleGuide/guideHtml/toggleMaterial/guide-card-more`。
+
+## 39. 来源详情页的最近采集记录（第 37 步）
+
+来源页原来只说「最近采集：12-04 06:10 · 入库 3 条」——一条记录。但「这个源稳定吗」要看**最近几次**：昨天成功、今天失败，说明站点改版了。
+
+这一轮在 `/sources/{id}` 顶部加了一张「最近采集」表（最多 5 条）：
+
+| 时间 | 结果 | 抓取 | 入库 | 重复 | 耗时 |
+|---|---|---|---|---|---|
+| 12-04 06:10 | 入库成功 | 12 | 3 | 8 | 6.4s |
+| 12-04 02:10 | 无新条目 | 18 | 0 | 18 | 3.1s |
+| 12-03 19:00 | 抓取失败 | 0 | 0 | 0 | 20.0s |
+
+三个取舍：
+
+- **公开页不显示 error 原文**。失败原因可能含内网地址或堆栈，只给「抓取失败」，具体原因留在后台。
+- **没有记录就不渲染**整块，而不是显示空表——新接入的来源不该看起来像坏掉了。
+- **接口没人看时也轻**：`GET /v1/sources/{id}/runs?limit=5`（1–20），三种情况都返回得出来：有库查库、没库用演示记录、表还没建好也不 500。
+
+实现上沿用「同一句 SQL 跑两种库」的做法：`crawl_runs` 加 `WHERE source_id = :source_id ORDER BY started_at DESC, id DESC LIMIT :limit`，sqlite 与 PostgreSQL 语法一致；内存模式按 `started_at` 倒序过滤。
+
+自检：`python tools/verify_sources.py` → 97 项（新增第 10 节 15 项，含真建表、真插三条记录、按来源过滤、倒序、limit、呈现不含 error、路由 404 文案）。

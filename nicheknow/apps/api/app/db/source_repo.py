@@ -176,3 +176,29 @@ async def list_sources(session: "AsyncSession | None") -> dict[str, Any]:
 
     cards = sorted((present(row) for row in rows), key=lambda c: (c["sort_order"], c["id"]))
     return {"items": cards, "stats": _tally(cards)}
+
+RUN_STATUS_TEXT = {"ok": "入库成功", "empty": "无新条目", "failed": "抓取失败"}
+
+
+def present_run(row: dict) -> dict:
+    """公开的运行记录：不暴露 error 原文（可能含内网地址或堆栈）。"""
+    status = str(row.get("status") or "empty")
+    started = str(row.get("started_at") or "")
+    label = ""
+    if started:
+        try:
+            label = datetime.fromisoformat(started).astimezone(TZ).strftime("%m-%d %H:%M")
+        except ValueError:
+            label = ""
+    return {
+        "id": str(row.get("id") or ""),
+        "started_at": started,
+        "started_label": label,
+        "status": status,
+        "status_label": RUN_STATUS_TEXT.get(status, status),
+        "fetched": int(row.get("fetched") or 0),
+        "inserted": int(row.get("inserted") or 0),
+        "duplicates": int(row.get("duplicates") or 0),
+        "rejected": int(row.get("rejected") or 0),
+        "duration_ms": int(row.get("duration_ms") or 0),
+    }

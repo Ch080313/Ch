@@ -183,6 +183,7 @@ pnpm lint && pnpm typecheck
 - 第 34 步：演示模式下来源页也有「最近采集」（`run_repo.latest_by_source()` 供种子行使用，不伪造 `last_ok_at`）。
 - 第 35 步：办事材料清单可勾选（`guide-checklist.tsx`，只存 localStorage）。
 - 第 36 步：预览页指南可展开（材料勾选 + 步骤），与 Next 应用共用 `nk:guide:{slug}` 键。
+- 第 37 步：来源详情页列出最近 5 次采集（公开接口 `/v1/sources/{id}/runs`，不暴露 error 原文）。
 下一步对应的候选（未开始）：官网适配器覆盖更多院系、订阅邮件（需成本，暂缓）。
 - 第 18 步已完成：公开来源页 `/sources` + `GET /v1/sources`（14 来源，状态与后台同源）。
 

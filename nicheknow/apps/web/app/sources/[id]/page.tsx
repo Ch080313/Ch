@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ItemCard } from "@/components/item-card";
 import { getItems } from "@/lib/api";
-import { getSources } from "@/lib/sources";
+import { getSourceRuns, getSources } from "@/lib/sources";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -29,7 +29,10 @@ export default async function SourceDetailPage({ params, searchParams }: Props) 
   if (!source) notFound();
 
   const page = Math.max(1, Number(pageRaw ?? "1") || 1);
-  const result = await getItems({ source: id, page, pageSize: 10 });
+  const [result, runs] = await Promise.all([
+    getItems({ source: id, page, pageSize: 10 }),
+    getSourceRuns(id, 5),
+  ]);
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
 
   return (
@@ -49,6 +52,43 @@ export default async function SourceDetailPage({ params, searchParams }: Props) 
           {source.lastRunLabel ? ` ｜ 最近采集：${source.lastRunLabel}` : ""}
         </p>
       </div>
+
+      {runs.length > 0 && (
+        <section className="run-block" aria-label="最近采集">
+          <h2 className="board-title">最近采集</h2>
+          <table className="run-table">
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>结果</th>
+                <th>抓取</th>
+                <th>入库</th>
+                <th>重复</th>
+                <th>耗时</th>
+              </tr>
+            </thead>
+            <tbody>
+              {runs.map((run) => (
+                <tr key={run.id}>
+                  <td>{run.startedLabel || run.startedAt.slice(0, 16)}</td>
+                  <td>
+                    <span className="run-status" data-status={run.status}>
+                      {run.statusLabel}
+                    </span>
+                  </td>
+                  <td>{run.fetched}</td>
+                  <td>{run.inserted}</td>
+                  <td>{run.duplicates}</td>
+                  <td>{(run.durationMs / 1000).toFixed(1)}s</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="block-hint">
+            记录由定时任务写入；失败的具体原因只在后台可见，公开页只显示结果。
+          </p>
+        </section>
+      )}
 
       {result.items.length === 0 ? (
         <div className="empty-state">

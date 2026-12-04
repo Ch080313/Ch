@@ -129,6 +129,42 @@ def latest_by_source() -> dict[str, dict[str, Any]]:
     return out
 
 
+LIST_RUNS_FOR_SOURCE = """
+SELECT id, source_id, trigger, started_at, finished_at, duration_ms,
+       fetched, inserted, duplicates, rejected, status, error
+FROM crawl_runs
+WHERE source_id = :source_id
+ORDER BY started_at DESC, id DESC
+LIMIT :limit
+"""
+
+
+def list_runs_for(conn: Any, source_id: str, *, limit: int = 5) -> list[dict[str, Any]]:
+    """单个来源的最近几次运行（sqlite / 内存同一套字段）。"""
+    if conn is None:
+        seed_demo()
+        rows = [dict(r) for r in _MEM if str(r.get("source_id") or "") == source_id]
+        rows.sort(key=lambda r: str(r.get("started_at") or ""), reverse=True)
+        return rows[:limit]
+    cur = conn.execute(LIST_RUNS_FOR_SOURCE, {"source_id": source_id, "limit": limit})
+    return [dict(r) for r in cur.fetchall()]
+
+
+async def list_runs_for_async(session: Any, source_id: str, *, limit: int = 5) -> list[dict[str, Any]]:
+    """公开来源页用：优先查库，没有库或表未建时退回演示记录。"""
+    if session is None:
+        return list_runs_for(None, source_id, limit=limit)
+    try:
+        from sqlalchemy import text
+
+        result = await session.execute(
+            text(LIST_RUNS_FOR_SOURCE), {"source_id": source_id, "limit": limit}
+        )
+        return [dict(row) for row in result.mappings().all()]
+    except Exception:  # noqa: BLE001 - 表还没建好时不该让公开页 500
+        return list_runs_for(None, source_id, limit=limit)
+
+
 async def list_runs_async(session: Any, *, limit: int = 20) -> list[dict[str, Any]]:
     """后台用：有数据库走 SQLAlchemy text()，没有就用演示记录。"""
     if session is None:

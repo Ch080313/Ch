@@ -147,3 +147,45 @@ export function formatOkAt(value: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
   return match ? `${match[1]}-${match[2]}-${match[3]}` : value;
 }
+
+export interface SourceRun {
+  id: string;
+  startedAt: string;
+  startedLabel: string;
+  status: "ok" | "empty" | "failed";
+  statusLabel: string;
+  fetched: number;
+  inserted: number;
+  duplicates: number;
+  rejected: number;
+  durationMs: number;
+}
+
+const normalizeRun = (raw: Raw): SourceRun => ({
+  id: str(raw.id),
+  startedAt: str(raw.started_at),
+  startedLabel: str(raw.started_label),
+  status: (str(raw.status, "empty") as SourceRun["status"]) ?? "empty",
+  statusLabel: str(raw.status_label),
+  fetched: num(raw.fetched),
+  inserted: num(raw.inserted),
+  duplicates: num(raw.duplicates),
+  rejected: num(raw.rejected),
+  durationMs: num(raw.duration_ms),
+});
+
+/** 某个来源最近的采集记录；接口不可用时返回空数组（不编造运行历史）。 */
+export async function getSourceRuns(sourceId: string, limit = 5): Promise<SourceRun[]> {
+  try {
+    const res = await fetch(`${API_BASE}/v1/sources/${sourceId}/runs?limit=${limit}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(1500),
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    const data = (await res.json()) as Raw;
+    return Array.isArray(data.items) ? (data.items as Raw[]).map(normalizeRun) : [];
+  } catch {
+    return [];
+  }
+}

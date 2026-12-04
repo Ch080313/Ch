@@ -249,6 +249,69 @@ async def main() -> int:
     check("没跑过的来源不硬凑", demo["seu_radio"]["last_run_label"] == "")
     check("演示记录不影响 last_ok", demo["seu_jwc"]["last_ok_at"] == "")
 
+
+    print("10) 来源详情页列出最近 5 次采集")
+    from app.db import run_repo
+    from app.db.schema import statements
+
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    for sql in statements():
+        conn.execute(sql)
+    run_repo.reset_memory()
+    for index, (fetched, inserted, dup, rejected, error) in enumerate(
+        [(12, 3, 8, 1, ""), (9, 0, 9, 0, ""), (0, 0, 0, 1, "timeout")]
+    ):
+        started = f"2026-12-0{4 - index}T06:1{index}:00+08:00"
+        finished = f"2026-12-0{4 - index}T06:1{index}:07+08:00"
+        row = run_repo.build_row(
+            source_id="seu_jwc",
+            trigger="timer",
+            started_at=started,
+            finished_at=finished,
+            fetched=fetched,
+            inserted=inserted,
+            duplicates=dup,
+            rejected=rejected,
+            error=error,
+        )
+        run_repo.record(conn, row)
+    other = run_repo.build_row(
+        source_id="seu_lib",
+        trigger="timer",
+        started_at="2026-12-04T07:00:00+08:00",
+        finished_at="2026-12-04T07:00:02+08:00",
+        fetched=3,
+        inserted=1,
+        duplicates=2,
+        rejected=0,
+    )
+    run_repo.record(conn, other)
+
+    rows = run_repo.list_runs_for(conn, "seu_jwc", limit=5)
+    check("按来源过滤", len(rows) == 3 and all(r["source_id"] == "seu_jwc" for r in rows), len(rows))
+    check("按时间倒序", rows[0]["started_at"] > rows[-1]["started_at"])
+    check("limit 生效", len(run_repo.list_runs_for(conn, "seu_jwc", limit=2)) == 2)
+    check("SQL 有 source 条件", "WHERE source_id = :source_id" in run_repo.LIST_RUNS_FOR_SOURCE)
+    check("SQL 有 limit", "LIMIT :limit" in run_repo.LIST_RUNS_FOR_SOURCE)
+
+    shown = source_repo.present_run(rows[0])
+    check("呈现含时间标签", shown["started_label"] == "12-04 06:10", shown["started_label"])
+    check("呈现含结果人话", shown["status_label"] == "入库成功")
+    check("呈现不含 error", "error" not in shown)
+
+    runs_ts = (ROOT / "apps/web/lib/sources.ts").read_text(encoding="utf-8")
+    detail = (ROOT / "apps/web/app/sources/[id]/page.tsx").read_text(encoding="utf-8")
+    router_src = (Path("app/routers/sources.py")).read_text(encoding="utf-8")
+    schemas_src = (Path("app/schemas.py")).read_text(encoding="utf-8")
+    check("公开路由存在", "/{source_id}/runs" in router_src)
+    check("路由校验 limit", "1 <= limit <= 20" in router_src)
+    check("未知来源 404", "没有这个来源" in router_src)
+    check("schema 有 SourceRun", "class SourceRun" in schemas_src)
+    check("前端有 getSourceRuns", "export async function getSourceRuns" in runs_ts)
+    check("详情页渲染运行表", "run-table" in detail and "最近采集" in detail)
+    check("时间格式化兜底", "startedLabel || run.startedAt" in detail)
+
     print(f"\n通过 {OK} 项，失败 {BAD} 项")
     return 0 if BAD == 0 else 1
 
