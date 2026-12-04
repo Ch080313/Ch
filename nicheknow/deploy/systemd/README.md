@@ -38,6 +38,12 @@ sqlite3 apps/api/dev.db "select started_at,status,fetched,inserted from crawl_ru
 
 后台 `/admin` 的「最近采集」与这里是同一份数据；来源连续失败 5 次会被自动暂停，恢复在「来源健康度」里点。
 
+## 失败了会重试一次
+
+`app.ingest.batch` 默认 `--retries 1`：第一轮里失败的来源会等 15 秒（`--retry-delay`）再跑一轮，成功的来源不会重跑。两轮都失败才在汇总里列为「仍失败」。
+
+想看单轮结果就加 `--retries 0`；不想等就把 `--retry-delay 0` 调成 0（dry-run 本来就不等待）。
+
 ## 为什么不是 cron
 
 timer 的 `Persistent=true` 会补跑错过的触发，`RandomizedDelaySec` 能打散请求；`systemctl list-timers` 也能直接看到下次时间。cron 要自己处理这些。

@@ -104,13 +104,50 @@ def fake_main(argv: list[str] | None = None) -> int:
 
 batch.run_mod.main = fake_main  # type: ignore[assignment]
 try:
-    rc = batch.main(["--dry-run", "--limit", "2"])
+    rc = batch.main(["--dry-run", "--limit", "2", "--retries", "0"])
 finally:
     batch.run_mod.main = original  # type: ignore[assignment]
 check("每个来源都调用一次", len(calls) == len(table), str(len(calls)))
 check("部分成功退出码为 0", rc == 0, str(rc))
 check("dry-run 透传", all("--dry-run" in c for c in calls), str(calls[:1]))
 check("limit 透传", all("2" in c for c in calls), str(calls[:1]))
+
+# 重试：第一次失败、第二次成功，应当标记 retried 且最终算成功
+attempts: dict[str, int] = {}
+retry_calls: list[list[str]] = []
+
+
+def flaky_main(argv: list[str] | None = None) -> int:
+    args = list(argv or [])
+    retry_calls.append(args)
+    source = args[args.index("--source") + 1] if "--source" in args else ""
+    attempts[source] = attempts.get(source, 0) + 1
+    # 只有 seu_lib 第一次失败
+    if source == "seu_lib" and attempts[source] == 1:
+        return 1
+    return 0
+
+
+batch.run_mod.main = flaky_main  # type: ignore[assignment]
+try:
+    rc = batch.main(["--dry-run", "--limit", "1", "--retries", "1", "--retry-delay", "0"])
+finally:
+    batch.run_mod.main = original  # type: ignore[assignment]
+check("失败后重试一次", attempts.get("seu_lib") == 2, str(attempts))
+check("成功来源不重跑", attempts.get("seu_jwc") == 1, str(attempts))
+check("重试成功退出码为 0", rc == 0, str(rc))
+check("重试轮只跑失败来源", len(retry_calls) == len(table) + 1, str(len(retry_calls)))
+
+# --retries 0 时不重试
+attempts.clear()
+retry_calls.clear()
+batch.run_mod.main = flaky_main  # type: ignore[assignment]
+try:
+    rc0 = batch.main(["--dry-run", "--limit", "1", "--retries", "0"])
+finally:
+    batch.run_mod.main = original  # type: ignore[assignment]
+check("retries=0 不重试", attempts.get("seu_lib") == 1, str(attempts))
+check("仍有成功来源时退出码 0", rc0 == 0, str(rc0))
 
 # dry-run 文案不该说「入库」
 run_src = (API / "app/ingest/run.py").read_text(encoding="utf-8")
@@ -122,6 +159,7 @@ check("文档有安装命令", "systemctl enable --now nicheknow-ingest.timer" i
 check("文档有排障命令", "journalctl -u nicheknow-ingest.service" in readme)
 check("文档给了 cron 备选", "crontab" in readme)
 check("文档指向 crawl_runs", "crawl_runs" in readme)
+check("文档说明重试", "重试" in readme)
 
 # 不引入新依赖
 req = (API / "requirements.txt").read_text(encoding="utf-8")
