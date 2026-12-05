@@ -2739,3 +2739,7 @@ mark.hl {
 /* 日历：月份切换 */
 .month-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 16px; }
 .month-nav .chip { text-decoration: none; }
+
+/* 日历月份切换（预览与页面共用） */
+.cal-nav { display: flex; gap: 8px; }
+.cal-nav .chip { padding: 4px 10px; font-size: 12px; }

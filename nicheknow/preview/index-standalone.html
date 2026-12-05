@@ -2718,6 +2718,40 @@ mark.hl {
   background: var(--green-50, #e7f1ea);
 }
 
+/* 指南：办理时长徽标 */
+.duration-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--green-800, #0b5d3b);
+  background: var(--green-100, #d7e9de);
+  border: 1px solid var(--green-200, #cfe2d6);
+  white-space: nowrap;
+}
+
+/* 条目：距开始还有多久 */
+.countdown {
+  color: var(--gold-600, #b07d12);
+  font-weight: 600;
+}
+
+/* 卡片：一周内的活动 */
+.badge-soon {
+  color: var(--gold-700, #8a6410);
+  background: var(--gold-100, #fdf3dc);
+  border: 1px solid var(--gold-300, #f0d089);
+}
+
+/* 日历：月份切换 */
+.month-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 16px; }
+.month-nav .chip { text-decoration: none; }
+
+/* 日历月份切换（预览与页面共用） */
+.cal-nav { display: flex; gap: 8px; }
+.cal-nav .chip { padding: 4px 10px; font-size: 12px; }
+
     </style>
     <style>
       .preview-bar {
@@ -2841,9 +2875,14 @@ mark.hl {
       <section class="section" id="calendar">
         <div class="container">
           <div class="section-head">
-            <h2>日历</h2>
-            <span class="section-note">点某一天，只看那天的安排</span>
+            <h2>日历 · <span id="cal-title">2026 年 12 月</span></h2>
+            <div class="cal-nav">
+              <button type="button" class="chip" onclick="shiftCal(-1)">← 上月</button>
+              <button type="button" class="chip" onclick="shiftCal(0)">本月</button>
+              <button type="button" class="chip" onclick="shiftCal(1)">下月 →</button>
+            </div>
           </div>
+          <p class="section-note">点某一天，只看那天的安排</p>
           <div class="cal-week">
             <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
           </div>
@@ -3331,11 +3370,26 @@ mark.hl {
     }
     function sameDay(date, key) { return Boolean(date) && dayKey(date) === key; }
 
+    let calMonth = { y: 2026, m: 12 };
+
+    function shiftCal(delta) {
+      if (delta === 0) {
+        calMonth = { y: 2026, m: 12 };
+      } else {
+        const d = new Date(calMonth.y, calMonth.m - 1 + delta, 1);
+        calMonth = { y: d.getFullYear(), m: d.getMonth() + 1 };
+      }
+      dayFilter = null;
+      renderCalendar();
+      const title = document.getElementById("cal-title");
+      if (title) title.textContent = calMonth.y + " 年 " + calMonth.m + " 月";
+    }
+
     function renderCalendar() {
       const grid = document.getElementById("cal-grid");
       const foot = document.getElementById("cal-foot");
       if (!grid) return;
-      const year = 2026, month = 12;
+      const year = calMonth.y, month = calMonth.m;
       const first = new Date(year, month - 1, 1);
       const days = new Date(year, month, 0).getDate();
       const lead = (first.getDay() + 6) % 7; // 周一为首列
@@ -3343,13 +3397,14 @@ mark.hl {
       ITEMS.forEach((item) => {
         const d = itemMoment(item);
         if (!d) return;
+        if (d.getFullYear() !== year || d.getMonth() + 1 !== month) return;
         const key = dayKey(d);
         counts[key] = (counts[key] || 0) + 1;
       });
       let html = "";
       for (let i = 0; i < lead; i += 1) html += '<span class="cal-cell cal-empty"></span>';
       for (let d = 1; d <= days; d += 1) {
-        const key = year + "-12-" + pad2(d);
+        const key = year + "-" + pad2(month) + "-" + pad2(d);
         const n = counts[key] || 0;
         const on = dayFilter === key ? " data-on=\"true\"" : "";
         // 数量用「点」表示：数字紧贴日期会看成 12，点上更不容易误读

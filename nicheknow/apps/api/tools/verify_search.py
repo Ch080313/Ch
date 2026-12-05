@@ -423,6 +423,10 @@ def main() -> int:
     check("日历按年月过滤", "p.m !== month" in cal and "p.y !== year" in cal)
     check("日历有上/下月", "shiftMonth(key, -1)" in cal and "shiftMonth(key, 1)" in cal)
     check("日历月导航样式", ".month-nav" in (web / "app/globals.css").read_text(encoding="utf-8"))
+    pv = (ROOT.parents[1] / "preview/index.html").read_text(encoding="utf-8")
+    check("预览日历可切月", "function shiftCal(" in pv and 'id="cal-title"' in pv)
+    check("预览日历按年月过滤", "d.getMonth() + 1 !== month" in pv)
+    check("预览日历不再写死 12 月", 'year + "-12-"' not in pv)
 
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")

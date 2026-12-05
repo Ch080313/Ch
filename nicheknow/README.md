@@ -1378,3 +1378,13 @@ Next 应用第 46 步已经支持「办得最快」，预览页还没有。这�
 - 活动条数文案改成当月的合计数，不再是全部活动数。
 
 自检：`verify_search` 新增 5 项（读参数、校验格式、按年月过滤、上下月、样式）→ 210 项；全量 19/19。
+
+## 82. 预览页日历也能切月（第 80 步）
+
+线上 demo 的日历之前也钉死在 2026 年 12 月：`const year = 2026, month = 12;`，而且键写死成 `year + "-12-" + day`——换月就全错。
+
+- 新增 `calMonth = { y, m }` 与 `shiftCal(delta)`（-1 / 0 / +1，0 回本月），标题 `#cal-title` 同步；
+- 计数与格子键都用 `calMonth`，并先判 `getFullYear/getMonth` 是否属于当月，跨月活动不再串格；
+- 切月时清掉 `dayFilter`，避免“上次选中的那天”在新月份里显示成高亮但内容对不上。
+
+自检：`check_preview_js.py` 的 expect 增加 `shiftCal`/`cal-title`；`verify_search` 加 3 项 → 213 项；全量 19/19；standalone 124943 字节，Pages 已更新。
