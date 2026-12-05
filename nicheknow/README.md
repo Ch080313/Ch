@@ -1244,3 +1244,15 @@ upcoming count 5  还没开始的活动
 - 按钮带 `aria-expanded` / `aria-controls` / 动态 `aria-label`，不是纯图标。
 
 自检：`verify_vi.py` → 38 项（新增 4 项：折叠按钮、aria-expanded、随路径收起、媒体查询样式）。
+
+## 71. 预览页移动端菜单 + 首页「全部更新」（第 69 步）
+
+公开演示页（GitHub Pages 那个单文件）之前也没有移动端菜单，手机上 9 个区块链接照样挤成一行。
+
+- 预览页加 ☰ 按钮（`toggleNav()` 切 `data-open`、同步 `aria-expanded`/`aria-label`、图标在 ☰/✕ 之间换）；
+- 点任意导航链接自动收起——预览页是锚点跳转，不收起会盖住刚跳到的区块；
+- 样式复用 `globals.css` 里第 68 步写的那套 `.nav-toggle` / `.site-header[data-open="true"] .main-nav`，单文件版构建时一并内联。
+
+顺手把首页「最近更新」右上角从 `/search?sort=latest` 改成 `/updates`——第 66 步已经有专门的时间线页，链到搜索结果页是绕远路。
+
+自检：`check_preview_js.py` 的 `expect` 加 `nav-toggle`/`toggleNav`；`verify_search` 179 项、全量 19/19。

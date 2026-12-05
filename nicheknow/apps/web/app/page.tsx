@@ -138,8 +138,8 @@ export default async function HomePage() {
         <div className="container">
           <div className="section-head">
             <h2>最近更新</h2>
-            <Link className="more" href="/search?sort=latest">
-              按时间看全部
+            <Link className="more" href="/updates">
+              全部更新 →
             </Link>
           </div>
           <ul className="update-list">

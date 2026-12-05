@@ -76,6 +76,8 @@ def main() -> int:
         "guideHtml",
         "toggleMaterial",
         "guide-card-more",
+        "nav-toggle",
+        "toggleNav",
         "siblingGuides",
         "guide-siblings",
         "campus-grid",

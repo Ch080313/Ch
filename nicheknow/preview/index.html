@@ -41,6 +41,7 @@
             <span class="brand-sub">Southeast University</span>
           </span>
         </a>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="展开导航" onclick="toggleNav()">☰</button>
         <nav class="main-nav" id="main-nav">
           <a href="#top" data-nav="home" aria-current="page">首页</a>
           <a href="#cats" data-nav="cats">活动</a>
@@ -1121,7 +1122,26 @@
         renderItems(lastRows, lastQ);
       }
 
-      function showMine() {
+  
+    function toggleNav() {
+      const header = document.querySelector(".site-header");
+      const btn = document.getElementById("nav-toggle");
+      const open = header.getAttribute("data-open") !== "true";
+      header.setAttribute("data-open", open ? "true" : "false");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", open ? "收起导航" : "展开导航");
+      btn.textContent = open ? "✕" : "☰";
+    }
+
+    // 点了导航链接就收起抽屉（手机上否则会盖住刚跳到的区块）
+    document.querySelectorAll(".main-nav a").forEach((link) => {
+      link.addEventListener("click", () => {
+        const header = document.querySelector(".site-header");
+        if (header.getAttribute("data-open") === "true") toggleNav();
+      });
+    });
+
+    function showMine() {
         const rows = ITEMS.filter((i) => favIds().includes(i.id));
         document.getElementById("list-title").textContent = `我的收藏（${rows.length}）`;
         lastRows = rows;
