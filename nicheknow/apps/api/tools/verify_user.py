@@ -302,6 +302,17 @@ def main() -> int:
     check("分组在 JSX 之前", 0 < groups_at < jsx_at, True)
     check("订阅分组也在 JSX 之前", 0 < mine_src.find("const subscriptionGroups") < jsx_at, True)
 
+    print("5.9) 订阅空态推荐 + 导入完整")
+    import re as _re
+
+    used = set(_re.findall(r"\b(CATEGORIES|categoryBySlug|relativeTime)\b", mine_src))
+    line = next((l for l in mine_src.splitlines() if "@nicheknow/shared" in l), "")
+    missing = [name for name in used if name not in line]
+    check("共享库导入齐全", missing, [])
+    check("订阅空态有分类推荐", "SUGGESTED_CATEGORIES" in mine_src, True)
+    check("推荐分类有链接", 'href={`/category/${cat.slug}`}' in mine_src, True)
+    check("订阅空态另有出口", 'href="/updates"' in mine_src and 'href="/calendar"' in mine_src, True)
+
     print("6) 演示模式：内存回落行为与数据库一致")
     user_memory.reset()
     user_memory.ensure_user("u-aaa", "client-abc-001", now)

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ItemCard } from "@/components/item-card";
 import { downloadText, exportFilename, favoritesToMarkdown } from "@/lib/export";
 import { getGuides, type Guide } from "@/lib/guides";
-import { relativeTime } from "@nicheknow/shared";
+import { CATEGORIES, categoryBySlug, relativeTime } from "@nicheknow/shared";
 import {
   downloadFeedIcs,
   loadAppeals,
@@ -31,6 +31,11 @@ import {
 } from "@/lib/me";
 
 type Tab = "favorites" | "guides" | "reminders" | "subscriptions" | "reports" | "appeals";
+
+// 订阅空态里给几个“真有人订”的分类，而不是 12 个全铺出来
+const SUGGESTED_CATEGORIES = CATEGORIES.filter((c) =>
+  ["lectures", "academics", "careers", "life", "campus", "scholarships"].includes(c.slug),
+);
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "favorites", label: "我的收藏" },
@@ -382,9 +387,25 @@ export default function MinePage() {
             <div className="empty-state">
               <p>还没有订阅。</p>
               <p className="muted">在分类页点「订阅更新」，有新信息时就能收到提醒。</p>
-              <Link className="btn btn-primary" href="/">
-                去挑一个分类
-              </Link>
+              <div className="suggest">
+                <p className="suggest-title">常被订阅的分类</p>
+                <div className="suggest-links">
+                  {SUGGESTED_CATEGORIES.map((cat) => (
+                    <Link key={cat.slug} className="chip" href={`/category/${cat.slug}`}>
+                      {cat.name}
+                    </Link>
+                  ))}
+                </div>
+                <p className="suggest-title">或者先看看</p>
+                <div className="suggest-links">
+                  <Link className="btn btn-primary btn-sm" href="/updates">
+                    最近更新
+                  </Link>
+                  <Link className="btn btn-ghost btn-sm" href="/calendar">
+                    活动日历
+                  </Link>
+                </div>
+              </div>
             </div>
           ) : (
             <div className="fav-groups">
