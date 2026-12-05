@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ItemCard } from "@/components/item-card";
 import { downloadText, exportFilename, favoritesToIcs, favoritesToMarkdown, icsFilename } from "@/lib/export";
 import { getGuides, type Guide } from "@/lib/guides";
-import { CATEGORIES, categoryBySlug, relativeTime } from "@nicheknow/shared";
+import { CATEGORIES, campusName, categoryBySlug, relativeTime } from "@nicheknow/shared";
 import {
   downloadFeedIcs,
   loadAppeals,
@@ -196,9 +196,20 @@ export default function MinePage() {
     return Array.from(buckets.values()).sort((a, b) => (a.slug === "week" ? -1 : 1));
   })();
 
+  const visibleSubscriptions = needle
+    ? subscriptions.filter((sub) =>
+        matchText(
+          sub.title,
+          sub.category ? categoryBySlug(sub.category)?.name : "",
+          sub.campus ? campusName(sub.campus) : "",
+          sub.keyword,
+        ),
+      )
+    : subscriptions;
+
   const subscriptionGroups = (() => {
     const buckets = new Map<string, { key: string; name: string; items: typeof subscriptions }>();
-    for (const sub of subscriptions) {
+    for (const sub of visibleSubscriptions) {
       const key = sub.category ?? "all";
       const bucket = buckets.get(key) ?? {
         key,
@@ -453,6 +464,21 @@ export default function MinePage() {
 
       {tab === "subscriptions" && (
         <section aria-label="我的订阅">
+          <div className="mine-search">
+            <input
+              type="search"
+              className="mine-search-input"
+              placeholder="在订阅里找分类、校区、关键词"
+              aria-label="搜索订阅"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+            />
+            {needle && (
+              <span className="mine-search-count">
+                {visibleSubscriptions.length} / {subscriptions.length}
+              </span>
+            )}
+          </div>
           {subscriptions.length > 0 && (
             <div className="mine-head">
               <p className="page-sub">
@@ -468,7 +494,14 @@ export default function MinePage() {
               </button>
             </div>
           )}
-          {subscriptions.length === 0 ? (
+          {visibleSubscriptions.length === 0 && subscriptions.length > 0 && needle ? (
+            <div className="empty-state">
+              <p>订阅里没有包含「{keyword}」的条目。</p>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setKeyword("")}>
+                清空搜索
+              </button>
+            </div>
+          ) : subscriptions.length === 0 ? (
             <div className="empty-state">
               <p>还没有订阅。</p>
               <p className="muted">在分类页点「订阅更新」，有新信息时就能收到提醒。</p>

@@ -351,6 +351,14 @@ def main() -> int:
         True,
     )
 
+    print("5.14) 我的页订阅搜索")
+    check("有订阅过滤", "visibleSubscriptions" in mine_src, True)
+    check("订阅按分类校区关键词匹配", "sub.campus ? campusName(sub.campus)" in mine_src, True)
+    check("订阅分组用可见列表", "for (const sub of visibleSubscriptions)" in mine_src, True)
+    check("订阅有搜索框", 'aria-label="搜索订阅"' in mine_src, True)
+    check("订阅计数跟随筛选", "{visibleSubscriptions.length} / {subscriptions.length}" in mine_src, True)
+    check("手动取消不清筛选", "全部取消" in mine_src and "cancelAllSubscriptions" in mine_src, True)
+
     print("6) 演示模式：内存回落行为与数据库一致")
     user_memory.reset()
     user_memory.ensure_user("u-aaa", "client-abc-001", now)

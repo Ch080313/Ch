@@ -192,7 +192,8 @@ def main() -> int:
     stamps = [_moment(i) for i in latest.items]
     check(latest.total > 0 and stamps == sorted(stamps, reverse=True), "sort=latest 按时间倒序")
 
-    upcoming = engine.search("讲座", sort="upcoming")
+    # 用空查询浏览而不是固定关键词：演示数据会随时间过去，靠关键词会变成时间炸弹
+    upcoming = engine.search("", sort="upcoming")
     now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
     check(upcoming.total > 0, "sort=upcoming 有结果")
     check(all(_moment(i) >= now for i in upcoming.items), "sort=upcoming 只留未开始")
