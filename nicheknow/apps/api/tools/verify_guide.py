@@ -243,6 +243,31 @@ def main() -> int:
     check("预览含 GUIDE_FAQ", "GUIDE_FAQ" in preview and "faqBlock" in preview)
     check("预览 FAQ 有转义", "escapeHtml(row[0])" in preview)
 
+    print("\n13) 办理时长与排序")
+    from app.services.guide import duration_minutes, sort_guides
+
+    check("当场按 1 分钟", duration_minutes("当场领取") == 1)
+    check("个工作日可解析", duration_minutes("居住证 15 个工作日") == 15 * 480)
+    check("多处取最短", duration_minutes("一般 24 小时内上门，紧急 2 小时") == 120)
+    check("借期可解析", duration_minutes("借期 30 天，可续借 2 次") == 43200)
+    check("估不出为 None", duration_minutes("") is None)
+
+    sorted_rows = sort_guides(
+        [{"title": "慢", "duration": "15 个工作日"}, {"title": "快", "duration": "当场"}, {"title": "未知", "duration": ""}],
+        "fast",
+    )
+    check("fast 排序最前是当场", sorted_rows[0]["title"] == "快")
+    check("未知排最后", sorted_rows[-1]["title"] == "未知")
+    rows2 = [{"title": "b", "duration": "当场"}, {"title": "a", "duration": "当场"}]
+    check("recent 不改顺序", [r["title"] for r in sort_guides(rows2, "recent")] == ["b", "a"])
+
+    router_src = (API / "app/routers/guides.py").read_text(encoding="utf-8")
+    check("路由有 sort 参数", 'Literal["recent", "fast"]' in router_src)
+    check("路由调用排序", "svc.sort_guides(items, sort)" in router_src)
+    page_src = (ROOT / "apps/web/app/guides/page.tsx").read_text(encoding="utf-8")
+    check("页面有排序 chips", "最快办结" in page_src and "最近更新" in page_src)
+    check("页面传 sort", "sort," in page_src)
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")

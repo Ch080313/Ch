@@ -12,8 +12,14 @@ type Params = {
   q?: string;
   category?: string;
   campus?: string;
+  sort?: string;
   page?: string;
 };
+
+const SORTS = [
+  { key: "recent", label: "最近更新" },
+  { key: "fast", label: "最快办结" },
+] as const;
 
 const CATEGORY_NAME = new Map(CATEGORIES.map((c) => [c.slug, c.name]));
 const CAMPUS_NAME = new Map(CAMPUSES.map((c) => [c.slug, c.name]));
@@ -37,9 +43,10 @@ export default async function GuidesPage({
   const q = (sp.q ?? "").trim();
   const category = CATEGORIES.some((c) => c.slug === sp.category) ? sp.category : undefined;
   const campus = CAMPUSES.some((c) => c.slug === sp.campus) ? sp.campus : undefined;
+  const sort = SORTS.some((s) => s.key === sp.sort) ? (sp.sort as "recent" | "fast") : "recent";
   const page = Math.max(1, Number(sp.page ?? "1") || 1);
 
-  const result = await getGuides({ q, category, campus, page, pageSize: 10 });
+  const result = await getGuides({ q, category, campus, sort, page, pageSize: 10 });
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
 
   return (
@@ -95,9 +102,24 @@ export default async function GuidesPage({
         ))}
       </div>
 
+      <div className="filters">
+        <span className="label">排序</span>
+        {SORTS.map((s) => (
+          <Link
+            key={s.key}
+            className="chip"
+            data-on={sort === s.key}
+            href={chipHref(sp, { sort: s.key === "recent" ? undefined : s.key })}
+          >
+            {s.label}
+          </Link>
+        ))}
+        <span className="hint">按「多久能办完」估的；同一句里有多个时限时取最短</span>
+      </div>
+
       <div className="result-head">
         <span>
-          共 {result.total} 条{q ? ` · 关键词「${q}」` : ""}
+          共 {result.total} 条{q ? ` · 关键词「${q}」` : ""}{sort === "fast" ? " · 按办理时长" : ""}
         </span>
         <span>
           第 {page} / {totalPages} 页

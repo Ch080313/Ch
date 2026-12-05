@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -49,6 +49,7 @@ async def list_guides(
     q: Annotated[str, Query(max_length=50)] = "",
     category: Annotated[str | None, Query()] = None,
     campus: Annotated[str | None, Query()] = None,
+    sort: Annotated[Literal["recent", "fast"], Query()] = "recent",
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> GuideList:
@@ -60,6 +61,7 @@ async def list_guides(
     items, total = await repo.list_guides(
         session, q=q, category=category, campus=campus, page=page, page_size=page_size
     )
+    items = svc.sort_guides(items, sort)
     return GuideList(
         items=[present_guide(item) for item in items],
         total=total,

@@ -155,3 +155,45 @@ def faq_of(guide: dict[str, Any]) -> list[dict[str, str]]:
         if question and answer:
             out.append({"q": question, "a": answer})
     return out
+
+_UNIT_MINUTES = {"分钟": 1, "小时": 60, "工作日": 480, "天": 1440}
+
+# 先命中「当场」这类无数字的说法
+_INSTANT = ("当场", "即时", "立即", "随到随办")
+
+
+def duration_minutes(text: str) -> int | None:
+    """把「多久能办完」估成分钟数，估不出来返回 None。
+
+    只取第一个「数字 + 单位」，因为办理时长里常混着别的数量
+    （「借期 30 天，可续借 2 次」「首次评估 30 分钟，咨询 50 分钟/次」），
+    取最小值或求和都会算出荒谬结果；「当场」按 1 分钟处理，排在最前面。
+    """
+    raw = str(text or "")
+    if not raw:
+        return None
+    for word in _INSTANT:
+        if word in raw:
+            return 1
+    import re
+
+    # 允许「3 个工作日」这种带量词的说法；多处出现时取最小，因为「紧急 2 小时」才是用户关心的
+    found = re.findall(r"(\d+)\s*个?\s*(分钟|小时|工作日|天)", raw)
+    if not found:
+        return None
+    return min(int(n) * _UNIT_MINUTES[unit] for n, unit in found)
+
+
+
+def sort_guides(guides: list[dict], sort: str = "recent") -> list[dict]:
+    """`fast` 按估出来的办理时长升序，估不出的排最后；`recent` 保持 SQL 的更新时间倒序。"""
+    if sort != "fast":
+        return guides
+    return sorted(
+        guides,
+        key=lambda g: (
+            duration_minutes(str(g.get("duration") or "")) is None,
+            duration_minutes(str(g.get("duration") or "")) or 10**9,
+            str(g.get("title") or ""),
+        ),
+    )

@@ -43,6 +43,7 @@ export interface GuideList {
 
 export interface GuideQuery {
   q?: string;
+  sort?: "recent" | "fast";
   category?: string;
   campus?: string;
   page?: number;
@@ -203,6 +204,7 @@ export async function getGuides(query: GuideQuery = {}): Promise<GuideList> {
   if (query.q?.trim()) qs.set("q", query.q.trim());
   if (query.category) qs.set("category", query.category);
   if (query.campus) qs.set("campus", query.campus);
+  if (query.sort && query.sort !== "recent") qs.set("sort", query.sort);
   qs.set("page", String(query.page ?? 1));
   qs.set("page_size", String(query.pageSize ?? 20));
   const raw = await safeGet<Raw | null>(`/v1/guides?${qs.toString()}`, () => null);
