@@ -3,7 +3,7 @@ import Link from "next/link";
 import { GuideChecklist } from "@/components/guide-checklist";
 import { notFound } from "next/navigation";
 import { categoryBySlug, formatDate, SITE_DOMAIN } from "@nicheknow/shared";
-import { getGuide, getRelatedItemsForGuide } from "@/lib/guides";
+import { getGuide, getRelatedItemsForGuide, getSiblings } from "@/lib/guides";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -31,7 +31,10 @@ export default async function GuidePage({ params }: Props) {
   if (!guide) notFound();
 
   // 办这件事之前，通常还要看一眼相关的通知与活动（如选课、缴费截止日）
-  const related = await getRelatedItemsForGuide(guide.slug, 4);
+  const [related, siblings] = await Promise.all([
+    getRelatedItemsForGuide(guide.slug, 4),
+    getSiblings(guide.slug, 3),
+  ]);
   const faq = guide.faq ?? [];
 
   const facts: Array<[string, string]> = [
@@ -99,6 +102,23 @@ export default async function GuidePage({ params }: Props) {
             </div>
           </section>
         )}
+        {siblings.length ? (
+          <section className="guide-section" aria-label="同一部门的其他指南">
+            <h2>同一部门的其他指南</h2>
+            <ul className="sibling-list">
+              {siblings.map((item) => (
+                <li key={item.slug}>
+                  <Link href={`/guides/${item.slug}`}>{item.title}</Link>
+                  <span className="sibling-meta">
+                    {item.reason ?? ""}
+                    {item.duration ? ` · ${item.duration}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <section className="guide-section" aria-label="提醒">
           <h2>提醒</h2>
           <ul className="guide-tips">

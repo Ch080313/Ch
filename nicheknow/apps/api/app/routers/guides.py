@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..db import guide_repo as repo
 from ..db import related_repo
 from ..db.seed_data import CATEGORIES_RAW
-from ..schemas import Guide, GuideList, RelatedItem
+from ..schemas import Guide, GuideLink, GuideList, RelatedItem
 from ..services import guide as svc
 from ..db.session import get_session
 
@@ -99,3 +99,21 @@ async def related_items(
         )
     rows = await related_repo.items_for_guide(session, slug, limit=limit)
     return [RelatedItem(**row) for row in rows]
+
+@router.get(
+    "/{slug}/siblings",
+    response_model=list[GuideLink],
+    summary="同一部门 / 同类的其他办事指南",
+)
+async def siblings(
+    slug: str,
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=8)] = 3,
+) -> list[GuideLink]:
+    if await repo.get_guide(session, slug) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"没有找到这条指南：{slug}",
+        )
+    rows = await repo.siblings(session, slug, limit=limit)
+    return [GuideLink(**{**present_guide(row).model_dump(), "reason": row.get("reason", "")}) for row in rows]

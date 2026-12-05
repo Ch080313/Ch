@@ -197,3 +197,42 @@ def sort_guides(guides: list[dict], sort: str = "recent") -> list[dict]:
             str(g.get("title") or ""),
         ),
     )
+
+def siblings(guide: dict, pool: list[dict], *, limit: int = 3) -> list[dict]:
+    """同一部门 / 同类目 / 同校区的其他指南。
+
+    排序侧重“同一个窗口办完”：部门相同权重最高（同一批人、同一个办公室），
+    类目次之，校区只做兜底——很多指南本身就是「各校区都能办」。
+    """
+    target_dept = str(guide.get("dept") or "").strip()
+    target_cat = str(guide.get("category") or "")
+    target_campus = str(guide.get("campus") or "")
+    target_id = str(guide.get("id") or "")
+
+    scored: list[tuple[float, str, dict]] = []
+    for row in pool:
+        if str(row.get("id") or "") == target_id:
+            continue
+        if str(row.get("status") or "published") != "published":
+            continue
+        score = 0.0
+        dept = str(row.get("dept") or "").strip()
+        if target_dept and dept == target_dept:
+            score += 6.0
+        if target_cat and str(row.get("category") or "") == target_cat:
+            score += 3.0
+        if target_campus and str(row.get("campus") or "") == target_campus:
+            score += 1.0
+        if score <= 0:
+            continue
+        reason = "同部门" if target_dept and dept == target_dept else (
+            "同类目" if str(row.get("category") or "") == target_cat else "同校区"
+        )
+        scored.append((score, reason, dict(row)))
+
+    scored.sort(key=lambda item: (-item[0], str(item[2].get("title") or "")))
+    out: list[dict] = []
+    for _, reason, row in scored[: max(1, limit)]:
+        row["reason"] = reason
+        out.append(row)
+    return out

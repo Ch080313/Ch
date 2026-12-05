@@ -70,3 +70,13 @@ async def get_guide(session: AsyncSession | None, slug: str) -> dict[str, Any] |
             if guide["slug"] == slug:
                 return guide
         return None
+
+async def siblings(session, slug: str, *, limit: int = 3) -> list[dict]:
+    """同一部门/类目/校区的其他指南（无库时用种子）。"""
+    from ..services import guide as svc
+
+    target = await get_guide(session, slug)
+    if target is None:
+        return []
+    rows, _ = await list_guides(session, page_size=500)
+    return svc.siblings(target, rows, limit=limit)

@@ -237,3 +237,21 @@ export async function getRelatedItemsForGuide(slug: string, limit = 4): Promise<
     .slice(0, limit)
     .map((item) => ({ ...item, reason: "同类目" }));
 }
+export interface GuideSibling extends Guide {
+  reason?: string;
+}
+
+export async function getSiblings(slug: string, limit = 3): Promise<GuideSibling[]> {
+  const raw = await safeGet<Raw[] | null>(
+    `/v1/guides/${encodeURIComponent(slug)}/siblings?limit=${limit}`,
+  );
+  if (!Array.isArray(raw)) {
+    // 演示：同部门优先，其次同类目
+    const target = MOCK.find((g) => g.slug === slug);
+    if (!target) return [];
+    return MOCK.filter((g) => g.slug !== slug && (g.dept === target.dept || g.category === target.category))
+      .slice(0, limit)
+      .map((g) => ({ ...g, reason: g.dept === target.dept ? "同部门" : "同类目" }));
+  }
+  return raw.map((row) => ({ ...normalizeGuide(row), reason: str(row.reason) }));
+}

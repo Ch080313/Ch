@@ -454,3 +454,9 @@ class SourceRun(BaseModel):
 class SourceRunList(BaseModel):
     source_id: str
     items: list[SourceRun] = []
+
+
+class GuideLink(Guide):
+    """指南的「相关」形态：多一个推荐理由。"""
+
+    reason: str = ""

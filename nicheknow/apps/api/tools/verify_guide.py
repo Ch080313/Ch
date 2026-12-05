@@ -268,6 +268,31 @@ def main() -> int:
     check("页面有排序 chips", "最快办结" in page_src and "最近更新" in page_src)
     check("页面传 sort", "sort," in page_src)
 
+    # 14) 同一部门的其他指南
+    from app.services import guide as gsvc
+
+    pool = [
+        {"id": "a", "dept": "学工部", "category": "services", "campus": "jiulonghu", "status": "published", "title": "A"},
+        {"id": "b", "dept": "后勤", "category": "services", "campus": "sipailou", "status": "published", "title": "B"},
+        {"id": "c", "dept": "学工部", "category": "academics", "campus": "sipailou", "status": "published", "title": "C"},
+        {"id": "d", "dept": "学工部", "category": "services", "campus": "jiulonghu", "status": "draft", "title": "D"},
+    ]
+    sib = gsvc.siblings({"id": "x", "dept": "学工部", "category": "services", "campus": "jiulonghu"}, pool)
+    check("同部门最多 3 条", len(sib) == 3)
+    check("同部门在前、同类目在后", [r["title"] for r in sib] == ["A", "C", "B"])
+    check("推荐理由正确", [r.get("reason") for r in sib] == ["同部门", "同部门", "同类目"])
+    check("草稿不推荐", all(r["title"] != "D" for r in sib))
+    check("空池返回空", gsvc.siblings({"id": "x"}, []) == [])
+
+    guides_router = (API / "app/routers/guides.py").read_text(encoding="utf-8")
+    check("路由有 siblings 接口", "/{slug}/siblings" in guides_router)
+    lib_guides = (ROOT / "apps/web/lib/guides.ts").read_text(encoding="utf-8")
+    check("前端有 getSiblings", "export async function getSiblings" in lib_guides)
+    guide_page = (ROOT / "apps/web/app/guides/[slug]/page.tsx").read_text(encoding="utf-8")
+    check("指南页调用 getSiblings", "getSiblings(guide.slug" in guide_page)
+    check("指南页有同部门区块", "同一部门的其他指南" in guide_page)
+    check("样式有 sibling-list", ".sibling-list" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")
