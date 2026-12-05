@@ -285,6 +285,23 @@ def main() -> int:
     check("订阅分组按数量排序", "b.items.length - a.items.length" in web_mine2, True)
     check("订阅分组有标题与计数", "fav-group-head" in web_mine2 and "个</span>" in web_mine2, True)
 
+    print("5.8) 我的页空态推荐 + 分组在组件作用域")
+    mine_src = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/mine/page.tsx").read_text(
+        encoding="utf-8"
+    )
+    check("空态给推荐", "先看看这些" in mine_src and "suggestedGuides" in mine_src, True)
+    check("推荐来自指南接口", "getGuides({ pageSize: 3 })" in mine_src, True)
+    check("推荐有出口", 'href="/guides"' in mine_src and 'href="/updates"' in mine_src, True)
+    check("推荐样式", ".suggest-list" in css_src, True)
+
+    # 分组必须在组件体里算，而不是埋在 useEffect 里（否则 JSX 引用不到）
+    effect_at = mine_src.find("useEffect(() => {")
+    groups_at = mine_src.find("const favoriteGroups")
+    jsx_at = mine_src.find('return (\n    <div className="container page">')
+    check("分组不在第一个 effect 内", not (effect_at < groups_at < mine_src.find("}, []);", effect_at)), True)
+    check("分组在 JSX 之前", 0 < groups_at < jsx_at, True)
+    check("订阅分组也在 JSX 之前", 0 < mine_src.find("const subscriptionGroups") < jsx_at, True)
+
     print("6) 演示模式：内存回落行为与数据库一致")
     user_memory.reset()
     user_memory.ensure_user("u-aaa", "client-abc-001", now)

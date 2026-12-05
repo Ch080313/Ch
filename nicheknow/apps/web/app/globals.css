@@ -2885,3 +2885,11 @@ mark.hl {
 
 .mine-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
 .mine-head .page-sub { margin: 0; }
+
+
+.suggest { margin-top: 14px; width: 100%; max-width: 520px; }
+.suggest-title { font-size: 13px; color: #6b7a72; margin: 0 0 6px; }
+.suggest-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.suggest-list a { color: var(--green-900, #0B5D3B); text-decoration: none; border-bottom: 1px dashed #b9c9c0; }
+.suggest-list a:hover { border-bottom-style: solid; }
+.suggest-links { display: flex; gap: 8px; flex-wrap: wrap; }

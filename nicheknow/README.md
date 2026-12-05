@@ -1742,3 +1742,14 @@ nicheknow/apps/web/_*.py
 - 复用 `.fav-groups/.fav-group/.fav-group-head`，不新增样式。
 
 自检：`verify_user.py` 66 项（分组计算、中文名、全部内容、排序、组头）。
+
+
+## 115. 空收藏时给点东西可点（第 111 步）
+
+「还没有收藏 → 去逛逛」是句废话：用户刚点进来就被弹回首页。现在空态里直接给三条办事指南与两个出口。
+
+- 指南来自现有接口（`getGuides({ pageSize: 3 })`），进入「我的」时拉一次，失败就只显示两个按钮，不阻塞页面。
+- 每行「标题 · 部门」，点进 `/guides/{slug}`；出口是「办事指南」与「最近更新」——两个最可能有用的地方，而不是笼统的首页。
+- **顺带修复一个会导致构建失败的缺陷**：第 108、110 步把 `favoriteGroups` / `subscriptionGroups` 的计算插进了 `useEffect` 内部，JSX 里引用它们会 `Cannot find name`。自检只做字符串匹配，所以没拦住。现已把两段计算移回组件体、JSX 之前，并给自检加了「分组不在 effect 内、在 JSX 之前」的结构断言。
+
+自检：`verify_user.py` 73 项。

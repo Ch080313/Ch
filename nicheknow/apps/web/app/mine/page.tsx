@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { ItemCard } from "@/components/item-card";
 import { downloadText, exportFilename, favoritesToMarkdown } from "@/lib/export";
+import { getGuides, type Guide } from "@/lib/guides";
 import { relativeTime } from "@nicheknow/shared";
 import {
   downloadFeedIcs,
@@ -50,6 +51,7 @@ const REASON_LABEL: Record<string, string> = {
 
 export default function MinePage() {
   const [tab, setTab] = useState<Tab>("favorites");
+  const [suggestedGuides, setSuggestedGuides] = useState<Guide[]>([]);
   const [guideFavs, setGuideFavs] = useState<ReturnType<typeof loadGuideFavorites>>([]);
   const [pending, setPending] = useState(0);
   const [favorites, setFavorites] = useState<FavoriteView[]>([]);
@@ -80,48 +82,24 @@ export default function MinePage() {
   };
 
   useEffect(() => {
+    let alive = true;
+    void getGuides({ pageSize: 3 }).then((list) => {
+      if (alive) setSuggestedGuides(list.items);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
     setGuideFavs(loadGuideFavorites());
     setPending(pendingGuideFavorites());
     let alive = true;
     void fetchGuideFavorites().then((rows) => {
       if (alive && rows) setGuideFavs(rows);
     });
-    const favoriteGroups = (() => {
-    const buckets = new Map<string, { slug: string; name: string; items: typeof favorites }>();
-    for (const fav of favorites) {
-      const slug = fav.item.category || "other";
-      const bucket = buckets.get(slug) ?? {
-        slug,
-        name: categoryBySlug(slug)?.name ?? "其他",
-        items: [] as typeof favorites,
-      };
-      bucket.items.push(fav);
-      buckets.set(slug, bucket);
-    }
-    return Array.from(buckets.values()).sort(
-      (a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name),
-    );
-  })();
-
-  const subscriptionGroups = (() => {
-    const buckets = new Map<string, { key: string; name: string; items: typeof subscriptions }>();
-    for (const sub of subscriptions) {
-      const key = sub.category ?? "all";
-      const bucket = buckets.get(key) ?? {
-        key,
-        name: sub.category ? (categoryBySlug(sub.category)?.name ?? "其他") : "全部内容",
-        items: [] as typeof subscriptions,
-      };
-      bucket.items.push(sub);
-      buckets.set(key, bucket);
-    }
-    return Array.from(buckets.values()).sort(
-      (a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name),
-    );
-  })();
-
   return () => {
-      alive = false;
+    alive = false;
     };
   }, []);
 
@@ -170,6 +148,40 @@ export default function MinePage() {
       setAppeals(await loadAppeals());
     }
   };
+
+  const favoriteGroups = (() => {
+    const buckets = new Map<string, { slug: string; name: string; items: typeof favorites }>();
+    for (const fav of favorites) {
+      const slug = fav.item.category || "other";
+      const bucket = buckets.get(slug) ?? {
+        slug,
+        name: categoryBySlug(slug)?.name ?? "其他",
+        items: [] as typeof favorites,
+      };
+      bucket.items.push(fav);
+      buckets.set(slug, bucket);
+    }
+    return Array.from(buckets.values()).sort(
+      (a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name),
+    );
+  })();
+
+  const subscriptionGroups = (() => {
+    const buckets = new Map<string, { key: string; name: string; items: typeof subscriptions }>();
+    for (const sub of subscriptions) {
+      const key = sub.category ?? "all";
+      const bucket = buckets.get(key) ?? {
+        key,
+        name: sub.category ? (categoryBySlug(sub.category)?.name ?? "其他") : "全部内容",
+        items: [] as typeof subscriptions,
+      };
+      bucket.items.push(sub);
+      buckets.set(key, bucket);
+    }
+    return Array.from(buckets.values()).sort(
+      (a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name),
+    );
+  })();
 
   return (
     <div className="container page">
@@ -322,9 +334,27 @@ export default function MinePage() {
             <div className="empty-state">
               <p>还没有收藏。</p>
               <p className="muted">在任意信息卡片或详情页点右下角的 ☆ 就能收进来。</p>
-              <Link className="btn btn-primary" href="/">
-                去逛逛
-              </Link>
+              <div className="suggest">
+                <p className="suggest-title">先看看这些</p>
+                {suggestedGuides.length > 0 && (
+                  <ul className="suggest-list">
+                    {suggestedGuides.map((g) => (
+                      <li key={g.slug}>
+                        <Link href={`/guides/${g.slug}`}>{g.title}</Link>
+                        <span className="muted small"> · {g.dept}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="suggest-links">
+                  <Link className="btn btn-primary btn-sm" href="/guides">
+                    办事指南
+                  </Link>
+                  <Link className="btn btn-ghost btn-sm" href="/updates">
+                    最近更新
+                  </Link>
+                </div>
+              </div>
             </div>
           ) : (
             <div className="fav-groups">
