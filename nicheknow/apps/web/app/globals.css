@@ -2690,3 +2690,14 @@ mark.hl {
     order: 1;
   }
 }
+
+/* 指南：办不成怎么办 */
+.guide-fallback {
+  border-left: 3px solid var(--gold-400, #e8b23a);
+  background: linear-gradient(90deg, var(--gold-100, #fdf3dc), transparent 70%);
+  padding-left: 16px;
+}
+.fallback-lead { color: var(--ink-500, #5b6b62); margin: 6px 0 10px; }
+.fallback-list { margin: 0; padding-left: 18px; }
+.fallback-list li { margin: 6px 0; line-height: 1.7; }
+.fallback-list a { color: var(--green-700, #0b5d3b); text-decoration: underline; }

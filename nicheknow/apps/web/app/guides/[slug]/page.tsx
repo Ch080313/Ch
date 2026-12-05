@@ -119,6 +119,36 @@ export default async function GuidePage({ params }: Props) {
           </section>
         ) : null}
 
+        <section className="guide-section guide-fallback" aria-label="办不成怎么办">
+          <h2>办不成怎么办</h2>
+          <p className="fallback-lead">
+            白跑一趟很常见：材料差一样、窗口临时没人、系统在升级。先别急着再跑一次——
+          </p>
+          <ul className="fallback-list">
+            {guide.phone ? (
+              <li>
+                <strong>先打电话确认。</strong>
+                <a href={`tel:${guide.phone.replace(/\s|-/g, "")}`}>{guide.phone}</a>
+                （{guide.dept}），问清材料和窗口时间再出发。
+              </li>
+            ) : (
+              <li>
+                <strong>先查官方通知。</strong>本页电话待补，出发前请到{guide.dept}官网确认窗口时间。
+              </li>
+            )}
+            <li>
+              <strong>把情况告诉我们。</strong>
+              <Link href={`/report?guide=${guide.slug}`}>反馈这条指南不准</Link>
+              ，我们会尽快核对并更新。
+            </li>
+            {siblings.length ? (
+              <li>
+                <strong>看看同部门的其他指南。</strong>有些材料在办另一项时能一起开。
+              </li>
+            ) : null}
+          </ul>
+        </section>
+
         <section className="guide-section" aria-label="提醒">
           <h2>提醒</h2>
           <ul className="guide-tips">

@@ -330,6 +330,13 @@ def main() -> int:
     check("分组标题含条数", "guide-group-count" in page_src)
     check("分组样式存在", ".guide-group-head" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
+    # 17) 指南详情「办不成怎么办」
+    detail = (ROOT / "apps/web/app/guides/[slug]/page.tsx").read_text(encoding="utf-8")
+    check("有兜底区块", "办不成怎么办" in detail and "guide-fallback" in detail)
+    check("有电话拨号链接", "tel:${guide.phone.replace" in detail)
+    check("有反馈入口", "/report?guide=" in detail)
+    check("兜底样式存在", ".guide-fallback" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")
