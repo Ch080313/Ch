@@ -23,6 +23,7 @@ export interface Guide {
   hours: string;
   phone: string;
   duration: string;
+  durationMinutes?: number | null;
   fee: string;
   materials: string[];
   steps: string[];
@@ -81,6 +82,12 @@ export function normalizeGuide(raw: Raw): Guide {
     hours: str(raw.hours),
     phone: str(raw.phone),
     duration: str(raw.duration),
+    durationMinutes:
+      typeof raw.duration_minutes === "number"
+        ? (raw.duration_minutes as number)
+        : typeof raw.durationMinutes === "number"
+          ? (raw.durationMinutes as number)
+          : null,
     fee: str(raw.fee),
     materials: lines(raw.materials),
     steps: lines(raw.steps),

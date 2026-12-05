@@ -35,6 +35,13 @@ function chipHref(params: Params, patch: Partial<Params>): string {
   return s ? `/guides?${s}` : "/guides";
 }
 
+function formatMinutes(total: number): string {
+  if (total <= 1) return "当场办完";
+  if (total < 60) return `${total} 分钟`;
+  if (total < 480) return `${Math.round(total / 60)} 小时`;
+  return `${Math.round(total / 480)} 个工作日`;
+}
+
 export default async function GuidesPage({
   searchParams,
 }: {
@@ -189,7 +196,21 @@ export default async function GuidesPage({
                           {CATEGORY_NAME.get(guide.category) ?? ""}
                         </span>
                       </span>
-                      <span className="guide-card-summary">{guide.summary}</span>
+                      <span className="guide-card-summary">
+                        {guide.duration ? (
+                          <span
+                            className="duration-badge"
+                            title={
+                              guide.durationMinutes
+                                ? `约 ${formatMinutes(guide.durationMinutes)}`
+                                : "办理时长"
+                            }
+                          >
+                            {guide.duration}
+                          </span>
+                        ) : null}
+                        {guide.summary}
+                      </span>
                       <span className="guide-card-foot">
                         <span>{guide.dept}</span>
                         <span>

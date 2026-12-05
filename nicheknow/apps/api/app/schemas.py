@@ -297,6 +297,7 @@ class Guide(BaseModel):
     category_name: str = ""
     campus_name: str = ""
     summary: str = ""
+    duration_minutes: int | None = None
 
 
 class GuideList(BaseModel):

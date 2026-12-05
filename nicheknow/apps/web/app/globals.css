@@ -2709,3 +2709,16 @@ mark.hl {
   color: var(--green-700, #0b5d3b);
   background: var(--green-50, #e7f1ea);
 }
+
+/* 指南：办理时长徽标 */
+.duration-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--green-800, #0b5d3b);
+  background: var(--green-100, #d7e9de);
+  border: 1px solid var(--green-200, #cfe2d6);
+  white-space: nowrap;
+}

@@ -345,6 +345,12 @@ def main() -> int:
     check("排序在渲染前应用", "paintGuides(sortGuides(rows))" in pv)
     check("时长排序样式", ".guide-sort" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
+    # 19) 列表时长徽标
+    check("模型有时长分钟", "duration_minutes: int | None = None" in (API / "app/schemas.py").read_text(encoding="utf-8"))
+    check("接口填充时长", 'data["duration_minutes"] = svc.duration_minutes' in guides_router_src)
+    check("前端徽标渲染", "duration-badge" in page_src and "formatMinutes" in page_src)
+    check("徽标样式", ".duration-badge" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")
