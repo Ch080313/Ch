@@ -365,6 +365,9 @@ def main() -> int:
     check("小节带 id", 'id="materials"' in page and 'id="steps"' in page and 'id="faq"' in page)
     check("FAQ 有内容才给锚点", "guide.faq && guide.faq.length > 0" in page)
     check("内导航吸顶样式", ".guide-toc" in _css and "position: sticky" in _css)
+    check("指南空态可放宽", "relax-line" in (ROOT / "apps/web/app/guides/page.tsx").read_text(encoding="utf-8"))
+    check("指南空态给常用入口", 'href="/guides?sort=fast"' in (ROOT / "apps/web/app/guides/page.tsx").read_text(encoding="utf-8"))
+    check("指南空态样式", ".relax-line" in _css)
 
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:

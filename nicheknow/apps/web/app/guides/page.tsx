@@ -227,9 +227,39 @@ export default async function GuidesPage({
         </div>
       ) : (
         <div className="empty">
-          <strong>还没有「{q}」相关的办事指南</strong>
+          <strong>{q ? `还没有「${q}」相关的办事指南` : "这个条件下还没有办事指南"}</strong>
+
+          {dept || campus || category ? (
+            <p className="relax-line">
+              当前筛选可能太窄：
+              {dept ? (
+                <Link className="chip chip-ghost" href={chipHref(sp, { dept: undefined, page: undefined })}>
+                  去掉「{dept}」
+                </Link>
+              ) : null}
+              {campus ? (
+                <Link className="chip chip-ghost" href={chipHref(sp, { campus: undefined, page: undefined })}>
+                  去掉校区筛选
+                </Link>
+              ) : null}
+              {category ? (
+                <Link className="chip chip-ghost" href={chipHref(sp, { category: undefined, page: undefined })}>
+                  去掉分类
+                </Link>
+              ) : null}
+            </p>
+          ) : null}
+
           <p>
-            指南来自学校公开的办事流程，欢迎
+            常见入口：
+            <Link href="/guides?dept=%E5%AD%A6%E7%94%9F%E5%B7%A5%E4%BD%9C%E9%83%A8">学生工作部</Link>
+            {" · "}
+            <Link href="/guides?sort=fast">办得最快的</Link>
+            {" · "}
+            <Link href="/guides">全部指南</Link>
+          </p>
+          <p>
+            指南来自学校公开的办事流程。没找到你要办的事？欢迎
             <Link href="/report" style={{ color: "var(--green-700)" }}>
               提交你遇到的流程
             </Link>

@@ -2849,3 +2849,7 @@ mark.hl {
 
 /* 空来源说明（第 97 步） */
 .empty-title { margin: 0 0 6px; font-size: 15px; color: var(--green-900, #0b5d3b); font-weight: 600; }
+
+/* 指南空结果放宽（第 98 步） */
+.relax-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-500, #5b6b62); }
+.relax-line .chip { text-decoration: none; }
