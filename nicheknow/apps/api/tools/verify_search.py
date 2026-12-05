@@ -410,6 +410,9 @@ def main() -> int:
     check("反馈表单可预选原因", "initialReason" in rf and "REASON_VALUES.includes" in rf)
     check("反馈页传原因", "reason?: string" in rp and "initialReason={reason}" in rp)
     check("详情页有纠错入口", "信息有误？" in item_page and "reason=wrong" in item_page)
+    check("空结果可放宽筛选", 'className="relax"' in page_src and "去掉「" in page_src)
+    check("放宽只在该有筛选时出现", "activeFilters.length > 0 ?" in page_src)
+    check("放宽样式", ".relax-title" in (ROOT.parents[1] / "apps/web/app/globals.css").read_text(encoding="utf-8") and "chip-ghost" in page_src)
 
     card_src = (ROOT.parents[1] / "apps/web/components/item-card.tsx").read_text(encoding="utf-8")
     check("shared 有 daysUntil", "export function daysUntil" in shared)

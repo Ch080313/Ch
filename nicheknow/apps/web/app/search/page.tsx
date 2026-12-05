@@ -415,6 +415,19 @@ export default async function SearchPage({
             </p>
           ) : null}
 
+          {activeFilters.length > 0 ? (
+            <div className="relax" aria-label="放宽筛选">
+              <span className="relax-title">当前筛选可能太窄，去掉一个试试：</span>
+              <span className="relax-chips">
+                {activeFilters.map((f) => (
+                  <Link key={f.key} className="chip chip-ghost" href={f.href}>
+                    去掉「{f.label}」
+                  </Link>
+                ))}
+              </span>
+            </div>
+          ) : null}
+
           <div className="rescue">
             <div className="rescue-block">
               <span className="rescue-title">换个说法试试</span>
