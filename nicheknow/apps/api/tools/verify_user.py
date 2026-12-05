@@ -329,6 +329,13 @@ def main() -> int:
     check("我的页有日程按钮", "导出日程（.ics）" in mine_src, True)
     check("无活动时禁用", "disabled={favoriteEventCount === 0}" in mine_src, True)
 
+    print("5.12) 订阅一键取消")
+    check("有全部取消处理", "cancelAllSubscriptions" in mine_src, True)
+    check("取消前确认", "window.confirm" in mine_src and "确定取消全部" in mine_src, True)
+    check("逐个调用取消", "for (const id of ids)" in mine_src and "removeSubscription(id)" in mine_src, True)
+    check("取消后清空列表", "setSubscriptions([])" in mine_src, True)
+    check("按钮有忙碌态", 'cancellingAll ? "正在取消…"' in mine_src, True)
+
     print("6) 演示模式：内存回落行为与数据库一致")
     user_memory.reset()
     user_memory.ensure_user("u-aaa", "client-abc-001", now)

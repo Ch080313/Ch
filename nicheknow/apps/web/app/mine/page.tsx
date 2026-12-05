@@ -117,6 +117,20 @@ export default function MinePage() {
     setSubscriptions((prev) => prev.filter((s) => s.id !== id));
   };
 
+  const [cancellingAll, setCancellingAll] = useState(false);
+  const cancelAllSubscriptions = async () => {
+    if (subscriptions.length === 0) return;
+    const ok = window.confirm(`确定取消全部 ${subscriptions.length} 个订阅？`);
+    if (!ok) return;
+    setCancellingAll(true);
+    const ids = subscriptions.map((s) => s.id);
+    for (const id of ids) {
+      await removeSubscription(id);
+    }
+    setSubscriptions([]);
+    setCancellingAll(false);
+  };
+
   const generateReminders = async () => {
     const result = await runReminders();
     if (!result) {
@@ -407,6 +421,21 @@ export default function MinePage() {
 
       {tab === "subscriptions" && (
         <section aria-label="我的订阅">
+          {subscriptions.length > 0 && (
+            <div className="mine-head">
+              <p className="page-sub">
+                共 {subscriptions.length} 个订阅；取消后不再收到提醒，已收藏的内容不受影响。
+              </p>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={cancellingAll}
+                onClick={() => void cancelAllSubscriptions()}
+              >
+                {cancellingAll ? "正在取消…" : "全部取消"}
+              </button>
+            </div>
+          )}
           {subscriptions.length === 0 ? (
             <div className="empty-state">
               <p>还没有订阅。</p>
