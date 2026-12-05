@@ -2846,3 +2846,6 @@ mark.hl {
 .cal-empty-lede { margin: 0 0 12px; font-size: 13px; line-height: 1.7; color: var(--ink-500, #5b6b62); }
 .cal-empty-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .cal-empty-actions .chip { text-decoration: none; }
+
+/* 空来源说明（第 97 步） */
+.empty-title { margin: 0 0 6px; font-size: 15px; color: var(--green-900, #0b5d3b); font-weight: 600; }

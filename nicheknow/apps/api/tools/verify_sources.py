@@ -325,6 +325,10 @@ async def main() -> int:
     check("异常过滤按状态", 'source.status !== "healthy"' in listing)
     check("有切换链接", 'href="/sources?only=attention"' in listing)
     check("空态有说明", "没有需要关注的来源" in listing)
+    detail = (ROOT / "apps/web/app/sources/[id]/page.tsx").read_text(encoding="utf-8")
+    check("空来源分段解释", 'runs[0].status === "failed"' in detail and "采集任务还没跑过" in detail)
+    check("空来源给出口", "`/search?source=${id}`" in detail and 'href="/sources"' in detail)
+    check("空来源样式", ".empty-title" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
     print(f"\n通过 {OK} 项，失败 {BAD} 项")
     return 0 if BAD == 0 else 1

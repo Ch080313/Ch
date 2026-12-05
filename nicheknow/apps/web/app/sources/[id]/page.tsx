@@ -92,10 +92,23 @@ export default async function SourceDetailPage({ params, searchParams }: Props) 
 
       {result.items.length === 0 ? (
         <div className="empty-state">
-          <p>这个来源暂时还没有已发布的内容。</p>
+          <p className="empty-title">这个来源还没有已发布的内容</p>
+          {runs.length === 0 ? (
+            <p className="block-hint">它刚登记，采集任务还没跑过；下一次定时采集后会出现在这里。</p>
+          ) : runs[0].status === "failed" ? (
+            <p className="block-hint">
+              最近一次采集（{runs[0].startedLabel || runs[0].startedAt.slice(0, 16)}）失败了，
+              可能是站点改版或临时不可达；恢复后会自动补齐。
+            </p>
+          ) : (
+            <p className="block-hint">
+              采集是正常的（{runs[0].statusLabel}），但抓到的内容还在草稿或已在其他来源收录。
+            </p>
+          )}
           <p className="block-hint">
-            新来源会先进入草稿，人工抽查后才会公开；也可以先去
-            <Link href="/"> 首页</Link> 看看其他分类。
+            新来源会先进入草稿，人工抽查后才公开。可以去
+            <Link href={`/search?source=${id}`}> 按这个来源搜</Link>、看
+            <Link href="/sources"> 其他来源</Link>，或回<Link href="/">首页</Link>。
           </p>
         </div>
       ) : (
