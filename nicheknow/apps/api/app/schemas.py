@@ -533,3 +533,24 @@ class TodoResolveIn(BaseModel):
 class TodoCreateResult(BaseModel):
     todo: ContentTodo
     created: bool
+
+
+class GuideFavorite(BaseModel):
+    slug: str
+    title: str
+    dept: str = ""
+    category: str = ""
+    campus: str = ""
+    duration: str = ""
+    fee: str = ""
+    favorited_at: str = ""
+
+
+class GuideFavoriteList(BaseModel):
+    items: list[GuideFavorite] = []
+    total: int = 0
+
+
+class GuideFavoriteState(BaseModel):
+    slug: str
+    favorited: bool

@@ -266,3 +266,11 @@ CREATE TABLE IF NOT EXISTS content_todos (
 );
 
 CREATE INDEX IF NOT EXISTS idx_todos_status ON content_todos (status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS guide_favorites (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    guide_slug TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, guide_slug)
+);
+CREATE INDEX IF NOT EXISTS idx_guide_favs_user ON guide_favorites (created_at DESC);

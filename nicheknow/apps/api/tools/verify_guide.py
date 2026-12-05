@@ -368,6 +368,14 @@ def main() -> int:
     check("指南空态可放宽", "relax-line" in (ROOT / "apps/web/app/guides/page.tsx").read_text(encoding="utf-8"))
     check("指南空态给常用入口", 'href="/guides?sort=fast"' in (ROOT / "apps/web/app/guides/page.tsx").read_text(encoding="utf-8"))
     check("指南空态样式", ".relax-line" in _css)
+    faq_component = (ROOT / "apps/web/components/guide-favorite.tsx").read_text(encoding="utf-8")
+    mine_page = (ROOT / "apps/web/app/mine/page.tsx").read_text(encoding="utf-8")
+    me_lib = (ROOT / "apps/web/lib/me.ts").read_text(encoding="utf-8")
+    check("指南收藏组件", "export function GuideFavoriteButton" in faq_component)
+    check("指南详情有收藏按钮", "GuideFavoriteButton" in (ROOT / "apps/web/app/guides/[slug]/page.tsx").read_text(encoding="utf-8"))
+    check("收藏本地键独立", 'GUIDE_FAV_KEY = "nk:guide-fav"' in me_lib)
+    check("我的页有指南收藏", '"guides"' in mine_page and "loadGuideFavorites" in mine_page)
+
 
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:

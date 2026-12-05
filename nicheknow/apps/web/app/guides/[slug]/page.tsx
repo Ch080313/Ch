@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GuideChecklist } from "@/components/guide-checklist";
+import { GuideFavoriteButton } from "@/components/guide-favorite";
 import { notFound } from "next/navigation";
 import { categoryBySlug, formatDate, SITE_DOMAIN } from "@nicheknow/shared";
 import { getGuide, getGuides, getRelatedItemsForGuide, getSiblings } from "@/lib/guides";
@@ -245,6 +246,9 @@ export default async function GuidePage({ params }: Props) {
       )}
 
       <div className="guide-actions">
+        <GuideFavoriteButton
+          guide={{ slug: guide.slug, title: guide.title, dept: guide.dept, duration: guide.duration }}
+        />
         <Link className="btn btn-ghost" href="/guides">
           返回指南列表
         </Link>

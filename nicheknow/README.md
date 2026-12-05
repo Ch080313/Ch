@@ -1609,3 +1609,14 @@ nicheknow/apps/web/_*.py
 - 标题按有无关键词切换：`还没有「xx」相关` / `这个条件下还没有`——后者不该把筛选条件说成关键词。
 
 自检：`verify_guide` 加 3 项 → 172 项；全量 19/19。
+
+## 103. 收藏办事指南（第 99 步）
+
+指南是「要办的事」，比通知更值得收藏：补办学生证、宿舍报修、成绩单打印这些，一个人一年可能跑两三次。之前只能收藏通知类条目，指南收藏不了。
+
+- 数据：新表 `guide_favorites(user_id, guide_slug, created_at)`，主键 `(user_id, guide_slug)`，`guide_slug` 外键到 users 的删除级联；迁移 `0013_guide_favorites`。
+- 接口：`GET /v1/me/guide-favorites`（列表，JOIN guides 取标题/部门/校区/时长）、`PUT /v1/me/guide-favorites/{slug}`（幂等）、`DELETE /v1/me/guide-favorites/{slug}`；未知 slug 返回 404「没有这条指南：…」。
+- 前端：指南详情页「☆ 收藏这条」，键 `nk:guide-fav` **与条目收藏 `nk:fav` 分开**——混在一个数组里，取消条目收藏会误删指南；「我的」新增「收藏的指南」标签页。
+- 本地优先：先写 localStorage 再异步同步接口，后端不可用时照样能收藏（演示模式）。
+
+自检：`verify_user` 加 9 项（表结构、外键、路由、幂等、列表带标题/部门/时间、取消、取消不存在）；`verify_guide` 加 4 项（组件/详情页/本地键/我的页）；全量 19/19。

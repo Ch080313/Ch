@@ -294,3 +294,74 @@ async def summary(session: AsyncSession | None, client_id: str) -> dict[str, Any
         "subscriptions": len(subscriptions),
         "reports": len(reports),
     }
+
+
+# ---- 指南收藏（数据库或内存回落） ----
+
+_MEM_GUIDE_FAVS: dict[str, list[str]] = {}
+
+
+def _guide_card(row: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "slug": row["slug"],
+        "title": row["title"],
+        "dept": row.get("dept") or "",
+        "category": row.get("category") or "",
+        "campus": row.get("campus") or "",
+        "duration": row.get("duration") or "",
+        "fee": row.get("fee") or "",
+        "favorited_at": row.get("favorited_at") or "",
+    }
+
+
+async def guide_favorites(session: Any, client_id: str) -> list[dict[str, Any]]:
+    user_id = client_user_id(client_id)
+    if session is not None:
+        try:
+            sql, params = usql.list_guide_favorites(user_id)
+            rows = await _rows(session, sql, params)
+            return [_guide_card(dict(r)) for r in rows]
+        except Exception as exc:  # noqa: BLE001 演示模式不应该 500
+            _warn("guide favorites list", exc)
+    slugs = _MEM_GUIDE_FAVS.get(user_id, [])
+    fallback = []
+    for slug in slugs:
+        for g in GUIDES_RAW:
+            if g["slug"] == slug:
+                fallback.append(_guide_card(g | {"favorited_at": ""}))
+                break
+    return fallback
+
+
+async def set_guide_favorite(session: Any, client_id: str, slug: str, on: bool) -> bool:
+    user_id = client_user_id(client_id)
+    if session is not None:
+        try:
+            if on:
+                sql, params = usql.add_guide_favorite(user_id, slug, now_iso())
+            else:
+                sql, params = usql.remove_guide_favorite(user_id, slug)
+            await _exec(session, sql, params)
+            await session.commit()
+            return on
+        except Exception as exc:  # noqa: BLE001
+            _warn("guide favorite toggle", exc)
+            await session.rollback()
+    book = _MEM_GUIDE_FAVS.setdefault(user_id, [])
+    if on and slug not in book:
+        book.insert(0, slug)
+    elif not on and slug in book:
+        book.remove(slug)
+    return on
+
+
+async def is_guide_favorite(session: Any, client_id: str, slug: str) -> bool:
+    user_id = client_user_id(client_id)
+    if session is not None:
+        try:
+            sql, params = usql.get_guide_favorite(user_id, slug)
+            rows = await _rows(session, sql, params)
+            return bool(rows)
+        except Exception as exc:  # noqa: BLE001
+            _warn("guide favorite check", exc)
+    return slug in _MEM_GUIDE_FAVS.get(user_id, [])

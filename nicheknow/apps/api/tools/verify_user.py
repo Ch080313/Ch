@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import sqlite3
 import sys
+import pathlib
 from pathlib import Path
 
 API_DIR = Path(__file__).resolve().parents[1]
@@ -175,6 +176,39 @@ def main() -> int:
     except sqlite3.IntegrityError:
         check("非法原因被拒绝", "IntegrityError", "IntegrityError")
         conn.rollback()
+
+    print("6) 办事指南收藏")
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS guides (slug TEXT PRIMARY KEY, title TEXT, dept TEXT, category TEXT,"
+        " campus TEXT, duration TEXT, fee TEXT, status TEXT DEFAULT 'published')"
+    )
+    conn.execute(
+        "INSERT OR IGNORE INTO guides (slug, title, dept, category, campus, duration, fee)"
+        " VALUES ('dorm-repair', '宿舍报修', '后勤保障部', 'services', 'jiulonghu', '1 个工作日', '免费')"
+    )
+    schema = (pathlib.Path(__file__).resolve().parents[1] / "app/db/schema.sql").read_text(
+        encoding="utf-8"
+    )
+    check("schema 含指南收藏表", "guide_favorites" in schema, True)
+    check("指南收藏外键", "REFERENCES users(id) ON DELETE CASCADE" in schema, True)
+    check("指南收藏路由", '"/guide-favorites"' in (pathlib.Path("app/routers/me.py")).read_text(encoding="utf-8"), True)
+
+    conn.execute(*usql.add_guide_favorite(user_id, "dorm-repair", now))
+    conn.execute(*usql.add_guide_favorite(user_id, "dorm-repair", now))
+    cards = rows(conn, usql.list_guide_favorites(user_id))
+    check("指南收藏只留一条", len(cards), 1)
+    check("指南收藏带标题", cards[0]["title"], "宿舍报修")
+    check("指南收藏带部门", bool(cards[0]["dept"]), True)
+    check("指南收藏带收藏时间", cards[0]["favorited_at"], now)
+    check("指南收藏状态", bool(rows(conn, usql.get_guide_favorite(user_id, "dorm-repair"))), True)
+
+    conn.execute(*usql.remove_guide_favorite(user_id, "dorm-repair"))
+    check("取消后指南收藏为空", len(rows(conn, usql.list_guide_favorites(user_id))), 0)
+    check(
+        "取消不存在的指南收藏",
+        conn.execute(*usql.remove_guide_favorite(user_id, "dorm-repair")).rowcount,
+        0,
+    )
 
     print("6) 演示模式：内存回落行为与数据库一致")
     user_memory.reset()

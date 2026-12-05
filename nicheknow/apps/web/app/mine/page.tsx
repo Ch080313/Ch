@@ -8,6 +8,7 @@ import {
   downloadFeedIcs,
   loadAppeals,
   loadFavorites,
+  loadGuideFavorites,
   loadNotifications,
   loadSubscriptions,
   localReports,
@@ -22,10 +23,11 @@ import {
   type SubscriptionView,
 } from "@/lib/me";
 
-type Tab = "favorites" | "reminders" | "subscriptions" | "reports" | "appeals";
+type Tab = "favorites" | "guides" | "reminders" | "subscriptions" | "reports" | "appeals";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "favorites", label: "我的收藏" },
+  { key: "guides", label: "收藏的指南" },
   { key: "reminders", label: "提醒" },
   { key: "subscriptions", label: "我的订阅" },
   { key: "reports", label: "反馈记录" },
@@ -150,6 +152,30 @@ export default function MinePage() {
           </button>
         ))}
       </div>
+
+      {tab === "guides" && (
+        <section>
+          {loadGuideFavorites().length === 0 ? (
+            <p className="empty-sub">
+              还没有收藏指南。去 <Link href="/guides">办事指南</Link> 挑一条，点「☆ 收藏这条」。
+            </p>
+          ) : (
+            <ul className="sub-list">
+              {loadGuideFavorites().map((g) => (
+                <li key={g.slug} className="sub-row">
+                  <Link href={`/guides/${g.slug}`} className="sub-title">
+                    {g.title}
+                  </Link>
+                  <span className="sub-meta">
+                    {g.dept}
+                    {g.duration ? ` · ${g.duration}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {tab === "reminders" && (
         <section aria-label="提醒">

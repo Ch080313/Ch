@@ -171,3 +171,49 @@ def list_reports(client_id: str) -> tuple[str, dict[str, Any]]:
         """.strip(),
         client_id=client_id,
     )
+
+
+# ---- 指南收藏 ----
+
+
+def list_guide_favorites(user_id: str) -> tuple[str, dict[str, Any]]:
+    return _stmt(
+        """
+        SELECT g.slug, g.title, g.dept, g.category, g.campus, g.duration, g.fee,
+               f.created_at AS favorited_at
+        FROM guide_favorites f
+        JOIN guides g ON g.slug = f.guide_slug
+        WHERE f.user_id = :user_id AND g.status = 'published'
+        ORDER BY f.created_at DESC
+        """.strip(),
+        user_id=user_id,
+    )
+
+
+def add_guide_favorite(user_id: str, slug: str, now: str) -> tuple[str, dict[str, Any]]:
+    return _stmt(
+        """
+        INSERT INTO guide_favorites (user_id, guide_slug, created_at)
+        VALUES (:user_id, :slug, :now)
+        ON CONFLICT (user_id, guide_slug) DO NOTHING
+        """.strip(),
+        user_id=user_id,
+        slug=slug,
+        now=now,
+    )
+
+
+def remove_guide_favorite(user_id: str, slug: str) -> tuple[str, dict[str, Any]]:
+    return _stmt(
+        "DELETE FROM guide_favorites WHERE user_id = :user_id AND guide_slug = :slug",
+        user_id=user_id,
+        slug=slug,
+    )
+
+
+def get_guide_favorite(user_id: str, slug: str) -> tuple[str, dict[str, Any]]:
+    return _stmt(
+        "SELECT guide_slug FROM guide_favorites WHERE user_id = :user_id AND guide_slug = :slug",
+        user_id=user_id,
+        slug=slug,
+    )

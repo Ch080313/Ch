@@ -403,3 +403,46 @@ export async function submitAppeal(
     return { ok: true, appeal: view };
   }
 }
+
+// ---- 办事指南收藏（键与条目收藏分开，避免互相覆盖） ----
+
+const GUIDE_FAV_KEY = "nk:guide-fav";
+
+export interface GuideFavoriteView {
+  slug: string;
+  title: string;
+  dept: string;
+  duration: string;
+  favoritedAt?: string | null;
+}
+
+export function loadGuideFavorites(): GuideFavoriteView[] {
+  return readLocal<GuideFavoriteView[]>(GUIDE_FAV_KEY, []);
+}
+
+export function localGuideFavorite(slug: string): boolean {
+  return loadGuideFavorites().some((g) => g.slug === slug);
+}
+
+export function toggleGuideFavorite(guide: GuideFavoriteView): boolean {
+  const list = loadGuideFavorites();
+  const exists = list.some((g) => g.slug === guide.slug);
+  const next = exists ? list.filter((g) => g.slug !== guide.slug) : [guide, ...list];
+  writeLocal(GUIDE_FAV_KEY, next);
+  return !exists;
+}
+
+export async function syncGuideFavorite(slug: string, guide: GuideFavoriteView, on: boolean): Promise<void> {
+  try {
+    const clientId = getClientId();
+    const url = `${API_BASE}/v1/me/guide-favorites/${encodeURIComponent(slug)}`;
+    await fetch(url, {
+      method: on ? "PUT" : "DELETE",
+      headers: { "X-Client-Id": clientId },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    // 后端不可用时本地已经生效，不打断交互
+  }
+  void guide;
+}

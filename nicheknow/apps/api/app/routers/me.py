@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.identity import ClientId
 from ..db import appeal_repo, user_repo
+from ..db.guide_seed import GUIDES_RAW
 from ..db.session import get_session
 from ..schemas import (
     Appeal,
@@ -16,6 +17,8 @@ from ..schemas import (
     AppealList,
     FavoriteList,
     FavoriteState,
+    GuideFavoriteList,
+    GuideFavoriteState,
     MeSummary,
     Notification,
     NotificationList,
@@ -212,3 +215,27 @@ async def list_my_appeals(
     return await appeal_repo.list_for_user(
         session, user_id=user_id, page=max(page, 1), page_size=min(max(page_size, 1), 100)
     )
+
+
+# ---- 指南收藏 ----
+
+
+@router.get("/guide-favorites", response_model=GuideFavoriteList, summary="我收藏的办事指南")
+async def list_guide_favorites(client_id: ClientId, session: Session) -> GuideFavoriteList:
+    rows = await user_repo.guide_favorites(session, client_id)
+    return GuideFavoriteList.model_validate({"items": rows, "total": len(rows)})
+
+
+@router.put("/guide-favorites/{slug}", response_model=GuideFavoriteState, summary="收藏指南（幂等）")
+async def add_guide_favorite(client_id: ClientId, slug: str, session: Session) -> GuideFavoriteState:
+    found = any(g["slug"] == slug for g in GUIDES_RAW)
+    if not found:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"没有这条指南：{slug}")
+    await user_repo.set_guide_favorite(session, client_id, slug, True)
+    return GuideFavoriteState(slug=slug, favorited=True)
+
+
+@router.delete("/guide-favorites/{slug}", response_model=GuideFavoriteState, summary="取消收藏指南")
+async def remove_guide_favorite(client_id: ClientId, slug: str, session: Session) -> GuideFavoriteState:
+    await user_repo.set_guide_favorite(session, client_id, slug, False)
+    return GuideFavoriteState(slug=slug, favorited=False)
