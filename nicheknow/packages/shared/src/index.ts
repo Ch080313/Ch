@@ -159,3 +159,16 @@ export function formatDateTime(iso?: string): string {
     hour12: false,
   }).format(d);
 }
+
+/**
+ * 条目是否已经结束。
+ * 只有带 startsAt 的活动才判过期；通知类没有开始时间，永远不算「已结束」。
+ * 无时区的 ISO 串按 +08:00 解释（与全站时间口径一致）。
+ */
+export function isPast(startsAt: string | null | undefined, now: Date = new Date()): boolean {
+  if (!startsAt) return false;
+  const text = startsAt.includes("T") || startsAt.includes(" ") ? startsAt : `${startsAt}T00:00:00+08:00`;
+  const normalized = /[+-]\d{2}:?\d{2}$|Z$/.test(text) ? text : `${text}+08:00`;
+  const at = new Date(normalized);
+  return Number.isFinite(at.getTime()) && at.getTime() < now.getTime();
+}

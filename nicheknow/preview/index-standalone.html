@@ -2506,6 +2506,18 @@ mark.hl {
   color: var(--ink-500, #5b6b62);
 }
 
+.badge-ended {
+  background: #eef0ee;
+  color: #6b7a70;
+  border: 1px solid #dde3df;
+}
+
+.detail-ended {
+  margin-left: 10px;
+  vertical-align: middle;
+  font-size: 12px;
+}
+
     </style>
     <style>
       .preview-bar {
@@ -2830,6 +2842,12 @@ mark.hl {
     // ---- 本周条：点数字只看这一周新增 / 即将开始的活动 ----
     let weekMode = null;
 
+    function isPastItem(item) {
+      var m = itemMoment(item);
+      if (!m || item.kind !== "event") return false;
+      return m.getTime() < new Date(2026, 11, 4, 9, 0).getTime();
+    }
+
     function applyWeek(rows) {
       const now = new Date(2026, 11, 4, 9, 0);
       if (weekMode === "new") {
@@ -2991,6 +3009,7 @@ mark.hl {
               ${i.signup ? '<span class="badge badge-signup">需报名</span>' : ""}
               ${i.official ? '<span class="badge badge-official">官方来源</span>' : ""}
               <span class="badge badge-campus">${i.campus}</span>
+              ${isPastItem(i) ? '<span class="badge badge-ended">已结束</span>' : ""}
             </div>
             <h3 class="item-title"><a href="#" onclick="toggleDetail('${i.id}'); return false">${hl(i.title)}</a></h3>
             <p class="item-summary">${hl(i.summary)}</p>

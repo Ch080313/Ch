@@ -343,6 +343,16 @@ def main() -> int:
     check("无后端时回落来源名", "Object.entries(SOURCE_NAME)" in page_src)
     check("来源 chip 有计数", "s.count > 0" in page_src and "chip-count" in page_src)
 
+    print("\n8.14) 已结束标记")
+    shared_src = (ROOT.parents[1] / "packages/shared/src/index.ts").read_text(encoding="utf-8")
+    check("shared 有 isPast", "export function isPast" in shared_src)
+    check("无 startsAt 不判过期", "if (!startsAt) return false;" in shared_src)
+    check("卡片有已结束角标", "badge-ended" in (ROOT.parents[1] / "apps/web/components/item-card.tsx").read_text(encoding="utf-8"))
+    detail_src = (ROOT.parents[1] / "apps/web/app/item/[id]/page.tsx").read_text(encoding="utf-8")
+    check("详情页有已结束角标", "detail-ended" in detail_src and "isPast(item.startsAt)" in detail_src)
+    check("预览有 isPastItem", "isPastItem" in (ROOT.parents[1] / "preview/index.html").read_text(encoding="utf-8"))
+    check("结束角标样式", ".badge-ended" in css_src)
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:

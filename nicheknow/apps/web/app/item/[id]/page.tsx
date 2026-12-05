@@ -6,6 +6,7 @@ import {
   categoryBySlug,
   formatDate,
   formatDateTime,
+  isPast,
   SITE_DOMAIN,
   SITE_NAME,
   type Item,
@@ -108,6 +109,7 @@ export default async function ItemPage({ params }: Props) {
         </div>
 
         <h1>{item.title}</h1>
+        {isPast(item.startsAt) && <span className="badge badge-ended detail-ended">已结束</span>}
         <p className="lede">{item.summary}</p>
 
         <dl className="detail-grid">

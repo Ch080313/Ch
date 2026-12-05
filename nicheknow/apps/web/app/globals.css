@@ -2497,3 +2497,15 @@ mark.hl {
   font-size: 12px;
   color: var(--ink-500, #5b6b62);
 }
+
+.badge-ended {
+  background: #eef0ee;
+  color: #6b7a70;
+  border: 1px solid #dde3df;
+}
+
+.detail-ended {
+  margin-left: 10px;
+  vertical-align: middle;
+  font-size: 12px;
+}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categoryBySlug, campusName, formatDateTime, type Item } from "@nicheknow/shared";
+import { categoryBySlug, campusName, formatDateTime, isPast, type Item } from "@nicheknow/shared";
 import { highlight } from "@/components/highlight";
 import { FavoriteButton } from "@/components/favorite-button";
 
@@ -11,6 +11,7 @@ interface Props {
 export function ItemCard({ item, query }: Props) {
   const cat = categoryBySlug(item.category);
   const when = item.startsAt ? formatDateTime(item.startsAt) : formatDateTime(item.publishedAt);
+  const ended = isPast(item.startsAt);
 
   return (
     <li className="item-card">
@@ -19,6 +20,7 @@ export function ItemCard({ item, query }: Props) {
         {item.needSignup && <span className="badge badge-signup">需报名</span>}
         {item.isOfficial && <span className="badge badge-official">官方来源</span>}
         <span className="badge badge-campus">{campusName(item.campus)}</span>
+        {ended && <span className="badge badge-ended">已结束</span>}
       </div>
 
       <h3 className="item-title">
