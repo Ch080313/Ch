@@ -51,15 +51,18 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page ?? "1") || 1);
   const category = CATEGORIES.some((c) => c.slug === sp.category) ? (sp.category as CategorySlug) : undefined;
+  const since = sp.since === "7" ? 7 : sp.since === "30" ? 30 : undefined;
 
-  const result = await search("", { sort: "latest", page, pageSize: PAGE_SIZE, category });
+  const result = await search("", { sort: "latest", page, pageSize: PAGE_SIZE, category, since });
   const groups = groupByDay(result.items);
   const totalPages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
 
-  const href = (patch: { category?: string; page?: string }) => {
+  const href = (patch: { category?: string | null; page?: string; since?: string | null }) => {
     const qs = new URLSearchParams();
-    const nextCategory = patch.category ?? category;
+    const nextCategory = patch.category === null ? undefined : patch.category ?? category;
+    const nextSince = patch.since === null ? undefined : patch.since ?? (since ? String(since) : undefined);
     if (nextCategory) qs.set("category", nextCategory);
+    if (nextSince) qs.set("since", nextSince);
     if (patch.page) qs.set("page", patch.page);
     const text = qs.toString();
     return text ? `/updates?${text}` : "/updates";
@@ -70,11 +73,30 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
       <header className="page-head">
         <h1>最近更新</h1>
         <p className="page-sub">
-          按发布时间倒序。想看更细的筛选，去<Link href="/search?sort=latest">搜索</Link>。
+          按发布时间倒序{since ? `，只看近 ${since} 天` : ""}。想看更细的筛选，去
+          <Link href="/search?sort=latest">搜索</Link>。
         </p>
       </header>
 
       <div className="filters">
+        <span className="filter-label">时间</span>
+        {[
+          { key: null, label: "全部" },
+          { key: "7", label: "近 7 天" },
+          { key: "30", label: "近 30 天" },
+        ].map((opt) => (
+          <Link
+            key={opt.label}
+            className={`chip${(since ? String(since) : null) === opt.key ? " chip-on" : ""}`}
+            data-on={(since ? String(since) : null) === opt.key ? "true" : undefined}
+            href={href({ since: opt.key, page: undefined })}
+          >
+            {opt.label}
+          </Link>
+        ))}
+      </div>
+
+
         <span className="chip-label">分类</span>
         <Link
           className={`chip${category ? "" : " chip-on"}`}

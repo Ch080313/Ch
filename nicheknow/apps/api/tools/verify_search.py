@@ -430,6 +430,11 @@ def main() -> int:
     check("预览有最近更新时间线", 'id="updates"' in pv and "function renderUpdates(" in pv)
     check("预览时间线按天分组", "updateDayLabel" in pv and "update-day" in pv)
     check("预览时间线有发布时间表", "PUB_TIMES" in pv)
+    upd = (web / "app/updates/page.tsx").read_text(encoding="utf-8")
+    check("更新页读时间范围", 'sp.since === "7"' in upd and 'sp.since === "30"' in upd)
+    check("更新页把 since 传给搜索", "category, since }" in upd)
+    check("更新页有时间 chips", "近 7 天" in upd and "近 30 天" in upd)
+    check("更新页清空范围保留其它筛选", "patch.since === null" in upd and 'qs.set("category"' in upd)
 
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
