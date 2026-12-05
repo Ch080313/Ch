@@ -413,6 +413,10 @@ def main() -> int:
     check("空结果可放宽筛选", 'className="relax"' in page_src and "去掉「" in page_src)
     check("放宽只在该有筛选时出现", "activeFilters.length > 0 ?" in page_src)
     check("放宽样式", ".relax-title" in (ROOT.parents[1] / "apps/web/app/globals.css").read_text(encoding="utf-8") and "chip-ghost" in page_src)
+    cal2 = (ROOT.parents[1] / "apps/web/app/calendar/page.tsx").read_text(encoding="utf-8")
+    check("空月份有提示", "monthTotal === 0 ?" in cal2 and "这个月还没有收录到活动" in cal2)
+    check("空月份给出口", 'href="/search?sort=upcoming"' in cal2 and 'href="/sources"' in cal2)
+    check("空月份提示样式", ".cal-empty-title" in (ROOT.parents[1] / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
     card_src = (ROOT.parents[1] / "apps/web/components/item-card.tsx").read_text(encoding="utf-8")
     check("shared 有 daysUntil", "export function daysUntil" in shared)

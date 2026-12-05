@@ -103,6 +103,26 @@ export default async function CalendarPage({
         label={`本月（${month} 月）`}
       />
 
+      {monthTotal === 0 ? (
+        <div className="cal-empty" role="status">
+          <p className="cal-empty-title">这个月还没有收录到活动</p>
+          <p className="cal-empty-lede">
+            可能是还没发，也可能是我们还没接上主办方的发布渠道。可以看看下个月，或者按「即将开始」搜一遍。
+          </p>
+          <div className="cal-empty-actions">
+            <Link className="chip" href={`/calendar?m=${next}`}>
+              看 {shiftMonth(key, 1).replace("-", " 年 ")} 月
+            </Link>
+            <Link className="chip" href="/search?sort=upcoming">
+              搜即将开始
+            </Link>
+            <Link className="chip" href="/sources">
+              看哪些来源还没接
+            </Link>
+          </div>
+        </div>
+      ) : null}
+
       <div className="cal">
         <div className="cal-head">
           {WEEKDAYS.map((w) => (

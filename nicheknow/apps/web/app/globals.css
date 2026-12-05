@@ -2839,3 +2839,10 @@ mark.hl {
 .relax-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip-ghost { background: #fff; border-style: dashed; color: var(--green-800, #0f6b45); }
 .chip-ghost:hover { border-style: solid; }
+
+/* 空月份提示（第 96 步） */
+.cal-empty { margin: 14px 0 6px; padding: 18px 20px; border: 1px dashed var(--line, #dbe7df); border-radius: 14px; background: #fff; }
+.cal-empty-title { margin: 0 0 6px; font-size: 15px; color: var(--green-900, #0b5d3b); font-weight: 600; }
+.cal-empty-lede { margin: 0 0 12px; font-size: 13px; line-height: 1.7; color: var(--ink-500, #5b6b62); }
+.cal-empty-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cal-empty-actions .chip { text-decoration: none; }
