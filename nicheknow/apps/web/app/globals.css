@@ -2735,3 +2735,7 @@ mark.hl {
   background: var(--gold-100, #fdf3dc);
   border: 1px solid var(--gold-300, #f0d089);
 }
+
+/* 日历：月份切换 */
+.month-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 16px; }
+.month-nav .chip { text-decoration: none; }

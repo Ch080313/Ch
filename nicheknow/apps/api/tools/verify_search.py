@@ -416,6 +416,13 @@ def main() -> int:
 
     check("耗时文案说人话", "用时 ${result.tookMs} ms" in page_src)
     check("演示时标演示", "· 演示数据" in page_src)
+    web = ROOT.parents[1] / "apps/web"
+    cal = (web / "app/calendar/page.tsx").read_text(encoding="utf-8")
+    check("日历读月份参数", "searchParams" in cal and "m?:" in cal)
+    check("日历校验月份格式", "/^\\d{4}-\\d{2}$/" in cal)
+    check("日历按年月过滤", "p.m !== month" in cal and "p.y !== year" in cal)
+    check("日历有上/下月", "shiftMonth(key, -1)" in cal and "shiftMonth(key, 1)" in cal)
+    check("日历月导航样式", ".month-nav" in (web / "app/globals.css").read_text(encoding="utf-8"))
 
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")

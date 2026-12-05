@@ -9,32 +9,63 @@ export const metadata: Metadata = {
   description: "东南大学校园活动日历：按日查看讲座、演出、宣讲会与社团活动。",
 };
 
-const YEAR = 2026;
-const MONTH = 11; // 0-based：12 月
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
-/** 取东八区的“日”数字，避免服务器时区干扰 */
-function dayOfMonth(iso: string): number {
-  return Number(
-    new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Shanghai", day: "numeric" }).format(
-      new Date(iso),
-    ),
-  );
+type Parts = { y: number; m: number; d: number };
+
+/** 东八区年月日，避免服务器时区把「晚上 8 点」算到第二天 */
+function partsOf(iso: string): Parts {
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const [y, m, d] = fmt.format(new Date(iso)).split("-").map(Number);
+  return { y, m, d };
 }
 
-export default async function CalendarPage() {
-  const { items } = await getItems({ pageSize: 60 });
+function monthKey(p: Parts): string {
+  return `${p.y}-${String(p.m).padStart(2, "0")}`;
+}
+
+function shiftMonth(key: string, delta: number): string {
+  const [y, m] = key.split("-").map(Number);
+  const next = new Date(Date.UTC(y, m - 1 + delta, 1));
+  return `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+function currentMonth(): string {
+  const now = new Date();
+  const p = partsOf(now.toISOString());
+  return monthKey(p);
+}
+
+export default async function CalendarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ m?: string }>;
+}) {
+  const sp = await searchParams;
+  const raw = (sp.m ?? "").trim();
+  const key = /^\d{4}-\d{2}$/.test(raw) ? raw : currentMonth();
+  const [year, month] = key.split("-").map(Number);
+
+  const { items } = await getItems({ pageSize: 200 });
   const events = items.filter((i) => i.kind === "event" && i.startsAt);
 
+  // 只留当月：之前按“日”分组，跨月活动会撞到同一天上
   const byDay = new Map<number, typeof events>();
   for (const e of events) {
-    const d = dayOfMonth(e.startsAt as string);
-    byDay.set(d, [...(byDay.get(d) ?? []), e]);
+    const p = partsOf(e.startsAt as string);
+    if (p.y !== year || p.m !== month) continue;
+    byDay.set(p.d, [...(byDay.get(p.d) ?? []), e]);
   }
+  const monthTotal = [...byDay.values()].reduce((sum, list) => sum + list.length, 0);
 
-  const first = new Date(Date.UTC(YEAR, MONTH, 1));
+  const first = new Date(Date.UTC(year, month - 1, 1));
   const offset = (first.getUTCDay() + 6) % 7; // 周一为一周起点
-  const daysInMonth = new Date(Date.UTC(YEAR, MONTH + 1, 0)).getUTCDate();
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
   const cells: (number | null)[] = [
     ...Array.from({ length: offset }, () => null),
@@ -42,13 +73,28 @@ export default async function CalendarPage() {
   ];
   while (cells.length % 7 !== 0) cells.push(null);
 
+  const prev = shiftMonth(key, -1);
+  const next = shiftMonth(key, 1);
+
   return (
     <div className="container">
       <div className="page-head">
         <h1 className="page-title">活动日历</h1>
         <p className="page-lede">
-          2026 年 12 月 · 共 {events.length} 场活动。点日期下的条目直达详情。
+          {year} 年 {month} 月 · 共 {monthTotal} 场活动。点日期下的条目直达详情。
         </p>
+      </div>
+
+      <div className="month-nav" aria-label="切换月份">
+        <Link className="chip" href={`/calendar?m=${prev}`}>
+          ← {shiftMonth(key, -1).replace("-", " 年 ")} 月
+        </Link>
+        <Link className="chip" href="/calendar">
+          本月
+        </Link>
+        <Link className="chip" href={`/calendar?m=${next}`}>
+          {shiftMonth(key, 1).replace("-", " 年 ")} 月 →
+        </Link>
       </div>
 
       <FeedButtons />
