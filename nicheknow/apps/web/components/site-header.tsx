@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { CATEGORIES } from "@nicheknow/shared";
 
 import { SchoolMark } from "@/components/school-mark";
@@ -49,10 +50,16 @@ export function activeKeyOf(pathname: string): string {
 
 export function SiteHeader() {
   const pathname = usePathname();
+
+  // 手机上 11 个入口横着挤不下，收进抽屉里；换页自动收起
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
   const activeKey = activeKeyOf(pathname);
 
   return (
-    <header className="site-header">
+    <header className="site-header" data-open={open ? "true" : "false"}>
       <div className="container header-inner">
         {/* 校徽：设置 NEXT_PUBLIC_SEU_MARK 即换成学校 VI 授权文件，未设置时用字母占位 */}
         <Link className="brand" href="/" aria-label="东南大学 · 信息聚合，返回首页">
@@ -63,7 +70,18 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="main-nav" aria-label="主导航">
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-expanded={open}
+          aria-controls="main-nav"
+          aria-label={open ? "收起导航" : "展开导航"}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span aria-hidden="true">{open ? "✕" : "☰"}</span>
+        </button>
+
+        <nav className="main-nav" id="main-nav" aria-label="主导航">
           {NAV.map((item) => (
             <Link
               key={item.href}

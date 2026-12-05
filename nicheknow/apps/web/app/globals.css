@@ -2642,3 +2642,51 @@ mark.hl {
   font-weight: 400;
   color: var(--ink-500, #5b6b62);
 }
+
+/* 移动端导航：默认藏在抽屉里，点 ☰ 展开 */
+.nav-toggle {
+  display: none;
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line, #e2e6e0);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--green-900);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .nav-toggle {
+    display: inline-flex;
+    order: 2;
+  }
+
+  .main-nav {
+    display: none;
+    order: 3;
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 6px 0;
+    flex-direction: column;
+    gap: 2px;
+    border-top: 1px solid var(--line, #e2e6e0);
+  }
+
+  .site-header[data-open="true"] .main-nav {
+    display: flex;
+  }
+
+  .main-nav a {
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+
+  .wordmark {
+    order: 1;
+  }
+}

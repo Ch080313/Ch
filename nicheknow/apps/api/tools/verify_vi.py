@@ -83,6 +83,13 @@ for rel in ["apps/web/components/school-mark.tsx"]:
     for open_ch, close_ch in [("{", "}"), ("(", ")"), ("[", "]")]:
         check(f"{rel} {open_ch}{close_ch} 配平", stripped.count(open_ch) == stripped.count(close_ch))
 
+header = (ROOT / "apps" / "web" / "components" / "site-header.tsx").read_text(encoding="utf-8")
+css_text = (WEB / "app" / "globals.css").read_text(encoding="utf-8")
+check("页头有折叠按钮", "nav-toggle" in header)
+check("折叠按钮带 aria-expanded", "aria-expanded={open}" in header)
+check("换页自动收起", "}, [pathname]);" in header)
+check("移动端菜单样式", '.site-header[data-open="true"] .main-nav' in css_text)
+
 passed = sum(1 for _, ok in CHECKS if ok)
 failed = [(name, ok) for name, ok in CHECKS if not ok]
 for name, ok in CHECKS:

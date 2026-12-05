@@ -1233,3 +1233,14 @@ upcoming count 5  还没开始的活动
 实测：`--source seu_physics --limit 2` → 入库 2 条（`research/notice`）；`verify_adapter` 76 项、`verify_db` 34 项、`verify_sources` 102 项；全量 19/19。
 
 化学（`chem.seu.edu.cn` 只回 2725 字节跳转壳）、交通（`transport.seu.edu.cn` DNS 失败）暂时接不了，已在来源页「还没接的来源」里注明。
+
+## 70. 移动端导航折叠（第 68 步）
+
+导航到第 66 步已经有 11 个入口（首页/活动/通知/更新/校区/日历/指南/来源/看板/我的/关于），手机上横排只会挤成一排小字。
+
+- 760px 以下：导航收进抽屉，右侧出现 ☰ 按钮；展开时按钮变 ✕，`<nav>` 由 `display:none` 切到 `flex`（纵向）；
+- 用 `data-open` 挂在 `<header>` 上而不是把导航复制两份——同一份 DOM，桌面/移动只差一条媒体查询；
+- **换页自动收起**（`useEffect` 依赖 `pathname`），否则点了链接，菜单还摊在那儿盖住新页面；
+- 按钮带 `aria-expanded` / `aria-controls` / 动态 `aria-label`，不是纯图标。
+
+自检：`verify_vi.py` → 38 项（新增 4 项：折叠按钮、aria-expanded、随路径收起、媒体查询样式）。

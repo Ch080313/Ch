@@ -122,4 +122,3 @@ async def siblings(
         )
     rows = await repo.siblings(session, slug, limit=limit)
     return [GuideLink(**{**present_guide(row).model_dump(), "reason": row.get("reason", "")}) for row in rows]
-
