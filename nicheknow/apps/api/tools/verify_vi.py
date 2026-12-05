@@ -90,6 +90,16 @@ check("折叠按钮带 aria-expanded", "aria-expanded={open}" in header)
 check("换页自动收起", "}, [pathname]);" in header)
 check("移动端菜单样式", '.site-header[data-open="true"] .main-nav' in css_text)
 
+nf = WEB / "app/not-found.tsx"
+err = WEB / "app/error.tsx"
+check("有 404 页面", nf.exists())
+check("404 有回首页/搜索", "回首页" in nf.read_text(encoding="utf-8") and "直接搜" in nf.read_text(encoding="utf-8"))
+check("404 有分类出口", "CATEGORIES.slice(0, 8)" in nf.read_text(encoding="utf-8"))
+check("有错误页", err.exists())
+check("错误页可重试", "reset()" in err.read_text(encoding="utf-8"))
+check("错误页显示错误编号", "error.digest" in err.read_text(encoding="utf-8"))
+check("404/错误页样式", ".notfound-code" in css_text and ".notfound-actions" in css_text)
+
 passed = sum(1 for _, ok in CHECKS if ok)
 failed = [(name, ok) for name, ok in CHECKS if not ok]
 for name, ok in CHECKS:
