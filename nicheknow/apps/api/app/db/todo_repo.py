@@ -112,6 +112,34 @@ def create_todo(conn: Any, *, term: str, note: str = "", kind: str = "missing", 
     return row, True
 
 
+def bulk_resolve(conn: Any, ids: list[str], *, status: str) -> int:
+    """批量处理：只动 open 的，返回实际改动条数（已处理过的不算）。"""
+    clean = [str(i) for i in ids if str(i).strip()]
+    if not clean:
+        return 0
+    now = todo_svc.now_iso()
+    if conn is None:
+        changed = 0
+        for row in _MEM:
+            if row["id"] in clean and row.get("status") == "open":
+                row["status"] = status
+                row["resolved_at"] = now
+                changed += 1
+        return changed
+    params: dict[str, Any] = {"status": status, "resolved_at": now}
+    placeholders = []
+    for idx, todo_id in enumerate(clean):
+        key = f"id{idx}"
+        params[key] = todo_id
+        placeholders.append(f":{key}")
+    sql = (
+        "UPDATE content_todos SET status = :status, resolved_at = :resolved_at "
+        f"WHERE status = 'open' AND id IN ({', '.join(placeholders)})"
+    )
+    cur = conn.execute(sql, params)
+    return int(cur.rowcount or 0)
+
+
 def resolve(conn: Any, todo_id: str, *, status: str) -> dict[str, Any] | None:
     at = todo_svc.now_iso()
     if conn is None:
@@ -125,3 +153,30 @@ def resolve(conn: Any, todo_id: str, *, status: str) -> dict[str, Any] | None:
     if cur.rowcount == 0:
         return None
     return get_todo(conn, todo_id)
+
+async def bulk_resolve_async(session: Any, ids: list[str], *, status: str) -> int:
+    """路由层用：有库走 SQL，无库/异常回落内存实现。"""
+    clean = [str(i) for i in ids if str(i).strip()]
+    if not clean:
+        return 0
+    if session is None:
+        return bulk_resolve(None, clean, status=status)
+    try:
+        from sqlalchemy import text as _text
+
+        now = todo_svc.now_iso()
+        params: dict[str, Any] = {"status": status, "resolved_at": now}
+        placeholders = []
+        for idx, todo_id in enumerate(clean):
+            key = f"id{idx}"
+            params[key] = todo_id
+            placeholders.append(f":{key}")
+        sql = _text(
+            "UPDATE content_todos SET status = :status, resolved_at = :resolved_at "
+            f"WHERE status = 'open' AND id IN ({', '.join(placeholders)})"
+        )
+        result = await session.execute(sql, params)
+        await session.commit()
+        return int(result.rowcount or 0)
+    except Exception:  # noqa: BLE001
+        return bulk_resolve(None, clean, status=status)

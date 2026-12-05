@@ -14,6 +14,7 @@ import {
   fetchStats,
   exportSearches,
   fetchSearches,
+  bulkResolveTodos,
   fetchTodos,
   loadToken,
   resolveAppeal,
@@ -94,6 +95,26 @@ export default function AdminPage() {
   const [todos, setTodos] = useState<ContentTodoList | null>(null);
   const [todoNote, setTodoNote] = useState("");
 
+
+  const [picked, setPicked] = useState<string[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
+
+  async function handleBulk(status: "done" | "ignored") {
+    if (!picked.length) return;
+    setBulkBusy(true);
+    try {
+      const changed = await bulkResolveTodos(token, picked, status);
+      setEscalationNote(
+        status === "done" ? `已把 ${changed} 条标为补齐` : `已忽略 ${changed} 条`,
+      );
+      setPicked([]);
+      await reload(tab);
+    } catch (err) {
+      setEscalationNote(err instanceof Error ? err.message : "批量处理失败");
+    } finally {
+      setBulkBusy(false);
+    }
+  }
 
   async function handleExport() {
     try {
@@ -438,6 +459,24 @@ export default function AdminPage() {
         <h2 className="admin-subtitle">
         内容待办（待补 {todos?.counts?.open ?? 0} 条 · 已补齐 {todos?.counts?.done ?? 0} 条）
         </h2>
+        <span className="admin-actions">
+          <button
+            type="button"
+            className="btn-sm"
+            disabled={!picked.length || bulkBusy}
+            onClick={() => void handleBulk("done")}
+          >
+            已选 {picked.length} 条 · 标为补齐
+          </button>
+          <button
+            type="button"
+            className="btn-sm btn-danger"
+            disabled={!picked.length || bulkBusy}
+            onClick={() => void handleBulk("ignored")}
+          >
+            不打算做
+          </button>
+        </span>
         <input
           className="admin-input"
           placeholder="手动加一条：想让人补的内容，如「校车时刻表」"
@@ -452,6 +491,7 @@ export default function AdminPage() {
         <table className="admin-table">
           <thead>
             <tr>
+              <th aria-label="选择" />
               <th>想补的内容</th>
               <th>来源</th>
               <th>状态</th>
@@ -463,6 +503,19 @@ export default function AdminPage() {
           <tbody>
             {todos.items.map((row) => (
               <tr key={row.id}>
+                <td>
+                  <input
+                    type="checkbox"
+                    aria-label={`选择 ${row.term}`}
+                    disabled={row.status !== "open"}
+                    checked={picked.includes(row.id)}
+                    onChange={(e) =>
+                      setPicked((prev) =>
+                        e.target.checked ? [...prev, row.id] : prev.filter((id) => id !== row.id),
+                      )
+                    }
+                  />
+                </td>
                 <td>{row.term}</td>
                 <td>{row.hits > 0 ? `${row.hits} 次搜索` : "手动"}</td>
                 <td>

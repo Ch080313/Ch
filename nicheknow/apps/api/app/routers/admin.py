@@ -40,6 +40,8 @@ from ..schemas import (
     SourceHealthList,
     SourceHealthStats,
     SourceToggleIn,
+    TodoBulkIn,
+    TodoBulkResult,
     TodoCreateResult,
     TodoIn,
     TodoResolveIn,
@@ -328,6 +330,17 @@ async def create_todo(payload: TodoIn, _: AdminUser, session: SessionDep) -> Tod
         row, created = todo_repo.create_todo(conn, term=payload.term, note=payload.note, kind=payload.kind, hits=payload.hits)
         conn.commit()
     return TodoCreateResult(todo=_present_todo(row), created=created)
+
+
+@router.post("/todos/bulk", summary="批量处理待办（已补齐 / 不做）", response_model=TodoBulkResult)
+async def bulk_todos(_: AdminUser, session: SessionDep, body: TodoBulkIn) -> TodoBulkResult:
+    ids = [str(i).strip() for i in body.ids if str(i).strip()]
+    if not ids:
+        raise HTTPException(status_code=422, detail="至少选一条待办")
+    if len(ids) > 50:
+        raise HTTPException(status_code=422, detail="一次最多处理 50 条")
+    changed = await todo_repo.bulk_resolve_async(session, ids, status=body.status)
+    return TodoBulkResult(changed=changed, status=body.status)
 
 
 @router.post("/todos/{todo_id}/resolve", response_model=ContentTodo)

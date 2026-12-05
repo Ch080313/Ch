@@ -285,6 +285,19 @@ function todoOf(raw: Record<string, unknown>): ContentTodo {
   };
 }
 
+/** 批量处理待办：只动 open 的，返回实际改动条数 */
+export async function bulkResolveTodos(
+  token: string,
+  ids: string[],
+  status: "done" | "ignored",
+): Promise<number> {
+  const data = await call<{ changed: number }>("/admin/todos/bulk", token, {
+    method: "POST",
+    body: JSON.stringify({ ids, status }),
+  });
+  return Number(data.changed ?? 0);
+}
+
 export async function fetchTodos(token: string, status?: string): Promise<ContentTodoList> {
   const qs = status ? `?status=${status}` : "";
   const raw = await call<{ items?: Record<string, unknown>[]; total?: number; counts?: Record<string, number> }>(

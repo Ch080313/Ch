@@ -516,6 +516,16 @@ class TodoIn(BaseModel):
     hits: int = 0
 
 
+class TodoBulkIn(BaseModel):
+    ids: list[str] = []
+    status: Literal["done", "ignored"] = "ignored"
+
+
+class TodoBulkResult(BaseModel):
+    changed: int = 0
+    status: str = "ignored"
+
+
 class TodoResolveIn(BaseModel):
     status: Literal["done", "ignored"]
 

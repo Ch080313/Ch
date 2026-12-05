@@ -248,6 +248,34 @@ def main() -> int:
     check("导出 CSV" in admin_page and "handleExport" in admin_page, "后台页有导出按钮")
     check("new Blob([csv]" in admin_page, "导出走 Blob 下载")
 
+    # 12) 待办批量处理（真跑 sqlite）
+    import sqlite3 as _sq
+
+    from app.db import todo_repo as _todos
+
+    _conn = _sq.connect(":memory:")
+    _conn.row_factory = _sq.Row
+    _conn.executescript(_todos.CREATE_TODOS)
+    _a, _ = _todos.create_todo(_conn, term="校车时刻表")
+    _b, _ = _todos.create_todo(_conn, term="雅思考试安排")
+    _c, _ = _todos.create_todo(_conn, term="实验预约入口")
+    check(_todos.bulk_resolve(_conn, [_a["id"], _b["id"]], status="ignored") == 2, "批量忽略 2 条")
+    check(_todos.bulk_resolve(_conn, [_a["id"]], status="ignored") == 0, "重复处理不再计数")
+    check(_todos.get_todo(_conn, _c["id"])["status"] == "open", "未选中的仍待办")
+    check(_todos.get_todo(_conn, _a["id"])["status"] == "ignored", "状态已落库")
+    check(_todos.bulk_resolve(_conn, [], status="done") == 0, "空列表返回 0")
+    check(_todos.bulk_resolve(None, ["x"], status="done") == 0, "内存模式不炸")
+
+    admin_src3 = (ROOT / "apps/api/app/routers/admin.py").read_text(encoding="utf-8")
+    check('"/todos/bulk"' in admin_src3, "批量接口存在")
+    check("一次最多处理 50 条" in admin_src3, "批量上限提示")
+    check("至少选一条待办" in admin_src3, "空选择提示")
+
+    lib_src3 = (ROOT / "apps/web/lib/admin.ts").read_text(encoding="utf-8")
+    check("export async function bulkResolveTodos(" in lib_src3, "前端批量函数")
+    check("picked.includes(row.id)" in admin_page, "后台有勾选")
+    check("handleBulk" in admin_page, "后台有批量处理")
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")
