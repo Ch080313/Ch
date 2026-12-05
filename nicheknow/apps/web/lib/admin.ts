@@ -43,6 +43,23 @@ export type AuditLog = {
   created_at: string;
 };
 
+/** 导出搜索词 CSV：直接取文本（不解析 JSON），返回带 BOM 的内容 */
+export async function exportSearches(token: string, days = 7): Promise<string> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(`${API_BASE}/v1/admin/searches.csv?days=${days}`, {
+      headers: { "X-Admin-Token": token },
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`导出失败（HTTP ${res.status}）`);
+    return await res.text();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function call<T>(path: string, token: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}/v1${path}`, {
     ...init,

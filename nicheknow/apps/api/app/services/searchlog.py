@@ -127,3 +127,41 @@ def summarize(
         "terms": terms,
         "generated_at": moment.isoformat(timespec="seconds"),
     }
+
+# ---- CSV 导出（纯函数，便于离线自检） ----
+
+CSV_HEADER = ("关键词", "搜索次数", "零结果次数", "零结果率", "最后搜索时间")
+
+
+def _rate(zero: int, total: int) -> str:
+    if total <= 0:
+        return "0%"
+    return f"{zero / total:.0%}"
+
+
+def _cell(value: object) -> str:
+    text = str(value if value is not None else "")
+    if any(ch in text for ch in [",", '"', "\n", "\r"]):
+        return '"' + text.replace('"', '""') + '"'
+    return text
+
+
+def csv_text(terms: list[dict[str, object]], *, bom: bool = True) -> str:
+    """把搜索词统计导成 CSV；默认加 BOM，Excel 打开中文不乱码。"""
+    lines = [",".join(CSV_HEADER)]
+    for row in terms:
+        count = int(row.get("count", 0) or 0)
+        zero = int(row.get("zero", 0) or 0)
+        lines.append(
+            ",".join(
+                [
+                    _cell(row.get("q", "")),
+                    _cell(count),
+                    _cell(zero),
+                    _cell(_rate(zero, count)),
+                    _cell(row.get("last_at", "")),
+                ]
+            )
+        )
+    body = "\r\n".join(lines) + "\r\n"
+    return ("\ufeff" + body) if bom else body

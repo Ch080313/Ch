@@ -1414,3 +1414,14 @@ Next 应用第 46 步已经支持「办得最快」，预览页还没有。这�
 - 导航加「更新」锚点，滚动观察者同步（否则点了不亮）。
 
 自检：`check_preview_js` expect 加 `renderUpdates`/`update-list`；`verify_search` 加 3 项 → 216 项；全量 19/19；standalone 127.7KB。
+
+## 85. 后台搜索词导出 CSV（第 83 步）
+
+后台能看到「哪些词没人搜到」，但运营要拿去开会/发群里，只能截图。
+
+- 新增 `GET /v1/admin/searches.csv?days=&limit=`，`Content-Disposition: attachment`；
+- 组装放在服务层 `searchlog.csv_text(terms, *, bom=True)`——**纯函数、可离线断言**：BOM、表头、零结果率、逗号/引号转义、CRLF 都在自检里真跑；
+- 默认加 BOM，Excel 双击打开中文不乱码；`Cache-Control: no-store`，避免代理缓存后台数据；
+- 后台「搜索词」标题右侧一个「导出 CSV」按钮，前端用 `Blob` + `URL.createObjectURL` 触发下载，口令仍走 `X-Admin-Token`（不拼进 URL，避免进访问日志）。
+
+自检：`verify_admin` 加 14 项 → 89 项；全量 19/19。

@@ -219,6 +219,35 @@ def main() -> int:
     check("记为待补" in admin_page, "后台有「记为待补」按钮")
     check("内容待办" in admin_page, "后台有待办区块")
 
+    # 11) 搜索词 CSV 导出
+    from app.services import searchlog as _log
+
+    _csv = _log.csv_text(
+        [
+            {"q": "讲座", "count": 8, "zero": 0, "last_at": "2026-12-04 09:12"},
+            {"q": "雅思", "count": 3, "zero": 3, "last_at": "2026-12-03 21:04"},
+            {"q": 'a,b"c', "count": 1, "zero": 0, "last_at": ""},
+        ]
+    )
+    check(_csv.startswith("\ufeff"), "CSV 带 BOM")
+    check("关键词,搜索次数,零结果次数,零结果率,最后搜索时间" in _csv, "CSV 表头")
+    check("雅思,3,3,100%" in _csv, "CSV 零结果率 100%")
+    check("讲座,8,0,0%" in _csv, "CSV 普通行 0%")
+    check('"a,b""c"' in _csv, "CSV 逗号引号转义")
+    check("\r\n" in _csv, "CSV 用 CRLF")
+    check(not _log.csv_text([], bom=False).startswith("\ufeff"), "CSV 可不带 BOM")
+
+    admin_src2 = (ROOT / "apps/api/app/routers/admin.py").read_text(encoding="utf-8")
+    check('"/searches.csv"' in admin_src2, "后台有 CSV 路由")
+    check('attachment; filename="searches.csv"' in admin_src2, "CSV 作为附件下载")
+    check('"Cache-Control": "no-store"' in admin_src2, "CSV 不缓存")
+
+    lib_src = (ROOT / "apps/web/lib/admin.ts").read_text(encoding="utf-8")
+    check("export async function exportSearches(" in lib_src, "前端有导出函数")
+    check('"X-Admin-Token": token' in lib_src, "前端带口令请求")
+    check("导出 CSV" in admin_page and "handleExport" in admin_page, "后台页有导出按钮")
+    check("new Blob([csv]" in admin_page, "导出走 Blob 下载")
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")

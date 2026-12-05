@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -18,6 +19,7 @@ from ..db import health_repo
 from ..db import moderation_repo
 from ..db import todo_repo
 from ..services import todos as todo_svc, searchlog_repo
+from ..services import searchlog as searchlog_svc
 from ..db import run_repo
 from ..db.session import get_session
 from ..schemas import (
@@ -152,6 +154,25 @@ async def search_terms(
 ) -> SearchTermList:
     data = await searchlog_repo.summary_async(session, days=days, limit=limit)
     return SearchTermList(**data)
+
+
+@router.get("/searches.csv", summary="导出搜索词 CSV（带 BOM，Excel 直接打开不乱码）")
+async def export_searches(
+    _: AdminUser,
+    session: SessionDep,
+    days: int = Query(default=7, ge=1, le=90),
+    limit: int = Query(default=50, ge=1, le=200),
+) -> PlainTextResponse:
+    data = await searchlog_repo.summary_async(session, days=days, limit=limit)
+    body = searchlog_svc.csv_text(list(data.get("terms", [])))
+    return PlainTextResponse(
+        body,
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": 'attachment; filename="searches.csv"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.get("/stats", summary="待办概览", response_model=AdminStats)

@@ -12,6 +12,7 @@ import {
   fetchRuns,
   type AdminRunList,
   fetchStats,
+  exportSearches,
   fetchSearches,
   fetchTodos,
   loadToken,
@@ -92,6 +93,25 @@ export default function AdminPage() {
   const [searches, setSearches] = useState<SearchTermList | null>(null);
   const [todos, setTodos] = useState<ContentTodoList | null>(null);
   const [todoNote, setTodoNote] = useState("");
+
+
+  async function handleExport() {
+    try {
+      const csv = await exportSearches(token, searches?.days ?? 7);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `searches-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setEscalationNote("已导出搜索词 CSV");
+    } catch (err) {
+      setEscalationNote(err instanceof Error ? err.message : "导出失败");
+    }
+  }
 
   useEffect(() => {
     const saved = loadToken();
@@ -364,6 +384,14 @@ export default function AdminPage() {
         搜索词（近 {searches?.days ?? 7} 天 · 共 {searches?.total ?? 0} 次 · 零结果{" "}
         {Math.round((searches?.zero_rate ?? 0) * 100)}%）
       </h2>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          disabled={!searches || searches.terms.length === 0}
+          onClick={() => void handleExport()}
+        >
+          导出 CSV
+        </button>
       {searches && searches.terms.length > 0 ? (
         <table className="admin-table">
           <thead>
