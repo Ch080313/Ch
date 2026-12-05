@@ -110,8 +110,8 @@ def main() -> int:
     check(adapters.parse_date("", now=fixed) is None, "空日期返回 None")
 
     check(
-        set(adapters.sources()) == {"seu_jwc", "seu_lib", "seu_arch", "seu_radio", "seu_civil"},
-        "登记表含五个来源",
+        set(adapters.sources()) == {"seu_jwc", "seu_lib", "seu_arch", "seu_radio", "seu_civil", "seu_cs"},
+        "登记表含六个来源",
         str(sorted(adapters.sources())),
     )
     check(adapters.sources()["seu_lib"]["name"] == "东南大学图书馆", "来源中文名正确")
@@ -170,6 +170,21 @@ def main() -> int:
         check(len(lib_docs) >= 1, "联网抓取图书馆条目", f"{len(lib_docs)} 条，拒绝 {lib_rejected[:1]}")
         if lib_docs:
             check(lib_docs[0].html != "", "图书馆条目抓到了详情页")
+
+    # —— 第 52 步：计算机学院（首屏轮播卡片无日期，列表条目才带日期）——
+    cs_html = (API_DIR / "tests" / "fixtures" / "cs_index.html").read_text(encoding="utf-8")
+    cs_rows = adapters.parse_list(cs_html, "https://cs.seu.edu.cn/", adapters.SPECS["seu_cs"])
+    check(len(cs_rows) >= 20, "计算机学院能解析出条目", f"实际 {len(cs_rows)}")
+    check(all(r.published_at is not None for r in cs_rows), "计算机学院每条都有日期")
+    check(len({r.url for r in cs_rows}) == len(cs_rows), "计算机学院无重复")
+    check(cs_rows[0].published_at.strftime("%Y-%m-%d") == "2026-10-14", "计算机学院首条日期正确")
+    check(
+        all(h in {"cs.seu.edu.cn", "jwc.seu.edu.cn"} for h in {r.url.split("/")[2] for r in cs_rows}),
+        "计算机学院只连本院与教务处",
+    )
+    check(any(r.title.endswith("...") for r in cs_rows), "计算机学院列表页确实有源站截断")
+    adapter_src = (Path(__file__).resolve().parents[1] / "app/ingest/adapters.py").read_text(encoding="utf-8")
+    check('title.endswith(("...", "…"))' in adapter_src, "截断标题会用详情页补全")
 
     print(f"通过 {len(PASSED)} 项")
     for label in FAILED:

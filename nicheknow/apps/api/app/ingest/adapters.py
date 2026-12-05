@@ -27,7 +27,7 @@ from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from typing import Any
 
-from . import policy
+from . import normalize, policy
 from .pipeline import RawDoc
 
 UA = "Mozilla/5.0 (compatible; nicheknow-bot/0.1; +https://nicheknow.cn/about)"
@@ -107,6 +107,15 @@ SPECS: dict[str, Spec] = {
         item_class="news",
         title_class="news_title",
         date_class="news_time",
+        date_tag="div",
+    ),
+    "seu_cs": Spec(
+        source_id="seu_cs",
+        name="东南大学计算机科学与工程学院",
+        list_url="https://cs.seu.edu.cn/",
+        item_class="news",
+        title_class="news_title",
+        date_class="news_meta",
         date_tag="div",
     ),
     "seu_arch": Spec(
@@ -248,6 +257,8 @@ def parse_list(html: str, base_url: str, spec: Spec, *, now: datetime | None = N
         raw_date = (row.get("date") or "").strip()
         if spec.date_class and not raw_date:
             continue  # 配了日期选择器却取不到日期：多半是导航 / 栏目入口
+        if raw_date.isdigit():
+            continue  # 只抓到「27」这种孤立数字：是卡片里的装饰元素，不是日期
         if not href or not title:
             continue
         if href.lower().endswith("list.htm") or "/list.htm" in href:
@@ -302,12 +313,21 @@ def collect(
                 rejected.append((candidate.url, str(exc)))
                 continue
             time.sleep(DELAY)
+        title = candidate.title
+        if detail:
+            # 列表页的标题常被模板截成「…」，详情页的标题才是全文
+            detail_title = normalize.extract_title(detail)
+            if detail_title and (
+                title.endswith(("...", "…")) or len(detail_title) > len(title) + 2
+            ):
+                # 列表页被模板截断时，即便详情标题更「短」（省略号换成正文），也优先用详情的
+                title = detail_title
         docs.append(
             RawDoc(
                 source_id=source_id,
                 url=candidate.url,
                 html=detail,
-                title=candidate.title,
+                title=title,
                 published_at=candidate.published_at,
             )
         )
