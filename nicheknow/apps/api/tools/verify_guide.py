@@ -293,6 +293,11 @@ def main() -> int:
     check("指南页有同部门区块", "同一部门的其他指南" in guide_page)
     check("样式有 sibling-list", ".sibling-list" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
+    preview_src = (ROOT / "preview/index.html").read_text(encoding="utf-8")
+    check("预览有 siblingGuides", "function siblingGuides" in preview_src)
+    check("预览指南详情含同部门", "siblingBlock(g)" in preview_src)
+    check("预览样式有 guide-siblings", ".guide-siblings" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")

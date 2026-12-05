@@ -864,6 +864,40 @@
       );
     }
 
+    function siblingGuides(g, limit) {
+      if (!g) return [];
+      const scored = GUIDES.filter((row) => row.slug !== g.slug).map((row) => {
+        let score = 0;
+        let reason = "";
+        if (row.dept === g.dept) { score += 6; reason = "同部门"; }
+        if (row.category === g.category) { score += 3; reason = reason || "同类目"; }
+        if (row.campus === g.campus) { score += 1; reason = reason || "同校区"; }
+        return { row, score, reason };
+      });
+      return scored
+        .filter((item) => item.score > 0)
+        .sort((a, b) => (b.score - a.score) || a.row.title.localeCompare(b.row.title, "zh"))
+        .slice(0, limit || 3);
+    }
+
+    function siblingBlock(g) {
+      const rows = siblingGuides(g, 3);
+      if (!rows.length) return "";
+      return `
+        <h3 class="guide-detail-title">同一部门的其他指南</h3>
+        <ul class="guide-siblings">
+          ${rows
+            .map(
+              (item) => `
+            <li>
+              <a href="#guides" onclick="toggleGuide('${escapeHtml(item.row.slug)}');return false;">${escapeHtml(item.row.title)}</a>
+              <span class="guide-sibling-meta">${escapeHtml(item.reason)}</span>
+            </li>`,
+            )
+            .join("")}
+        </ul>`;
+    }
+
     function guideHtml(g) {
         if (!g) return "";
         const done = guideChecks(g.slug);
@@ -892,6 +926,7 @@
             <ol class="guide-steps">
               ${g.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}
             </ol>
+            ${siblingBlock(g)}
           </div>`;
       }
 

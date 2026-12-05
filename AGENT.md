@@ -197,6 +197,7 @@ pnpm lint && pnpm typecheck
 - 第 48 步：空查询的搜索页导向（常搜词 + 最近搜索 `nk:recent` + 分类入口；verify_search 152 项）。
 - 第 49 步：首页「数据更新于」（`stats.last_ingest` 取已发布条目最新时间；verify_stats 64 项）。
 - 第 50 步：指南详情「同一部门的其他指南」（同部门 +6 / 同类目 +3 / 同校区 +1，`GET /v1/guides/{slug}/siblings`；verify_guide 129 项）。
+- 第 51 步：预览页指南详情补「同一部门的其他指南」（`siblingGuides`，与后端同权重；verify_guide 132 项）。
 下一步对应的候选（未开始）：官网适配器覆盖更多院系、订阅邮件（需成本，暂缓）。
 - 第 18 步已完成：公开来源页 `/sources` + `GET /v1/sources`（14 来源，状态与后台同源）。
 
