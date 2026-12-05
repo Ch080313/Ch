@@ -26,10 +26,12 @@ desktop.ini
 nicheknow/apps/api/tools/_inline_check.js
 .tmp-*/
 
-# ��ʱ���Խű�
+# ��ʱ���Խű�
 nicheknow/apps/api/_*.py
 
 # 临时补丁脚本（!__init__.py 保证包初始化文件不被忽略）
 nicheknow/apps/api/_*.py
 nicheknow/apps/web/_*.py
 !__init__.py
+nicheknow/preview/_*.py
+nicheknow/_*.py
