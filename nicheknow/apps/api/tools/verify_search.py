@@ -369,6 +369,12 @@ def main() -> int:
     check("视图切换 chip", "按分类分组" in page_src)
     check("分组标题样式", ".result-group-head" in (ROOT.parents[1] / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
+    upd = (ROOT.parents[1] / "apps/web/app/updates/page.tsx")
+    check("最近更新页存在", upd.exists())
+    check("最近更新用时间排序", upd.exists() and "sort: \"latest\"" in upd.read_text(encoding="utf-8"))
+    check("最近更新按天分组", upd.exists() and "groupByDay" in upd.read_text(encoding="utf-8"))
+    check("导航有更新入口", "/updates" in (ROOT.parents[1] / "apps/web/components/site-header.tsx").read_text(encoding="utf-8"))
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:

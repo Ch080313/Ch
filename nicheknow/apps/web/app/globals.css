@@ -2613,3 +2613,32 @@ mark.hl {
   color: #fff;
   border-color: var(--green-900, #0b5d3b);
 }
+
+.page-sub {
+  font-size: 13px;
+  color: var(--ink-500, #5b6b62);
+}
+
+.page-sub a {
+  color: var(--green-700, #127a4b);
+  border-bottom: 1px dashed currentColor;
+}
+
+.update-day {
+  margin-bottom: 20px;
+}
+
+.update-day-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 14px 0 8px;
+  font-size: 15px;
+  color: var(--green-900, #0b5d3b);
+}
+
+.update-day-head span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-500, #5b6b62);
+}
