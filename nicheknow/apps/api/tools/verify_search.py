@@ -357,6 +357,12 @@ def main() -> int:
     check("预览多词退回沾一个", "terms.some((w) => textOf(i).includes(w))" in (ROOT.parents[1] / "preview/index.html").read_text(encoding="utf-8"))
     check("引擎有覆盖度函数", "_coverage(self.items[i], terms)" in (ROOT / "app/search/engine.py").read_text(encoding="utf-8"))
 
+    check("结果带意图字段", "intent: SearchIntent" in (ROOT / "app/schemas.py").read_text(encoding="utf-8"))
+    check("直接搜分类词不提示", get_engine(ITEMS).search("讲座").intent.category is None)
+    check("命中校区会说", get_engine(ITEMS).search("九龙湖讲座").intent.campus == "jiulonghu")
+    check("页面渲染理解行", "intent-line" in (ROOT.parents[1] / "apps/web/app/search/page.tsx").read_text(encoding="utf-8"))
+    check("预览也提示理解", "paintIntent" in (ROOT.parents[1] / "preview/index.html").read_text(encoding="utf-8"))
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:

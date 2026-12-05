@@ -20,8 +20,8 @@ from dataclasses import replace
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
-from ..db.seed_data import ITEM_SOURCE, SOURCES_RAW
-from ..schemas import CategorySlug, CampusSlug, Item, SearchResult
+from ..db.seed_data import CAMPUS_NAMES, ITEM_SOURCE, SOURCES_RAW
+from ..schemas import CategorySlug, CampusSlug, Item, SearchIntent, SearchResult
 from . import dictionary
 from . import pinyin
 from .lexical import LexicalIndex
@@ -265,6 +265,7 @@ class SearchEngine:
                 page_size=page_size,
                 took_ms=int((time.perf_counter() - started) * 1000),
                 terms=u.highlight,
+                intent=SearchIntent(**_intent_payload(u, explicit_category=category, explicit_campus=campus)),
                 suggestion=self.suggest(query),
             )
 
@@ -317,6 +318,7 @@ class SearchEngine:
             page_size=page_size,
             took_ms=int((time.perf_counter() - started) * 1000),
             terms=u.highlight,
+            intent=SearchIntent(**_intent_payload(u, explicit_category=category, explicit_campus=campus)),
             suggestion=suggestion,
         )
 
@@ -478,6 +480,22 @@ def _doc_of(item: Item) -> dict[str, str]:
 def _blob(doc: dict[str, str]) -> str:
     """语义向量的输入：标题与摘要最相关，重复一次等于加权。"""
     return " ".join([doc["title"], doc["title"], doc["tags"], doc["category"], doc["organizer"], doc["summary"]])
+
+
+def _intent_payload(u, *, explicit_category=None, explicit_campus=None) -> dict[str, object]:
+    """只回报“服务端自己猜的”意图；用户手动点的筛选由前端自己标。"""
+    category = u.category if u.category and u.category != explicit_category else None
+    if category and u.raw.strip() in dictionary.CATEGORY_HINTS.get(category, ()):
+        # 用户直接搜了分类词（“讲座”），再提示“已按讲座理解”只是噪音
+        category = None
+    campus = u.campus if u.campus and u.campus != explicit_campus else None
+    return {
+        "category": category,
+        "category_name": CATEGORY_NAMES.get(category, "") if category else "",
+        "campus": campus,
+        "campus_name": CAMPUS_NAMES.get(campus, "") if campus else "",
+        "need_signup": u.need_signup,
+    }
 
 
 def _coverage(item, terms: list[str]) -> int:

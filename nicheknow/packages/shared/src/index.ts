@@ -87,6 +87,14 @@ export interface Item {
   tags: string[];
 }
 
+export interface SearchIntent {
+  category?: string | null;
+  categoryName?: string;
+  campus?: string | null;
+  campusName?: string;
+  needSignup?: boolean | null;
+}
+
 export interface SearchResult {
   items: Item[];
   total: number;
@@ -95,6 +103,7 @@ export interface SearchResult {
   tookMs: number;
   /** 命中词（含同义扩展），用于详情页/列表高亮 */
   terms?: string[];
+  intent?: SearchIntent;
   /** 零结果时的“你是不是想找” */
   suggestion?: string | null;
   guides?: GuideHit[];

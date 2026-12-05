@@ -82,6 +82,19 @@ function normalizeResult(raw: RawRecord): SearchResult {
     tookMs: Number(raw.took_ms ?? raw.tookMs ?? 0),
     terms: Array.isArray(raw.terms) ? (raw.terms as string[]) : [],
     suggestion: (raw.suggestion ?? null) as string | null,
+    intent: raw.intent
+      ? (() => {
+          const it = raw.intent as Record<string, unknown>;
+          return {
+            category: (it.category as string | null) ?? null,
+            categoryName: String(it.category_name ?? ""),
+            campus: (it.campus as string | null) ?? null,
+            campusName: String(it.campus_name ?? ""),
+            needSignup:
+              it.need_signup === true ? true : it.need_signup === false ? false : null,
+          };
+        })()
+      : undefined,
     guides: Array.isArray(raw.guides)
       ? (raw.guides as RawRecord[]).map((g) => ({
           id: String(g.id ?? ""),

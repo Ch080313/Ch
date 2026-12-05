@@ -2584,6 +2584,16 @@ mark.hl {
   text-align: right;
 }
 
+.intent-line {
+  margin: 2px 0 10px;
+  font-size: 12.5px;
+  color: var(--green-700, #127a4b);
+}
+
+.intent-hint {
+  color: var(--ink-500, #5b6b62);
+}
+
     </style>
     <style>
       .preview-bar {
@@ -2718,6 +2728,7 @@ mark.hl {
       </section>
 
       <section class="section" id="list">
+      <div class="container"><p class="intent-line" id="intent-line" hidden></p></div>
         <div class="container">
           <div class="section-head">
             <h2 id="list-title">最新内容</h2>
@@ -3099,6 +3110,36 @@ mark.hl {
       let lastQ = "";
       let dayFilter = null; // 日历点选的日期（YYYY-MM-DD）
 
+
+      // ---- “我是这样理解的”：把查询里认出来的校区/分类说出来 ----
+      var CAMPUS_WORDS = ["九龙湖", "四牌楼", "丁家桥", "无锡", "苏州", "线上"];
+
+      function intentOf(q) {
+        var text = String(q || "");
+        if (!text.trim()) return [];
+        var parts = [];
+        CAMPUS_WORDS.forEach(function (name) {
+          if (text.indexOf(name) >= 0) parts.push(name);
+        });
+        CATS.forEach(function (cat) {
+          if (text.indexOf(cat.name) >= 0 && parts.indexOf(cat.name) < 0) parts.push(cat.name);
+        });
+        return parts;
+      }
+
+      function paintIntent(q) {
+        var box = document.getElementById("intent-line");
+        if (!box) return;
+        var parts = intentOf(q);
+        if (!parts.length) {
+          box.hidden = true;
+          box.textContent = "";
+          return;
+        }
+        box.hidden = false;
+        box.textContent = "已按 " + parts.join(" · ") + " 理解 —— 猜错了就改上面的筛选";
+      }
+
       function runSearch(value) {
         const q = (value ?? document.getElementById("q").value).trim();
         let rows = ITEMS;
@@ -3115,6 +3156,7 @@ mark.hl {
             rows = rows.filter((i) => textOf(i).includes(terms[0]));
           }
         }
+        paintIntent(q);
         document.getElementById("list-title").textContent = q
           ? `“${q}” 的演示结果`
           : catFilter

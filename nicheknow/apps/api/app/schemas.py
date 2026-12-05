@@ -67,6 +67,16 @@ class GuideHit(BaseModel):
     campus_name: str = ""
 
 
+class SearchIntent(BaseModel):
+    """查询理解结果：服务端“猜”到的校区/分类/报名意图，用来向用户解释结果为什么是这样。"""
+
+    category: str | None = None
+    category_name: str = ""
+    campus: str | None = None
+    campus_name: str = ""
+    need_signup: bool | None = None
+
+
 class SearchResult(BaseModel):
     items: list[Item]
     total: int
@@ -75,6 +85,7 @@ class SearchResult(BaseModel):
     took_ms: int = 0
     # 命中词（前端用于 <mark> 高亮）与零结果兜底建议
     terms: list[str] = []
+    intent: SearchIntent = SearchIntent()
     suggestion: str | None = None
     # 同一关键词命中的办事指南（搜索不只给「通知」，也给「怎么办」）
     guides: list[GuideHit] = []

@@ -143,6 +143,8 @@ export default async function SearchPage({
     });
   }
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
+  const intentParts = [result.intent?.categoryName, result.intent?.campusName].filter(Boolean) as string[];
+  if (result.intent?.needSignup === true) intentParts.push("需报名");
   // 后端返回的命中词（含同义扩展）与原始查询一起做高亮
   const highlightQuery = [q, ...(result.terms ?? [])].filter(Boolean).join(" ");
   const suggestion = result.suggestion ?? null;
@@ -311,6 +313,13 @@ export default async function SearchPage({
             清空筛选
           </Link>
         </div>
+      )}
+
+      {intentParts.length > 0 && (
+        <p className="intent-line">
+          已按 {intentParts.join(" · ")} 理解
+          <span className="intent-hint">—— 猜错了就改下面筛选，或换个说法</span>
+        </p>
       )}
 
       <div className="result-head">

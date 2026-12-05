@@ -314,3 +314,14 @@ EVENTS_RAW: list[dict[str, Any]] = [
     {"id": "occ-1006", "item_id": "evt-1006", "occur_date": "2026-12-18", "start_at": "2026-12-18T19:00:00+08:00", "end_at": "2026-12-18T21:00:00+08:00"},
     {"id": "occ-1002b", "item_id": "evt-1002", "occur_date": "2026-12-21", "start_at": "2026-12-21T14:30:00+08:00", "end_at": "2026-12-21T16:00:00+08:00"},
 ]
+
+
+CAMPUS_NAMES: dict[str, str] = {
+    "sipailou": "四牌楼",
+    "jiulonghu": "九龙湖",
+    "dingjiaqiao": "丁家桥",
+    "wuxi": "无锡",
+    "suzhou": "苏州",
+    "online": "线上",
+    "other": "其他",
+}
