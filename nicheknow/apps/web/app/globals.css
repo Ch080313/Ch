@@ -2401,3 +2401,51 @@ mark.hl {
   font-size: 12px;
   color: var(--ink-500, #5b6b62);
 }
+
+.campus-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campus-card {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid #dbe5de;
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.campus-card:hover {
+  border-color: var(--green-500, #4a9a6c);
+  transform: translateY(-1px);
+}
+
+.campus-card strong {
+  font-size: 15px;
+  color: var(--green-900, #0b5d3b);
+}
+
+.campus-count {
+  font-size: 12px;
+  color: var(--ink-500, #5b6b62);
+}
+
+.campus-hint {
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: var(--ink-500, #5b6b62);
+}
+
+.crumb {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: var(--ink-500, #5b6b62);
+}

@@ -10,6 +10,7 @@ const NAV = [
   { href: "/", label: "首页", key: "home" },
   { href: "/category/arts", label: "活动", key: "activity" },
   { href: "/category/campus", label: "通知", key: "notice" },
+  { href: "/campus", label: "校区", key: "campus" },
   { href: "/calendar", label: "日历", key: "calendar" },
   { href: "/guides", label: "指南", key: "guides" },
   { href: "/sources", label: "来源", key: "sources" },
@@ -32,6 +33,7 @@ export function activeKeyOf(pathname: string): string {
     const slug = pathname.split("/")[2] ?? "";
     return CATEGORY_KIND.get(slug) === "notice" ? "notice" : "activity";
   }
+  if (pathname.startsWith("/campus")) return "campus";
   if (pathname.startsWith("/calendar")) return "calendar";
   if (pathname.startsWith("/guides")) return "guides";
   if (pathname.startsWith("/sources")) return "sources";
