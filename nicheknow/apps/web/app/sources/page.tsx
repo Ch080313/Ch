@@ -20,8 +20,15 @@ const TIER_HINT: Record<string, string> = {
   C: "学生组织与社团的机构号，14 天窗口，仅收录公开内容",
 };
 
-export default async function SourcesPage() {
-  const { items, stats } = await getSources();
+export default async function SourcesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ only?: string }>;
+}) {
+  const sp = await searchParams;
+  const only = sp.only === "attention";
+  const { items: all, stats } = await getSources();
+  const items = only ? all.filter((source) => source.status !== "healthy") : all;
   const tiers = ["A", "B", "C"] as const;
 
   return (
@@ -32,6 +39,16 @@ export default async function SourcesPage() {
           共 {stats.total} 个来源，已收录 {stats.items} 条内容。每条内容都带来源与原文链接，
           可以看到它从哪来、什么时候更新的。
         </p>
+      </div>
+
+      <div className="filters">
+        <span className="label">查看</span>
+        <Link className="chip" data-on={!only} href="/sources">
+          全部 {stats.total}
+        </Link>
+        <Link className="chip" data-on={only} href="/sources?only=attention">
+          只看异常 {stats.attention + stats.pending}
+        </Link>
       </div>
 
       <div className="source-stats">
@@ -73,6 +90,12 @@ export default async function SourcesPage() {
           </li>
         </ul>
       </section>
+
+      {items.length === 0 ? (
+        <p className="empty">
+          <strong>现在没有需要关注的来源。</strong>所有已接入来源都在正常窗口内更新。
+        </p>
+      ) : null}
 
       {tiers.map((tier) => {
         const group = items.filter((source) => source.tier === tier);

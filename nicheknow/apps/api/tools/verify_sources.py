@@ -320,6 +320,12 @@ async def main() -> int:
     check("分组闭合标签正确", "</details>" in listing and "<section key={tier} className=\"source-group\"" not in listing)
     check("折叠样式存在", ".source-group-head" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
+    # 12) 只看异常
+    check("支持 only=attention", 'sp.only === "attention"' in listing)
+    check("异常过滤按状态", 'source.status !== "healthy"' in listing)
+    check("有切换链接", 'href="/sources?only=attention"' in listing)
+    check("空态有说明", "没有需要关注的来源" in listing)
+
     print(f"\n通过 {OK} 项，失败 {BAD} 项")
     return 0 if BAD == 0 else 1
 
