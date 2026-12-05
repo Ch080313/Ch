@@ -1753,3 +1753,15 @@ nicheknow/apps/web/_*.py
 - **顺带修复一个会导致构建失败的缺陷**：第 108、110 步把 `favoriteGroups` / `subscriptionGroups` 的计算插进了 `useEffect` 内部，JSX 里引用它们会 `Cannot find name`。自检只做字符串匹配，所以没拦住。现已把两段计算移回组件体、JSX 之前，并给自检加了「分组不在 effect 内、在 JSX 之前」的结构断言。
 
 自检：`verify_user.py` 73 项。
+
+
+## 116. 订阅空态也能直接挑（第 112 步）
+
+订阅空态原来只有一句「去挑一个分类」，点回首页还得自己找。现在直接给六个“真有人订”的分类，外加两个出口。
+
+- `SUGGESTED_CATEGORIES` 只挑讲座、学业、就业、生活、校园、奖学金六类——12 个全铺出来等于没推荐。
+- 每个 chip 直接进 `/category/{slug}`，在分类页点「订阅更新」即可，路径最短。
+- 另两个出口是「最近更新」（先看看有什么）与「活动日历」（时间维度）。
+- 复查时发现**上一轮遗留的导入缺失**：`mine/page.tsx` 用了 `categoryBySlug`，但 `@nicheknow/shared` 的 import 里只有 `relativeTime`——同样会导致构建失败，自检只查字符串没发现。已补齐，并加了「共享库导入齐全」断言（扫源码里用到的符号，逐个比对 import 行）。
+
+自检：`verify_user.py` 77 项。
