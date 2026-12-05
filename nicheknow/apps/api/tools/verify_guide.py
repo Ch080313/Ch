@@ -133,21 +133,21 @@ def main() -> int:
     conn.execute("INSERT INTO guides (id, slug, title, dept, category, campus, venue, hours, materials, keywords, status, updated_at) VALUES ('g3','c','草稿指南','某处','life','sipailou','—','—','—','草稿','draft','2026-11-23')")
     conn.commit()
 
-    listed = conn.execute(sql.LIST_SQL, {"category": None, "campus": None, "limit": 10, "offset": 0}).fetchall()
+    listed = conn.execute(sql.LIST_SQL, {"category": None, "campus": None, "dept": None, "dept": None, "limit": 10, "offset": 0}).fetchall()
     check("列表只出已发布", [r["slug"] for r in listed] == ["b", "a"], str([r["slug"] for r in listed]))
-    check("计数只算已发布", conn.execute(sql.COUNT_SQL, {"category": None, "campus": None}).fetchone()["n"] == 2)
-    check("按分类过滤", [r["slug"] for r in conn.execute(sql.LIST_SQL, {"category": "life", "campus": None, "limit": 10, "offset": 0})] == ["b"])
-    check("按校区过滤", [r["slug"] for r in conn.execute(sql.LIST_SQL, {"category": None, "campus": "jiulonghu", "limit": 10, "offset": 0})] == ["b", "a"])
-    check("分页 offset", [r["slug"] for r in conn.execute(sql.LIST_SQL, {"category": None, "campus": None, "limit": 1, "offset": 1})] == ["a"])
+    check("计数只算已发布", conn.execute(sql.COUNT_SQL, {"category": None, "campus": None, "dept": None, }).fetchone()["n"] == 2)
+    check("按分类过滤", [r["slug"] for r in conn.execute(sql.LIST_SQL, {"category": "life", "campus": None, "dept": None, "limit": 10, "offset": 0})] == ["b"])
+    check("按校区过滤", [r["slug"] for r in conn.execute(sql.LIST_SQL, {"category": None, "campus": "jiulonghu", "dept": None, "limit": 10, "offset": 0})] == ["b", "a"])
+    check("分页 offset", [r["slug"] for r in conn.execute(sql.LIST_SQL, {"category": None, "campus": None, "dept": None, "dept": None, "limit": 1, "offset": 1})] == ["a"])
     check("详情命中", conn.execute(sql.BY_SLUG_SQL, {"slug": "a"}).fetchone()["title"] == "学生证补办")
     check("详情草稿不可见", conn.execute(sql.BY_SLUG_SQL, {"slug": "c"}).fetchone() is None)
 
     kw = sql.like_term("补办")
     check("like 词形", kw == "%补办%", kw)
-    found = conn.execute(sql.SEARCH_SQL, {"category": None, "campus": None, "kw": kw, "limit": 10, "offset": 0}).fetchall()
+    found = conn.execute(sql.SEARCH_SQL, {"category": None, "campus": None, "dept": None, "dept": None, "kw": kw, "limit": 10, "offset": 0}).fetchall()
     check("关键词 SQL 命中", [r["slug"] for r in found] == ["a"])
-    check("关键词计数", conn.execute(sql.SEARCH_COUNT_SQL, {"category": None, "campus": None, "kw": kw}).fetchone()["n"] == 1)
-    check("关键词大小写不敏感", len(conn.execute(sql.SEARCH_SQL, {"category": None, "campus": None, "kw": "%学生处%", "limit": 10, "offset": 0}).fetchall()) == 1)
+    check("关键词计数", conn.execute(sql.SEARCH_COUNT_SQL, {"category": None, "campus": None, "dept": None, "dept": None, "kw": kw}).fetchone()["n"] == 1)
+    check("关键词大小写不敏感", len(conn.execute(sql.SEARCH_SQL, {"category": None, "campus": None, "dept": None, "dept": None, "kw": "%学生处%", "limit": 10, "offset": 0}).fetchall()) == 1)
 
     print("\n[工程约束]")
     router = (ROOT / "apps" / "api" / "app" / "routers" / "guides.py").read_text(encoding="utf-8")
@@ -297,6 +297,30 @@ def main() -> int:
     check("预览有 siblingGuides", "function siblingGuides" in preview_src)
     check("预览指南详情含同部门", "siblingBlock(g)" in preview_src)
     check("预览样式有 guide-siblings", ".guide-siblings" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
+    # 15) 按部门筛选
+    from app.db import guide_seed as _seed
+
+    counts: dict[str, int] = {}
+    for row in _seed.GUIDES_RAW:
+        dept_name = str(row.get("dept") or "")
+        if dept_name:
+            counts[dept_name] = counts.get(dept_name, 0) + 1
+    ordered = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    check("部门分布有多个部门", len(ordered) >= 5)
+    check("部门分布按数量倒序", all(ordered[i][1] >= ordered[i + 1][1] for i in range(len(ordered) - 1)))
+    check("部门合计等于指南数", sum(counts.values()) == len(_seed.GUIDES_RAW))
+
+    guides_router_src = (API / "app/routers/guides.py").read_text(encoding="utf-8")
+    check("路由有 dept 参数", "dept: Annotated[str | None" in guides_router_src)
+    check("/depts 在 /{slug} 之前", guides_router_src.find('"/depts"') < guides_router_src.find('"/{slug}"'))
+    sql_src = (API / "app/db/guide_sql.py").read_text(encoding="utf-8")
+    check("SQL 支持部门过滤", ":dept IS NULL OR dept = :dept" in sql_src)
+    page_guides = (ROOT / "apps/web/app/guides/page.tsx").read_text(encoding="utf-8")
+    check("页面有部门筛选", "部门" in page_guides and "getDepts" in page_guides)
+    lib_guides2 = (ROOT / "apps/web/lib/guides.ts").read_text(encoding="utf-8")
+    check("前端有 getDepts", "export async function getDepts" in lib_guides2)
+    check("样式有 chip-count", ".chip-count" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:

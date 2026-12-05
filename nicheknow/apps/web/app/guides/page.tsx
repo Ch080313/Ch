@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CAMPUSES, CATEGORIES } from "@nicheknow/shared";
-import { getGuides } from "@/lib/guides";
+import { getDepts, getGuides } from "@/lib/guides";
 
 export const metadata: Metadata = {
   title: "办事指南",
@@ -12,6 +12,7 @@ type Params = {
   q?: string;
   category?: string;
   campus?: string;
+  dept?: string;
   sort?: string;
   page?: string;
 };
@@ -44,9 +45,14 @@ export default async function GuidesPage({
   const category = CATEGORIES.some((c) => c.slug === sp.category) ? sp.category : undefined;
   const campus = CAMPUSES.some((c) => c.slug === sp.campus) ? sp.campus : undefined;
   const sort = SORTS.some((s) => s.key === sp.sort) ? (sp.sort as "recent" | "fast") : "recent";
+  const deptParam = (sp.dept ?? "").trim();
+  const [result, depts] = await Promise.all([
+    getGuides({ q, category, campus, dept: deptParam || undefined, sort, page, pageSize: 10 }),
+    getDepts(),
+  ]);
+  const dept = depts.some((d) => d.dept === deptParam) ? deptParam : undefined;
   const page = Math.max(1, Number(sp.page ?? "1") || 1);
 
-  const result = await getGuides({ q, category, campus, sort, page, pageSize: 10 });
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
 
   return (
@@ -117,9 +123,29 @@ export default async function GuidesPage({
         <span className="hint">按「多久能办完」估的；同一句里有多个时限时取最短</span>
       </div>
 
+      {depts.length > 1 ? (
+        <div className="filters">
+          <span className="label">部门</span>
+          <Link className="chip" data-on={!dept} href={chipHref(sp, { dept: undefined })}>
+            全部
+          </Link>
+          {depts.slice(0, 8).map((row) => (
+            <Link
+              key={row.dept}
+              className="chip"
+              data-on={dept === row.dept}
+              href={chipHref(sp, { dept: row.dept })}
+            >
+              {row.dept}
+              <span className="chip-count">{row.count}</span>
+            </Link>
+          ))}
+        </div>
+      ) : null}
+
       <div className="result-head">
         <span>
-          共 {result.total} 条{q ? ` · 关键词「${q}」` : ""}{sort === "fast" ? " · 按办理时长" : ""}
+          共 {result.total} 条{q ? ` · 关键词「${q}」` : ""}{dept ? ` · ${dept}` : ""}{sort === "fast" ? " · 按办理时长" : ""}
         </span>
         <span>
           第 {page} / {totalPages} 页

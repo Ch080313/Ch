@@ -255,3 +255,22 @@ export async function getSiblings(slug: string, limit = 3): Promise<GuideSibling
   }
   return raw.map((row) => ({ ...normalizeGuide(row), reason: str(row.reason) }));
 }
+export interface DeptFacet {
+  dept: string;
+  count: number;
+}
+
+export async function getDepts(): Promise<DeptFacet[]> {
+  const raw = await safeGet<Raw[] | null>("/v1/guides/depts");
+  if (!Array.isArray(raw)) {
+    // 演示：从本地 MOCK 数一遍
+    const counts = new Map<string, number>();
+    MOCK.forEach((g) => {
+      if (g.dept) counts.set(g.dept, (counts.get(g.dept) ?? 0) + 1);
+    });
+    return [...counts.entries()]
+      .map(([dept, count]) => ({ dept, count }))
+      .sort((a, b) => b.count - a.count || a.dept.localeCompare(b.dept, "zh"));
+  }
+  return raw.map((row) => ({ dept: str(row.dept), count: Number(row.count) || 0 }));
+}

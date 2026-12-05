@@ -26,6 +26,7 @@ async def list_guides(
     q: str = "",
     category: str | None = None,
     campus: str | None = None,
+    dept: str | None = None,
     page: int = 1,
     page_size: int = 20,
 ) -> tuple[list[dict[str, Any]], int]:
@@ -33,9 +34,11 @@ async def list_guides(
     offset = (page - 1) * page_size
     if session is None:
         rows = svc.search(_fallback(), q, category=category, campus=campus, limit=10_000)
+        if dept:
+            rows = [row for row in rows if row.get("dept") == dept]
         return rows[offset : offset + page_size], len(rows)
 
-    params: dict[str, Any] = {"category": category, "campus": campus}
+    params: dict[str, Any] = {"category": category, "campus": campus, "dept": dept}
     try:
         if q.strip():
             params.update({"kw": sql.like_term(q), "limit": page_size, "offset": offset})
@@ -80,3 +83,23 @@ async def siblings(session, slug: str, *, limit: int = 3) -> list[dict]:
         return []
     rows, _ = await list_guides(session, page_size=500)
     return svc.siblings(target, rows, limit=limit)
+
+async def dept_facets(session: AsyncSession | None) -> list[dict[str, Any]]:
+    """按部门的指南数量，供筛选 chip 用（只给有时效内容的部门）。"""
+    if session is None:
+        rows = _fallback()
+        counts: dict[str, int] = {}
+        for row in rows:
+            dept = str(row.get("dept") or "")
+            if dept:
+                counts[dept] = counts.get(dept, 0) + 1
+        return [
+            {"dept": dept, "count": count}
+            for dept, count in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+        ]
+
+    try:
+        result = await session.execute(text(sql.DEPT_SQL))
+        return [{"dept": str(r._mapping["dept"]), "count": int(r._mapping["n"])} for r in result]
+    except Exception:
+        return await dept_facets(None)

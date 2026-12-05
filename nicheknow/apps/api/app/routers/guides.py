@@ -49,6 +49,7 @@ async def list_guides(
     q: Annotated[str, Query(max_length=50)] = "",
     category: Annotated[str | None, Query()] = None,
     campus: Annotated[str | None, Query()] = None,
+    dept: Annotated[str | None, Query(max_length=40)] = None,
     sort: Annotated[Literal["recent", "fast"], Query()] = "recent",
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
@@ -59,7 +60,7 @@ async def list_guides(
             detail=f"未知分类：{category}",
         )
     items, total = await repo.list_guides(
-        session, q=q, category=category, campus=campus, page=page, page_size=page_size
+        session, q=q, category=category, campus=campus, dept=dept, page=page, page_size=page_size
     )
     items = svc.sort_guides(items, sort)
     return GuideList(
@@ -70,6 +71,10 @@ async def list_guides(
         query=q.strip(),
     )
 
+
+@router.get("/depts", summary="办事指南的部门分布")
+async def dept_list(session: SessionDep) -> list[dict[str, object]]:
+    return await repo.dept_facets(session)
 
 @router.get("/{slug}", summary="办事指南详情", response_model=Guide)
 async def get_guide(slug: str, session: SessionDep) -> Guide:
@@ -117,3 +122,4 @@ async def siblings(
         )
     rows = await repo.siblings(session, slug, limit=limit)
     return [GuideLink(**{**present_guide(row).model_dump(), "reason": row.get("reason", "")}) for row in rows]
+
