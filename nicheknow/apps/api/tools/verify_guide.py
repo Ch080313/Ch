@@ -374,6 +374,10 @@ def main() -> int:
     check("指南收藏组件", "export function GuideFavoriteButton" in faq_component)
     check("指南详情有收藏按钮", "GuideFavoriteButton" in (ROOT / "apps/web/app/guides/[slug]/page.tsx").read_text(encoding="utf-8"))
     check("收藏本地键独立", 'GUIDE_FAV_KEY = "nk:guide-fav"' in me_lib)
+
+    check("收藏上限常量", "MAX_GUIDE_FAVORITES = 30" in me_lib)
+    check("本地收藏裁剪", ".slice(0, MAX_GUIDE_FAVORITES)" in me_lib)
+    check("收藏满时给提示", "MAX_GUIDE_FAVORITES" in faq_component and "先取消一条" in faq_component)
     check("我的页有指南收藏", '"guides"' in mine_page and "loadGuideFavorites" in mine_page)
 
 

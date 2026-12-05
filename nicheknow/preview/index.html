@@ -1370,7 +1370,7 @@
       const on = !guideFavOn(slug);
       const rest = guideFavs().filter((g) => g.slug !== slug);
       const payload = on
-        ? [{ slug: row.slug, title: row.title, dept: row.dept, duration: row.duration }].concat(rest)
+        ? [{ slug: row.slug, title: row.title, dept: row.dept, duration: row.duration }].concat(rest).slice(0, 30)
         : rest;
       try {
         localStorage.setItem(GUIDE_FAV_KEY, JSON.stringify(payload));

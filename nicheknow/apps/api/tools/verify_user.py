@@ -202,6 +202,21 @@ def main() -> int:
     check("指南收藏带收藏时间", cards[0]["favorited_at"], now)
     check("指南收藏状态", bool(rows(conn, usql.get_guide_favorite(user_id, "dorm-repair"))), True)
 
+    # 上限：31 条只留最近 30 条
+    for n in range(31):
+        conn.execute(
+            "INSERT OR IGNORE INTO guides (slug, title, dept, category, campus, duration, fee)"
+            " VALUES (?, ?, '', 'services', 'jiulonghu', '', '')",
+            (f"cap-{n:02d}", f"上限测试 {n}"),
+        )
+        conn.execute(*usql.add_guide_favorite(user_id, f"cap-{n:02d}", f"2026-12-{n + 1:02d}T09:00:00+08:00"))
+    conn.execute(*usql.trim_guide_favorites(user_id, keep=30))
+    kept = rows(conn, usql.list_guide_favorites(user_id))
+    check("指南收藏上限 30", len(kept), 30)
+    check("上限丢最旧一条", any(r["slug"] == "cap-00" for r in kept), False)
+    check("上限留最新一条", any(r["slug"] == "cap-30" for r in kept), True)
+    conn.execute("DELETE FROM guide_favorites WHERE user_id = :user_id", {"user_id": user_id})
+
     conn.execute(*usql.remove_guide_favorite(user_id, "dorm-repair"))
     check("取消后指南收藏为空", len(rows(conn, usql.list_guide_favorites(user_id))), 0)
     check(

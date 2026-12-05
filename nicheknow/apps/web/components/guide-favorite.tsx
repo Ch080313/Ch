@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import {
+  MAX_GUIDE_FAVORITES,
   loadGuideFavorites,
   syncGuideFavorite,
   toggleGuideFavorite,
@@ -18,9 +19,12 @@ import {
 export function GuideFavoriteButton({ guide }: { guide: GuideFavoriteView }) {
   const [on, setOn] = useState(false);
   const [ready, setReady] = useState(false);
+  const [full, setFull] = useState(false);
 
   useEffect(() => {
-    setOn(loadGuideFavorites().some((g) => g.slug === guide.slug));
+    const list = loadGuideFavorites();
+    setOn(list.some((g) => g.slug === guide.slug));
+    setFull(list.length >= MAX_GUIDE_FAVORITES);
     setReady(true);
   }, [guide.slug]);
 
@@ -36,7 +40,8 @@ export function GuideFavoriteButton({ guide }: { guide: GuideFavoriteView }) {
       className="fav-btn"
       data-on={on ? "true" : "false"}
       aria-pressed={on}
-      aria-label={on ? "取消收藏这条指南" : "收藏这条指南"}
+      aria-label={on ? "取消收藏这条指南" : full ? `收藏已满（${MAX_GUIDE_FAVORITES} 条），先取消一条` : "收藏这条指南"}
+      title={!on && full ? `最多 ${MAX_GUIDE_FAVORITES} 条，先取消一条再收藏` : undefined}
       disabled={!ready}
       onClick={toggle}
     >

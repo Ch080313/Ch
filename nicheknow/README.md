@@ -1641,3 +1641,13 @@ nicheknow/apps/web/_*.py
 - 取消用同一个 `toggleGuideFav`，删完立即重绘计数与列表，不需要刷新。
 
 自检：`check_preview_js` expect 加 `mine-guides`/`openGuide`；全量 19/19；standalone 138230 字节，线上已生效。
+
+## 106. 指南收藏上限 30 条（第 102 步）
+
+收藏没有上限时，一个人能把 10 条指南存成 40 条，收藏页就退化成第二个列表页，失去「我常办的几件事」的意义。
+
+- 上限 `MAX_GUIDE_FAVORITES = 30`：后端写库后 `TRIM_GUIDE_FAVORITES` 删最旧（一条 SQL：保留按 `created_at DESC` 的前 30），内存回落同样 `del book[30:]`；前端 localStorage 也 `.slice(0, 30)`，三处同规则。
+- 满了再点收藏不会静默失败：按钮 `title` 写「最多 30 条，先取消一条再收藏」，取消随时可用。
+- 为什么是 30：一个人一年真正要办的校内事项通常个位数，30 足够覆盖「帮室友也存一份」；再大就说明该用搜索而不是收藏。
+
+自检：`verify_user` 加 3 项（真跑 31 条只留 30、丢最旧、留最新）→ 44 项；`verify_guide` 加 3 项（常量/裁剪/提示）→ 179 项；全量 19/19。

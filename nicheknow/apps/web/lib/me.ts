@@ -408,6 +408,9 @@ export async function submitAppeal(
 
 const GUIDE_FAV_KEY = "nk:guide-fav";
 
+/** 与后端 MAX_GUIDE_FAVORITES 保持一致：超出时丢最旧的一条。 */
+export const MAX_GUIDE_FAVORITES = 30;
+
 export interface GuideFavoriteView {
   slug: string;
   title: string;
@@ -427,7 +430,9 @@ export function localGuideFavorite(slug: string): boolean {
 export function toggleGuideFavorite(guide: GuideFavoriteView): boolean {
   const list = loadGuideFavorites();
   const exists = list.some((g) => g.slug === guide.slug);
-  const next = exists ? list.filter((g) => g.slug !== guide.slug) : [guide, ...list];
+  const next = exists
+    ? list.filter((g) => g.slug !== guide.slug)
+    : [guide, ...list].slice(0, MAX_GUIDE_FAVORITES);
   writeLocal(GUIDE_FAV_KEY, next);
   return !exists;
 }

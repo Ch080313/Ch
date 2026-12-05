@@ -298,6 +298,8 @@ async def summary(session: AsyncSession | None, client_id: str) -> dict[str, Any
 
 # ---- 指南收藏（数据库或内存回落） ----
 
+MAX_GUIDE_FAVORITES = 30
+
 _MEM_GUIDE_FAVS: dict[str, list[str]] = {}
 
 
@@ -342,6 +344,9 @@ async def set_guide_favorite(session: Any, client_id: str, slug: str, on: bool) 
             else:
                 sql, params = usql.remove_guide_favorite(user_id, slug)
             await _exec(session, sql, params)
+            if on:
+                trim_sql, trim_params = usql.trim_guide_favorites(user_id, keep=MAX_GUIDE_FAVORITES)
+                await _exec(session, trim_sql, trim_params)
             await session.commit()
             return on
         except Exception as exc:  # noqa: BLE001
@@ -352,6 +357,7 @@ async def set_guide_favorite(session: Any, client_id: str, slug: str, on: bool) 
         book.insert(0, slug)
     elif not on and slug in book:
         book.remove(slug)
+    del book[MAX_GUIDE_FAVORITES:]
     return on
 
 
