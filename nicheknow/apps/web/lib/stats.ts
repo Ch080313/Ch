@@ -25,6 +25,7 @@ export interface StatsData {
   };
   thisWeek: { newItems: number; upcomingEvents: number };
   byCategory: CategoryCount[];
+  lastIngest: { at: string; label: string };
   campus: CampusCount[];
   demo?: boolean;
 }
@@ -35,6 +36,7 @@ interface RawStats {
   this_week?: Record<string, number>;
   by_category?: { slug?: string; name?: string; count?: number }[];
   campus?: { slug?: string; count?: number }[];
+  last_ingest?: { at?: string; label?: string };
 }
 
 const SOURCE_COUNT = 3;
@@ -71,6 +73,10 @@ export function normalizeStats(raw: RawStats): StatsData {
       slug: String(row.slug ?? ""),
       count: Number(row.count ?? 0),
     })),
+    lastIngest: {
+      at: String(raw.last_ingest?.at ?? ""),
+      label: String(raw.last_ingest?.label ?? "暂无更新记录"),
+    },
   };
 }
 
@@ -109,6 +115,7 @@ export function demoStats(): StatsData {
     campus: [...campusCounts.entries()]
       .map(([slug, count]) => ({ slug, count }))
       .sort((a, b) => b.count - a.count),
+    lastIngest: { at: "", label: "演示数据" },
     demo: true,
   };
 }

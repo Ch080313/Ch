@@ -154,6 +154,11 @@ check("首页有指南条", "常用办事指南" in home and "guide-grid" in hom
 check("首页取了指南数据", "getGuides" in home and "pageSize: 4" in home)
 check("指南条链到详情", 'href={`/guides/${g.slug}`}' in home)
 check("指南卡样式存在", ".guide-grid" in css and ".guide-title" in css)
+svc_src = (API / "app/services/stats.py").read_text(encoding="utf-8")
+check("stats 有 last_ingest", "last_ingest" in svc_src)
+check("最近更新按已发布算", "_last_ingest" in svc_src and "_published(row)" in svc_src)
+check("首页显示更新时间", "week-updated" in home and "lastIngest" in home)
+check("更新时间有样式", ".week-updated" in css)
 check("预览本周条已初始化", "renderWeek();\n      renderStats();" in preview or "renderWeek()" in preview)
 
 print()

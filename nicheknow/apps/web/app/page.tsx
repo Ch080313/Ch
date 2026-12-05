@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORIES } from "@nicheknow/shared";
+import { CATEGORIES, formatDate } from "@nicheknow/shared";
 import { SearchBox } from "@/components/search-box";
 import { ItemCard } from "@/components/item-card";
 import { getCategoryCards, getItems } from "@/lib/api";
@@ -71,6 +71,10 @@ export default async function HomePage() {
             <Link href="/stats">数据看板</Link>
           </span>
           {stats.demo ? <span className="week-demo">演示数据</span> : null}
+          <span className="week-updated">
+            数据更新：{stats.lastIngest.label}
+            {stats.lastIngest.at ? `（${formatDate(stats.lastIngest.at)}）` : ""}
+          </span>
         </div>
       </section>
 

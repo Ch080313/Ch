@@ -68,6 +68,8 @@ def build_stats(
         if (m := _starts(r)) is not None and moment <= m <= moment + WEEK
     ]
 
+    last_ingest = _last_ingest(published)
+
     by_category: dict[str, int] = {}
     for row in published:
         slug = str(_value(row, "category", ""))
@@ -104,6 +106,7 @@ def build_stats(
             "new_items": len(new_this_week),
             "upcoming_events": len(upcoming),
         },
+        "last_ingest": last_ingest,
         "by_category": categories,
         "campus": _campus_split(published),
     }
@@ -118,3 +121,22 @@ def _campus_split(rows: list[Any]) -> list[dict[str, Any]]:
         {"slug": slug, "count": count}
         for slug, count in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
     ]
+
+def _last_ingest(rows: list[Any]) -> dict[str, Any]:
+    """数据新鲜度：以已发布条目里最新的 published_at 近似「上次采到新内容」的时间。
+
+    不直接查 crawl_runs 是有意的——演示模式没有运行记录，而条目时间始终存在；
+    两个来源给出的值只差一次抓取延迟，作为“数据更新于”足够。
+    """
+    stamps = [m for row in rows if (m := _published(row)) is not None]
+    if not stamps:
+        return {"at": "", "label": "还没有数据"}
+    latest = max(stamps)
+    days = (datetime.now(TZ) - latest).days
+    if days <= 0:
+        label = "今天有更新"
+    elif days == 1:
+        label = "昨天更新"
+    else:
+        label = f"{days} 天前更新"
+    return {"at": latest.isoformat(timespec="seconds"), "label": label}
