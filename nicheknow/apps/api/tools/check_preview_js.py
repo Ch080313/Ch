@@ -56,6 +56,8 @@ def main() -> int:
     print("node --check:", "OK" if result.returncode == 0 else result.stderr[-800:])
 
     expect = [
+        "guide-fav-btn",
+        "toggleGuideFav",
         "guides",
         "guide-list",
         "guide-count",

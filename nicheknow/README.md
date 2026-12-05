@@ -1620,3 +1620,14 @@ nicheknow/apps/web/_*.py
 - 本地优先：先写 localStorage 再异步同步接口，后端不可用时照样能收藏（演示模式）。
 
 自检：`verify_user` 加 9 项（表结构、外键、路由、幂等、列表带标题/部门/时间、取消、取消不存在）；`verify_guide` 加 4 项（组件/详情页/本地键/我的页）；全量 19/19。
+
+## 104. 预览页收藏办事指南（第 100 步）
+
+线上演示（GitHub Pages）之前只能收藏通知：卡片上点 ☆ 有效，指南卡却没有收藏入口，而“补办学生证”这类才是真正会反复用的。
+
+- 键与 Next 应用一致：`nk:guide-fav`，存 `{slug, title, dept, duration}` 数组——只存 slug 的话，预览页没有后端可查，收藏面板就只剩一串 slug。
+- 指南卡右下角 ☆ / ★，`event.preventDefault()` + `stopPropagation()`：卡片本身点击是“展开材料与步骤”，不加这两句会同时展开。
+- 「我的」计数改成「N 条通知 · M 条指南」，避免用户以为指南没存上。
+- 本地存储异常（隐私模式）用 try/catch 吞掉，不打断浏览。
+
+自检：`check_preview_js` 的 expect 加 `guide-fav-btn`/`toggleGuideFav`；全量 19/19；standalone 135727 字节，线上已生效（CDN 约 40 秒）。

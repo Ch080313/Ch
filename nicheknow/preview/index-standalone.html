@@ -2752,6 +2752,116 @@ mark.hl {
 .cal-nav { display: flex; gap: 8px; }
 .cal-nav .chip { padding: 4px 10px; font-size: 12px; }
 
+/* 指南详情：同校区还能办 */
+.guide-links { list-style: none; margin: 8px 0 0; padding: 0; }
+.guide-links li { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px dashed var(--line, #e3ebe5); }
+.guide-links li:last-child { border-bottom: 0; }
+.guide-link-meta { font-size: 12px; color: var(--ink-500, #5b6b62); }
+
+/* 404 / 错误页 */
+.notfound { max-width: 640px; padding: 56px 0 72px; }
+.notfound-code { margin: 0; font-size: 44px; font-weight: 800; color: var(--gold-400, #e8b23a); letter-spacing: 2px; }
+.notfound-title { margin: 6px 0 10px; font-size: 26px; color: var(--green-900, #0b5d3b); }
+.notfound-lede { margin: 0 0 22px; font-size: 14px; line-height: 1.75; color: var(--ink-500, #5b6b62); }
+.notfound-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+.notfound-cats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.notfound-label { font-size: 13px; color: var(--ink-500, #5b6b62); margin-right: 4px; }
+.notfound-cats .chip { text-decoration: none; }
+.notfound-foot { margin-top: 18px; font-size: 12px; color: var(--ink-500, #5b6b62); font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+/* 加载骨架（第 89 步） */
+.skeleton-page { max-width: 820px; padding: 40px 0 64px; }
+.skeleton { display: block; border-radius: 10px; background: linear-gradient(90deg, #e7f1ea 25%, #f3f8f4 37%, #e7f1ea 63%); background-size: 400% 100%; animation: skeleton-shimmer 1.4s ease infinite; }
+.skeleton-kicker { width: 84px; height: 12px; margin-bottom: 14px; }
+.skeleton-title { width: 62%; height: 30px; margin-bottom: 12px; }
+.skeleton-lede { width: 84%; height: 14px; margin-bottom: 24px; }
+.skeleton-bar { display: flex; gap: 8px; margin-bottom: 22px; }
+.skeleton-chip { width: 76px; height: 28px; border-radius: 999px; }
+.skeleton-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.skeleton-card { padding: 16px 18px; border: 1px solid var(--line, #dbe7df); border-radius: 14px; background: #fff; }
+.skeleton-badge { width: 58px; height: 18px; border-radius: 999px; margin-bottom: 12px; }
+.skeleton-line { width: 88%; height: 15px; margin-bottom: 10px; }
+.skeleton-line.short { width: 54%; margin-bottom: 0; }
+.skeleton-note { display: block; margin-top: 20px; font-size: 13px; color: var(--ink-500, #5b6b62); }
+@keyframes skeleton-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* 移动端筛选行横向滚动（第 90 步） */
+@media (max-width: 760px) {
+  .filters,
+  .active-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    scroll-snap-type: x proximity;
+  }
+  .filters::-webkit-scrollbar,
+  .active-filters::-webkit-scrollbar { display: none; }
+  .filters > .chip,
+  .filters > .filter-label,
+  .active-filters > .active-chip,
+  .active-filters > .filter-label { flex: 0 0 auto; scroll-snap-align: start; }
+  .filters > .filter-label { position: sticky; left: 0; background: var(--bg, #fafbf7); padding-right: 6px; z-index: 1; }
+}
+
+/* 指南详情页内导航（第 91 步） */
+.guide-toc {
+  position: sticky;
+  top: 66px;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  margin: 6px 0 14px;
+  background: linear-gradient(180deg, var(--bg, #fafbf7) 70%, rgba(250, 251, 247, 0));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.guide-toc::-webkit-scrollbar { display: none; }
+.guide-toc a {
+  flex: 0 0 auto;
+  padding: 4px 12px;
+  border: 1px solid var(--line, #dbe7df);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  color: var(--green-800, #0f6b45);
+  text-decoration: none;
+}
+.guide-toc a:hover { border-color: var(--green-400, #7bb894); }
+.guide-toc a:focus-visible { outline: 2px solid var(--gold-400, #e8b23a); outline-offset: 2px; }
+@media (max-width: 760px) { .guide-toc { top: 58px; } }
+
+/* 关于页功能清单（第 92 步） */
+.about-links { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.about-links li { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; font-size: 14px; }
+.about-links a { color: var(--green-800, #0f6b45); font-weight: 600; text-decoration: none; border-bottom: 1px dashed var(--green-400, #7bb894); }
+.about-links a:hover { border-bottom-style: solid; }
+.about-links span { color: var(--ink-500, #5b6b62); }
+
+/* 空结果放宽筛选（第 95 步） */
+.relax { margin: 4px 0 16px; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.relax-title { font-size: 13px; color: var(--ink-500, #5b6b62); }
+.relax-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-ghost { background: #fff; border-style: dashed; color: var(--green-800, #0f6b45); }
+.chip-ghost:hover { border-style: solid; }
+
+/* 空月份提示（第 96 步） */
+.cal-empty { margin: 14px 0 6px; padding: 18px 20px; border: 1px dashed var(--line, #dbe7df); border-radius: 14px; background: #fff; }
+.cal-empty-title { margin: 0 0 6px; font-size: 15px; color: var(--green-900, #0b5d3b); font-weight: 600; }
+.cal-empty-lede { margin: 0 0 12px; font-size: 13px; line-height: 1.7; color: var(--ink-500, #5b6b62); }
+.cal-empty-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cal-empty-actions .chip { text-decoration: none; }
+
+/* 空来源说明（第 97 步） */
+.empty-title { margin: 0 0 6px; font-size: 15px; color: var(--green-900, #0b5d3b); font-weight: 600; }
+
+/* 指南空结果放宽（第 98 步） */
+.relax-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-500, #5b6b62); }
+.relax-line .chip { text-decoration: none; }
+
     </style>
     <style>
       .preview-bar {
@@ -2769,7 +2879,30 @@ mark.hl {
       .preview-bar a {
         color: #e8b23a;
       }
-    </style>
+    
+    .guide-fav-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      border: 1px solid var(--line, #d9e4dc);
+      background: var(--surface, #fff);
+      color: var(--gold-500, #b07d14);
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .guide-fav-btn[data-on="true"] {
+      background: var(--gold-100, #fdf3dc);
+      border-color: var(--gold-400, #e8b23a);
+    }
+
+    .guide-item { position: relative; }
+
+  </style>
   </head>
   <body>
     <div class="preview-bar">
@@ -3752,6 +3885,14 @@ mark.hl {
                 <span>${escapeHtml(g.dept)}</span>
                 <span>${escapeHtml(g.campus)} · ${escapeHtml(g.venue)}</span>
               </span>
+              <button
+                type="button"
+                class="guide-fav-btn"
+                data-on="${guideFavOn(g.slug) ? "true" : "false"}"
+                aria-pressed="${guideFavOn(g.slug)}"
+                aria-label="${guideFavOn(g.slug) ? "取消收藏" : "收藏这条指南"}"
+                onclick="event.preventDefault(); event.stopPropagation(); toggleGuideFav('${escapeHtml(g.slug)}')"
+              >${guideFavOn(g.slug) ? "★" : "☆"}</button>
               <span class="guide-card-more">展开材料与步骤 ▾</span>
             </a>
             <div class="guide-detail" id="guide-detail-${escapeHtml(g.slug)}" hidden></div>
@@ -4014,7 +4155,38 @@ mark.hl {
         link.textContent = n ? `我的(${n})` : "我的";
       }
 
-      function toggleFav(id) {
+      const GUIDE_FAV_KEY = "nk:guide-fav";
+
+    function guideFavs() {
+      try {
+        const rows = JSON.parse(localStorage.getItem(GUIDE_FAV_KEY) || "[]");
+        return Array.isArray(rows) ? rows.filter((g) => g && g.slug) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guideFavOn(slug) {
+      return guideFavs().some((g) => g.slug === slug);
+    }
+
+    function toggleGuideFav(slug) {
+      const row = GUIDES.find((g) => g.slug === slug);
+      if (!row) return;
+      const on = !guideFavOn(slug);
+      const rest = guideFavs().filter((g) => g.slug !== slug);
+      const payload = on
+        ? [{ slug: row.slug, title: row.title, dept: row.dept, duration: row.duration }].concat(rest)
+        : rest;
+      try {
+        localStorage.setItem(GUIDE_FAV_KEY, JSON.stringify(payload));
+      } catch {}
+      const input = document.getElementById("guide-q");
+      runGuideSearch(input ? input.value : "");
+      paintMine();
+    }
+
+    function toggleFav(id) {
         const ids = new Set(favIds());
         if (ids.has(id)) ids.delete(id);
         else ids.add(id);
@@ -4048,7 +4220,7 @@ mark.hl {
 
     function showMine() {
         const rows = ITEMS.filter((i) => favIds().includes(i.id));
-        document.getElementById("list-title").textContent = `我的收藏（${rows.length}）`;
+        document.getElementById("list-title").textContent = `我的收藏（${rows.length} 条通知 · ${guideFavs().length} 条指南）`;
         lastRows = rows;
         lastQ = "";
         renderItems(rows, "");

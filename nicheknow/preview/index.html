@@ -22,7 +22,30 @@
       .preview-bar a {
         color: #e8b23a;
       }
-    </style>
+    
+    .guide-fav-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      border: 1px solid var(--line, #d9e4dc);
+      background: var(--surface, #fff);
+      color: var(--gold-500, #b07d14);
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .guide-fav-btn[data-on="true"] {
+      background: var(--gold-100, #fdf3dc);
+      border-color: var(--gold-400, #e8b23a);
+    }
+
+    .guide-item { position: relative; }
+
+  </style>
   </head>
   <body>
     <div class="preview-bar">
@@ -1005,6 +1028,14 @@
                 <span>${escapeHtml(g.dept)}</span>
                 <span>${escapeHtml(g.campus)} · ${escapeHtml(g.venue)}</span>
               </span>
+              <button
+                type="button"
+                class="guide-fav-btn"
+                data-on="${guideFavOn(g.slug) ? "true" : "false"}"
+                aria-pressed="${guideFavOn(g.slug)}"
+                aria-label="${guideFavOn(g.slug) ? "取消收藏" : "收藏这条指南"}"
+                onclick="event.preventDefault(); event.stopPropagation(); toggleGuideFav('${escapeHtml(g.slug)}')"
+              >${guideFavOn(g.slug) ? "★" : "☆"}</button>
               <span class="guide-card-more">展开材料与步骤 ▾</span>
             </a>
             <div class="guide-detail" id="guide-detail-${escapeHtml(g.slug)}" hidden></div>
@@ -1267,7 +1298,38 @@
         link.textContent = n ? `我的(${n})` : "我的";
       }
 
-      function toggleFav(id) {
+      const GUIDE_FAV_KEY = "nk:guide-fav";
+
+    function guideFavs() {
+      try {
+        const rows = JSON.parse(localStorage.getItem(GUIDE_FAV_KEY) || "[]");
+        return Array.isArray(rows) ? rows.filter((g) => g && g.slug) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guideFavOn(slug) {
+      return guideFavs().some((g) => g.slug === slug);
+    }
+
+    function toggleGuideFav(slug) {
+      const row = GUIDES.find((g) => g.slug === slug);
+      if (!row) return;
+      const on = !guideFavOn(slug);
+      const rest = guideFavs().filter((g) => g.slug !== slug);
+      const payload = on
+        ? [{ slug: row.slug, title: row.title, dept: row.dept, duration: row.duration }].concat(rest)
+        : rest;
+      try {
+        localStorage.setItem(GUIDE_FAV_KEY, JSON.stringify(payload));
+      } catch {}
+      const input = document.getElementById("guide-q");
+      runGuideSearch(input ? input.value : "");
+      paintMine();
+    }
+
+    function toggleFav(id) {
         const ids = new Set(favIds());
         if (ids.has(id)) ids.delete(id);
         else ids.add(id);
@@ -1301,7 +1363,7 @@
 
     function showMine() {
         const rows = ITEMS.filter((i) => favIds().includes(i.id));
-        document.getElementById("list-title").textContent = `我的收藏（${rows.length}）`;
+        document.getElementById("list-title").textContent = `我的收藏（${rows.length} 条通知 · ${guideFavs().length} 条指南）`;
         lastRows = rows;
         lastQ = "";
         renderItems(rows, "");
