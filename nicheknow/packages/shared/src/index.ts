@@ -199,3 +199,21 @@ export function relativeTime(value: string | null | undefined, now: Date = new D
   if (days <= 14) return `${days} 天前`;
   return formatDate(value);
 }
+
+/**
+ * 距开始还有多久（只对有时间的事件有意义）：
+ * 已结束返回空串，避免“已结束”与“还有 -2 天”两种说法同时出现。
+ */
+export function distanceToStart(value: string | null | undefined, now: Date = new Date()): string {
+  if (!value) return "";
+  const iso = /(Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}+08:00`;
+  const start = new Date(iso);
+  if (Number.isNaN(start.getTime())) return "";
+  const diff = start.getTime() - now.getTime();
+  if (diff <= 0) return "";
+  const days = Math.floor(diff / 86_400_000);
+  if (days >= 1) return `${days} 天后`;
+  const hours = Math.floor(diff / 3_600_000);
+  if (hours >= 1) return `${hours} 小时后`;
+  return "马上开始";
+}

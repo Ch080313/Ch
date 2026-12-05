@@ -398,6 +398,14 @@ def main() -> int:
     check("预览也有报名筛选", 'id="signup-row"' in pv and "setSignup" in pv)
     check("预览免报名限活动", '"event" && Boolean(itemMoment(item))' in pv)
 
+    print("\n8.17) 距开始还有多久")
+    shared = (ROOT.parents[1] / "packages/shared/src/index.ts").read_text(encoding="utf-8")
+    item_page = (ROOT.parents[1] / "apps/web/app/item/[id]/page.tsx").read_text(encoding="utf-8")
+    check("shared 有 distanceToStart", "export function distanceToStart" in shared)
+    check("已结束返回空串", "if (diff <= 0) return \"\";" in shared)
+    check("详情页显示倒计时", "countdown" in item_page and "distanceToStart(item.startsAt)" in item_page)
+    check("倒计时样式", ".countdown" in (ROOT.parents[1] / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:

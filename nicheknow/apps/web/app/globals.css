@@ -2722,3 +2722,9 @@ mark.hl {
   border: 1px solid var(--green-200, #cfe2d6);
   white-space: nowrap;
 }
+
+/* 条目：距开始还有多久 */
+.countdown {
+  color: var(--gold-600, #b07d12);
+  font-weight: 600;
+}

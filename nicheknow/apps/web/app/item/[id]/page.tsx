@@ -5,6 +5,7 @@ import {
   campusName,
   categoryBySlug,
   formatDate,
+  distanceToStart,
   formatDateTime,
   isPast,
   SITE_DOMAIN,
@@ -115,6 +116,9 @@ export default async function ItemPage({ params }: Props) {
         <dl className="detail-grid">
           <Row label={item.kind === "event" ? "活动时间" : "发布时间"}>
             {item.startsAt ? formatDateTime(item.startsAt) : formatDateTime(item.publishedAt)}
+            {distanceToStart(item.startsAt) ? (
+              <span className="countdown"> · {distanceToStart(item.startsAt)}</span>
+            ) : null}
             {item.endsAt ? ` — ${formatDateTime(item.endsAt)}` : ""}
           </Row>
           <Row label="地点">{item.venue}</Row>
