@@ -108,6 +108,13 @@ check("骨架有卡片列表", "skeleton-card" in _ld and "[0, 1, 2, 3, 4, 5]" i
 check("骨架样式", ".skeleton-page" in css_text and "@keyframes skeleton-shimmer" in css_text)
 check("骨架尊重减少动效", "prefers-reduced-motion" in css_text)
 
+_about = (WEB / "app/about/page.tsx").read_text(encoding="utf-8")
+check("关于页功能清单", "FEATURES" in _about and ".about-links" in css_text)
+check("关于页说明无需登录", "没有注册与登录" in _about)
+check("关于页链到来源页", 'href="/sources"' in _about)
+check("关于页说明申诉", "/mine" in _about and "申诉" in _about)
+check("关于页有 canonical", 'canonical: "/about"' in _about)
+
 passed = sum(1 for _, ok in CHECKS if ok)
 failed = [(name, ok) for name, ok in CHECKS if not ok]
 for name, ok in CHECKS:

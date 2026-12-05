@@ -2825,3 +2825,10 @@ mark.hl {
 .guide-toc a:hover { border-color: var(--green-400, #7bb894); }
 .guide-toc a:focus-visible { outline: 2px solid var(--gold-400, #e8b23a); outline-offset: 2px; }
 @media (max-width: 760px) { .guide-toc { top: 58px; } }
+
+/* 关于页功能清单（第 92 步） */
+.about-links { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.about-links li { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; font-size: 14px; }
+.about-links a { color: var(--green-800, #0f6b45); font-weight: 600; text-decoration: none; border-bottom: 1px dashed var(--green-400, #7bb894); }
+.about-links a:hover { border-bottom-style: solid; }
+.about-links span { color: var(--ink-500, #5b6b62); }
