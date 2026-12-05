@@ -103,6 +103,23 @@ export default function MinePage() {
     );
   })();
 
+  const subscriptionGroups = (() => {
+    const buckets = new Map<string, { key: string; name: string; items: typeof subscriptions }>();
+    for (const sub of subscriptions) {
+      const key = sub.category ?? "all";
+      const bucket = buckets.get(key) ?? {
+        key,
+        name: sub.category ? (categoryBySlug(sub.category)?.name ?? "其他") : "全部内容",
+        items: [] as typeof subscriptions,
+      };
+      bucket.items.push(sub);
+      buckets.set(key, bucket);
+    }
+    return Array.from(buckets.values()).sort(
+      (a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name),
+    );
+  })();
+
   return () => {
       alive = false;
     };
@@ -340,22 +357,40 @@ export default function MinePage() {
               </Link>
             </div>
           ) : (
-            <ul className="sub-list">
-              {subscriptions.map((sub) => (
-                <li key={sub.id} className="sub-row">
-                  <div>
-                    <p className="sub-title">{sub.title}</p>
-                    <p className="muted small">
-                      {sub.frequency === "instant" ? "即时" : sub.frequency === "weekly" ? "每周汇总" : "每日汇总"}
-                      {sub.createdAt ? ` · 订阅于 ${sub.createdAt.slice(0, 10)}` : ""}
-                    </p>
-                  </div>
-                  <button type="button" className="btn btn-ghost" onClick={() => void dropSubscription(sub.id)}>
-                    取消订阅
-                  </button>
-                </li>
+            <div className="fav-groups">
+              {subscriptionGroups.map((group) => (
+                <section key={group.key} className="fav-group">
+                  <h2 className="fav-group-head">
+                    {group.name}
+                    <span className="fav-group-count">{group.items.length} 个</span>
+                  </h2>
+                  <ul className="sub-list">
+                    {group.items.map((sub) => (
+                      <li key={sub.id} className="sub-row">
+                        <div>
+                          <p className="sub-title">{sub.title}</p>
+                          <p className="muted small">
+                            {sub.frequency === "instant"
+                              ? "即时"
+                              : sub.frequency === "weekly"
+                                ? "每周汇总"
+                                : "每日汇总"}
+                            {sub.createdAt ? ` · 订阅于 ${sub.createdAt.slice(0, 10)}` : ""}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-ghost"
+                          onClick={() => void dropSubscription(sub.id)}
+                        >
+                          取消订阅
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
           )}
         </section>
       )}

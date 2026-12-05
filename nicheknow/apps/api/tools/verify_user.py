@@ -275,6 +275,16 @@ def main() -> int:
     check("导出文件名带日期", "exportFilename" in exp_src and "padStart(2, \"0\")" in exp_src, True)
     check("我的页有导出按钮", "导出清单（.md）" in web_mine, True)
 
+    print("5.7) 订阅按分类分组")
+    web_mine2 = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/mine/page.tsx").read_text(
+        encoding="utf-8"
+    )
+    check("订阅有分组计算", "subscriptionGroups" in web_mine2, True)
+    check("订阅分组用中文分类名", 'categoryBySlug(sub.category)?.name ?? "其他"' in web_mine2, True)
+    check("无分类归全部内容", '"全部内容"' in web_mine2, True)
+    check("订阅分组按数量排序", "b.items.length - a.items.length" in web_mine2, True)
+    check("订阅分组有标题与计数", "fav-group-head" in web_mine2 and "个</span>" in web_mine2, True)
+
     print("6) 演示模式：内存回落行为与数据库一致")
     user_memory.reset()
     user_memory.ensure_user("u-aaa", "client-abc-001", now)
