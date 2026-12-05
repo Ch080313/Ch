@@ -312,6 +312,14 @@ async def main() -> int:
     check("详情页渲染运行表", "run-table" in detail and "最近采集" in detail)
     check("时间格式化兜底", "startedLabel || run.startedAt" in detail)
 
+    # 11) 来源页按等级折叠
+    listing = (ROOT / "apps/web/app/sources/page.tsx").read_text(encoding="utf-8")
+    check("来源页用 details 分组", "<details key={tier} className=\"source-group\"" in listing)
+    check("分组有默认展开规则", 'open={tier === "A" || group.some((s) => s.status !== "healthy")}' in listing)
+    check("分组头有计数", "source-group-count" in listing and "个正常更新" in listing)
+    check("分组闭合标签正确", "</details>" in listing and "<section key={tier} className=\"source-group\"" not in listing)
+    check("折叠样式存在", ".source-group-head" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
     print(f"\n通过 {OK} 项，失败 {BAD} 项")
     return 0 if BAD == 0 else 1
 

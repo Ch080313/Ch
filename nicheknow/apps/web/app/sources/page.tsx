@@ -78,8 +78,14 @@ export default async function SourcesPage() {
         const group = items.filter((source) => source.tier === tier);
         if (group.length === 0) return null;
         return (
-          <section key={tier} className="source-group">
-            <h2 className="block-title">{TIER_LABEL[tier]}</h2>
+          <details key={tier} className="source-group" open={tier === "A" || group.some((s) => s.status !== "healthy")}>
+            <summary className="source-group-head">
+              <span className="block-title">{TIER_LABEL[tier]}</span>
+              <span className="source-group-count">
+                {group.length} 个来源 ·{" "}
+                {group.filter((s) => s.status === "healthy").length} 个正常更新
+              </span>
+            </summary>
             <p className="block-hint">{TIER_HINT[tier]}</p>
             <ul className="source-list">
               {group.map((source) => (
@@ -110,7 +116,7 @@ export default async function SourcesPage() {
                 </li>
               ))}
             </ul>
-          </section>
+          </details>
         );
       })}
 

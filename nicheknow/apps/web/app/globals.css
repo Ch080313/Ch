@@ -2455,3 +2455,45 @@ mark.hl {
   font-size: 11px;
   opacity: 0.6;
 }
+
+.source-group {
+  border-top: 1px solid #e6eee9;
+  padding-top: 6px;
+}
+
+.source-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  padding: 6px 0;
+}
+
+.source-group-head::-webkit-details-marker {
+  display: none;
+}
+
+.source-group-head .block-title {
+  margin: 0;
+  font-size: 15px;
+  color: var(--green-900, #0b5d3b);
+}
+
+.source-group-head::after {
+  content: "＋";
+  order: 2;
+  font-size: 13px;
+  color: var(--ink-500, #5b6b62);
+}
+
+.source-group[open] .source-group-head::after {
+  content: "－";
+}
+
+.source-group-count {
+  flex: 1;
+  font-size: 12px;
+  color: var(--ink-500, #5b6b62);
+}
