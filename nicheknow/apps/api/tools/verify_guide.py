@@ -381,6 +381,8 @@ def main() -> int:
     check("我的页有指南收藏", '"guides"' in mine_page and "loadGuideFavorites" in mine_page)
     check("收藏记时间", "favoritedAt: new Date().toISOString()" in me_lib)
     check("收藏显示相对时间", "relativeTime(g.favoritedAt)" in mine_page)
+    check("指南收藏从服务端合并", "fetchGuideFavorites" in me_lib and "favorited_at" in me_lib)
+    check("我的页用状态渲染收藏", "guideFavs" in mine_page and "setGuideFavs" in mine_page)
 
 
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")

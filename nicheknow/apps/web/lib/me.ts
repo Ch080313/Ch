@@ -451,3 +451,42 @@ export async function syncGuideFavorite(slug: string, guide: GuideFavoriteView, 
   }
   void guide;
 }
+
+/**
+ * 从服务端拉工具指南收藏并与本地合并。
+ *
+ * 合并规则：服务端为准（它有真实时间戳），本地只保留“服务端还没有”的条目
+ * （刚点完、同步尚未成功）。返回 null 表示后端不可用，调用方继续用本地数据。
+ */
+export async function fetchGuideFavorites(): Promise<GuideFavoriteView[] | null> {
+  try {
+    const clientId = getClientId();
+    const res = await fetch(`${API_BASE}/v1/me/guide-favorites`, {
+      headers: { "X-Client-Id": clientId },
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const payload = (await res.json()) as { items?: Record<string, unknown>[] };
+    const rows = Array.isArray(payload.items) ? payload.items : [];
+    const server: GuideFavoriteView[] = rows
+      .map((row) => ({
+        slug: String(row.slug ?? ""),
+        title: String(row.title ?? ""),
+        dept: String(row.dept ?? ""),
+        duration: String(row.duration ?? ""),
+        favoritedAt: row.favorited_at ? String(row.favorited_at) : null,
+      }))
+      .filter((g) => g.slug && g.title);
+
+    const local = loadGuideFavorites();
+    const merged = [
+      ...server,
+      ...local.filter((item) => !server.some((s) => s.slug === item.slug)),
+    ].slice(0, MAX_GUIDE_FAVORITES);
+    writeLocal(GUIDE_FAV_KEY, merged);
+    return merged;
+  } catch {
+    return null;
+  }
+}

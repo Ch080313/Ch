@@ -1660,3 +1660,14 @@ nicheknow/apps/web/_*.py
 - 时间戳与更新同一个 localStorage 写入，失败就整条不写入，不会出现“收藏了但时间是空”的半状态。
 
 自检：`verify_guide` 加 2 项 → 181 项；全量 19/19。
+
+## 108. 指南收藏与后端对齐（第 104 步）
+
+之前指南收藏只在浏览器里：`toggleGuideFavorite` 会 `PUT` 后端，但**从不读回**。换台设备、清缓存后收藏就“消失”了，而后端明明有记录。
+
+- 新增 `fetchGuideFavorites()`：`GET /v1/me/guide-favorites`，把 `favorited_at` 映射成 `favoritedAt`。
+- 合并规则：**服务端为准**（它有真实时间戳），本地只保留服务端还没有的条目（刚点完、同步未成功的那条）；合并结果写回 localStorage，并截到 30 条。
+- 我的页改成 `useState` + 两次 `useEffect`：先渲染本地（不白屏），服务端返回后再替换；组件卸载置 `alive=false`，避免迟到响应覆盖。
+- 拉取失败（`!res.ok` 或超时）返回 `null`，页面继续用本地数据——演示模式不受影响。
+
+自检：`verify_guide` 加 2 项 → 183 项；全量 19/19。

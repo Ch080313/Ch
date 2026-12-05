@@ -8,6 +8,7 @@ import { relativeTime } from "@nicheknow/shared";
 import {
   downloadFeedIcs,
   loadAppeals,
+  fetchGuideFavorites,
   loadFavorites,
   loadGuideFavorites,
   loadNotifications,
@@ -45,6 +46,7 @@ const REASON_LABEL: Record<string, string> = {
 
 export default function MinePage() {
   const [tab, setTab] = useState<Tab>("favorites");
+  const [guideFavs, setGuideFavs] = useState<ReturnType<typeof loadGuideFavorites>>([]);
   const [favorites, setFavorites] = useState<FavoriteView[]>([]);
   const [subscriptions, setSubscriptions] = useState<SubscriptionView[]>([]);
   const [reports, setReports] = useState<ReportView[]>([]);
@@ -71,6 +73,17 @@ export default function MinePage() {
     setAppeals(appealRows);
     setReady(true);
   };
+
+  useEffect(() => {
+    setGuideFavs(loadGuideFavorites());
+    let alive = true;
+    void fetchGuideFavorites().then((rows) => {
+      if (alive && rows) setGuideFavs(rows);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     void refresh();
@@ -156,13 +169,13 @@ export default function MinePage() {
 
       {tab === "guides" && (
         <section>
-          {loadGuideFavorites().length === 0 ? (
+          {guideFavs.length === 0 ? (
             <p className="empty-sub">
               还没有收藏指南。去 <Link href="/guides">办事指南</Link> 挑一条，点「☆ 收藏这条」。
             </p>
           ) : (
             <ul className="sub-list">
-              {loadGuideFavorites().map((g) => (
+              {guideFavs.map((g) => (
                 <li key={g.slug} className="sub-row">
                   <Link href={`/guides/${g.slug}`} className="sub-title">
                     {g.title}
