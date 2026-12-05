@@ -351,6 +351,15 @@ def main() -> int:
         True,
     )
 
+    print("5.10) 订阅关键词高亮")
+    check("有高亮函数", "const highlightKeyword = (text: string" in mine_src, True)
+    check("空词原样返回", "if (!needle) return text;" in mine_src, True)
+    check("找不到原样返回", "if (idx < 0) return text;" in mine_src, True)
+    check("大小写不敏感", "lower.indexOf(needle.toLowerCase())" in mine_src, True)
+    check("订阅行使用高亮", "{highlightKeyword(sub.title, sub.keyword)}" in mine_src, True)
+    _css_kw = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/globals.css").read_text(encoding="utf-8")
+    check("高亮样式", ".kw-hit" in _css_kw, True)
+
     print("5.11) 收藏按校区筛")
     check("校区状态", 'const [favCampus, setFavCampus]' in mine_src, True)
     check("校区选项来自收藏", "favCampusOptions" in mine_src and ".filter(Boolean)" in mine_src, True)

@@ -2942,3 +2942,12 @@ mark.hl {
   background: var(--green-100, #e7f1ea);
   color: var(--green-900, #0b5d3b);
 }
+
+/* 订阅：关键词命中 */
+.kw-hit {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--gold-100, #fdf3dc);
+  color: #7a5a12;
+  box-shadow: inset 0 -1px 0 var(--gold-400, #e8b23a);
+}

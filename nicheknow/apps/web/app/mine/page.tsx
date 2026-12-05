@@ -138,6 +138,21 @@ export default function MinePage() {
   const subNeedle = subKeyword.trim().toLowerCase();
   const matchText = (needle: string, ...parts: (string | null | undefined)[]) =>
     !needle || parts.filter(Boolean).join(" ").toLowerCase().includes(needle);
+  const highlightKeyword = (text: string, kw: string | null | undefined) => {
+    const needle = (kw ?? "").trim();
+    if (!needle) return text;
+    const lower = text.toLowerCase();
+    const idx = lower.indexOf(needle.toLowerCase());
+    if (idx < 0) return text;
+    return (
+      <>
+        {text.slice(0, idx)}
+        <mark className="kw-hit">{text.slice(idx, idx + needle.length)}</mark>
+        {text.slice(idx + needle.length)}
+      </>
+    );
+  };
+
   const cancelAllSubscriptions = async () => {
     if (subscriptions.length === 0) return;
     const ok = window.confirm(`确定取消全部 ${subscriptions.length} 个订阅？`);
@@ -588,7 +603,7 @@ export default function MinePage() {
                     {group.items.map((sub) => (
                       <li key={sub.id} className="sub-row">
                         <div>
-                          <p className="sub-title">{sub.title}</p>
+                          <p className="sub-title">{highlightKeyword(sub.title, sub.keyword)}</p>
                           <p className="muted small">
                             {sub.frequency === "instant"
                               ? "即时"
