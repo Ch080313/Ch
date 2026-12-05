@@ -7,6 +7,7 @@ import { ItemCard } from "@/components/item-card";
 import { downloadText, exportFilename, favoritesToIcs, favoritesToMarkdown, icsFilename } from "@/lib/export";
 import { getGuides, type Guide } from "@/lib/guides";
 import { CATEGORIES, campusName, categoryBySlug, relativeTime } from "@nicheknow/shared";
+import { probeServer, type ServerState } from "@/lib/me";
 import {
   downloadFeedIcs,
   loadAppeals,
@@ -88,6 +89,16 @@ export default function MinePage() {
 
   useEffect(() => {
     let alive = true;
+    void probeServer().then((state) => {
+      if (alive) setServer(state);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
     void getGuides({ pageSize: 3 }).then((list) => {
       if (alive) setSuggestedGuides(list.items);
     });
@@ -120,6 +131,7 @@ export default function MinePage() {
   const [cancellingAll, setCancellingAll] = useState(false);
   // 收藏多起来以后靠肉眼找条目太慢，给一个本地过滤（不打接口）
   const [favKeyword, setFavKeyword] = useState("");
+  const [server, setServer] = useState<ServerState | null>(null);
   const [subKeyword, setSubKeyword] = useState("");
   const favNeedle = favKeyword.trim().toLowerCase();
   const subNeedle = subKeyword.trim().toLowerCase();
@@ -236,6 +248,11 @@ export default function MinePage() {
         <p className="muted">
           收藏、订阅与反馈都记在这台设备的浏览器里（匿名标识，不需要登录，也不采集设备指纹）。
         </p>
+        {server && (
+          <p className={server === "ok" ? "sync-pill sync-ok" : "sync-pill"}>
+            {server === "ok" ? "已连接服务端：收藏与订阅会同步" : "仅本机保存：后端未连接，数据只在这台设备"}
+          </p>
+        )}
       </header>
 
       <div className="tabs" role="tablist" aria-label="我的内容">

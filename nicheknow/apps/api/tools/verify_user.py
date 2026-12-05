@@ -351,6 +351,16 @@ def main() -> int:
         True,
     )
 
+    print("5.12) 我的页显示服务端状态")
+    lib_me = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/lib/me.ts").read_text(encoding="utf-8")
+    check("探测函数", "export async function probeServer" in lib_me, True)
+    check("探测只读", "/v1/me`" in lib_me and "method:" not in lib_me.split("probeServer")[1][:600], True)
+    check("我的页有状态", "const [server, setServer]" in mine_src, True)
+    check("挂载时探测", "probeServer().then" in mine_src, True)
+    check("两种文案", "已连接服务端" in mine_src and "仅本机保存" in mine_src, True)
+    _css = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/globals.css").read_text(encoding="utf-8")
+    check("状态样式", "sync-pill" in _css and ".sync-pill.sync-ok" in _css, True)
+
     print("5.13) 两个搜索框互不干扰")
     check("收藏关键字独立", 'const [favKeyword, setFavKeyword] = useState("")' in mine_src, True)
     check("订阅关键字独立", 'const [subKeyword, setSubKeyword] = useState("")' in mine_src, True)

@@ -542,3 +542,20 @@ export async function fetchGuideFavorites(): Promise<GuideFavoriteView[] | null>
     return null;
   }
 }
+
+export type ServerState = "ok" | "unreachable";
+
+/** 探测服务端可用性：只读，不改变任何本地数据。 */
+export async function probeServer(): Promise<ServerState> {
+  const base = API_BASE;
+  if (!base) return "unreachable";
+  try {
+    const res = await fetch(`${base}/v1/me`, {
+      headers: { "X-Client-Id": clientId() },
+      signal: AbortSignal.timeout(2500),
+    });
+    return res.ok ? "ok" : "unreachable";
+  } catch {
+    return "unreachable";
+  }
+}

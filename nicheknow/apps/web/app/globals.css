@@ -2925,3 +2925,20 @@ mark.hl {
   color: var(--ink-500, #5b6b62);
   font-variant-numeric: tabular-nums;
 }
+
+/* 我的：服务端连接状态 */
+.sync-pill {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 3px 10px;
+  border: 1px dashed var(--line, #d9e3dc);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink-500, #5b6b62);
+}
+.sync-pill.sync-ok {
+  border-style: solid;
+  border-color: var(--green-300, #a6d3b8);
+  background: var(--green-100, #e7f1ea);
+  color: var(--green-900, #0b5d3b);
+}
