@@ -15,7 +15,9 @@ from ..core.admin import AdminUser
 from ..db import appeal_repo
 from ..db import escalation_repo
 from ..db import health_repo
-from ..db import moderation_repo, searchlog_repo
+from ..db import moderation_repo
+from ..db import todo_repo
+from ..services import todos as todo_svc, searchlog_repo
 from ..db import run_repo
 from ..db.session import get_session
 from ..schemas import (
@@ -29,11 +31,16 @@ from ..schemas import (
     ResolveAppealResult,
     ResolveIn,
     ResolveResult,
+    ContentTodo,
+    ContentTodoList,
     SearchTermList,
     SourceHealth,
     SourceHealthList,
     SourceHealthStats,
     SourceToggleIn,
+    TodoCreateResult,
+    TodoIn,
+    TodoResolveIn,
 )
 from ..services import appeal as appeal_domain
 from ..services import escalation
@@ -70,6 +77,31 @@ async def get_report(report_id: str, _: AdminUser, session: SessionDep) -> Admin
         raise HTTPException(status_code=404, detail=f"反馈不存在：{report_id}")
     return report
 
+
+
+def _present_todo(row: dict) -> ContentTodo:
+    data = {k: row.get(k, "") for k in ("id", "term", "kind", "note", "status", "created_at", "resolved_at")}
+    data["hits"] = int(row.get("hits") or 0)
+    data["status_label"] = todo_svc.STATUS_LABEL.get(str(data["status"]), "")
+    return ContentTodo(**data)
+
+
+async def _load_todos(session, status):
+    rows = todo_repo.list_todos(None, status=status)
+    if session is None:
+        return rows
+    try:
+        from sqlalchemy import text
+
+        sql = todo_repo.LIST_SQL
+        params = {}
+        if status:
+            sql = sql.replace("ORDER BY", "WHERE status = :status ORDER BY")
+            params["status"] = status
+        result = await session.execute(text(sql), params)
+        return [dict(r._mapping) for r in result.fetchall()]
+    except Exception:
+        return rows
 
 @router.post("/reports/{report_id}/resolve", summary="处理反馈（下线 / 隐藏 / 驳回）", response_model=ResolveResult)
 async def resolve_report(
@@ -250,3 +282,39 @@ async def list_runs(session: Session, limit: int = Query(default=20, ge=1, le=10
     """最近几轮采集：什么时候跑的、抓到多少、入了几条、为什么失败。"""
     rows = await run_repo.list_runs_async(session, limit=limit)
     return {"items": rows, "total": len(rows), "stats": await run_repo.stats_async(session)}
+
+@router.get("/todos", response_model=TodoList)
+async def list_todos(
+    _: AdminUser,
+    session: SessionDep,
+    status: Annotated[Literal["open", "done", "ignored"] | None, Query()] = None,
+) -> TodoList:
+    todo_repo.seed_demo()
+    rows = await _load_todos(session, status)
+    items = [_present_todo(row) for row in rows]
+    return TodoList(items=items, total=len(items), counts=todo_svc.summarize(rows))
+
+
+@router.post("/todos", response_model=TodoCreateResult, status_code=201)
+async def create_todo(payload: TodoIn, _: AdminUser, session: SessionDep) -> TodoCreateResult:
+    problems = todo_svc.validate(payload.term, payload.note)
+    if problems:
+        raise HTTPException(status_code=422, detail="；".join(problems))
+    conn = await _sqlite_conn()
+    if conn is None:
+        row, created = todo_repo.create_todo(None, term=payload.term, note=payload.note, kind=payload.kind, hits=payload.hits)
+    else:
+        row, created = todo_repo.create_todo(conn, term=payload.term, note=payload.note, kind=payload.kind, hits=payload.hits)
+        conn.commit()
+    return TodoCreateResult(todo=_present_todo(row), created=created)
+
+
+@router.post("/todos/{todo_id}/resolve", response_model=ContentTodo)
+async def resolve_todo(todo_id: str, payload: TodoResolveIn, _: AdminUser, session: SessionDep) -> ContentTodo:
+    conn = await _sqlite_conn()
+    row = todo_repo.resolve(conn, todo_id, status=payload.status)
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"没有这条待办：{todo_id}")
+    if conn is not None:
+        conn.commit()
+    return _present_todo(row)

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   clearToken,
+  createTodo,
   fetchAppeals,
   fetchAudit,
   fetchReports,
@@ -11,14 +12,19 @@ import {
   fetchRuns,
   type AdminRunList,
   fetchStats,
+  fetchSearches,
+  fetchTodos,
   loadToken,
   resolveAppeal,
+  resolveTodo,
   runEscalation,
   resolveReport,
   saveToken,
   setSourceActive,
   type AdminAppeal,
   type AdminReport,
+  type ContentTodoList,
+  type SearchTermList,
   type AuditLog,
   type SourceHealth,
   type SourceHealthList,
@@ -84,6 +90,8 @@ export default function AdminPage() {
   const [escalationNote, setEscalationNote] = useState("");
   const [runs, setRuns] = useState<AdminRunList | null>(null);
   const [searches, setSearches] = useState<SearchTermList | null>(null);
+  const [todos, setTodos] = useState<ContentTodoList | null>(null);
+  const [todoNote, setTodoNote] = useState("");
 
   useEffect(() => {
     const saved = loadToken();
@@ -97,7 +105,7 @@ export default function AdminPage() {
     async (status: string) => {
       setError("");
       try {
-        const [list, s, a, pendingAppeals, sourceList, runList, termList] = await Promise.all([
+        const [list, s, a, pendingAppeals, sourceList, runList, termList, todoList] = await Promise.all([
           fetchReports(token, status),
           fetchStats(token),
           fetchAudit(token),
@@ -105,6 +113,7 @@ export default function AdminPage() {
           fetchSources(token),
           fetchRuns(token),
           fetchSearches(token),
+          fetchTodos(token),
         ]);
         setReports(list.items);
         setStats(s);
@@ -113,6 +122,7 @@ export default function AdminPage() {
         setSources(sourceList);
         setRuns(runList);
         setSearches(termList);
+        setTodos(todoList);
         setAuthed(true);
       } catch (err) {
         setAuthed(false);
@@ -156,6 +166,38 @@ export default function AdminPage() {
       setEscalationNote(err instanceof Error ? err.message : "扫描失败");
     } finally {
       setBusy("");
+    }
+  }
+
+
+  async function markTodo(term: string) {
+    try {
+      const result = await createTodo(token, term);
+      setError(result.created ? "" : "这个词已经在待办里了");
+      await reload(tab);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "创建待办失败");
+    }
+  }
+
+  async function addTodo(raw: string) {
+    const term = raw.trim();
+    if (!term) return;
+    try {
+      await createTodo(token, term, "手动添加");
+      setTodoNote("");
+      await reload(tab);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "创建待办失败");
+    }
+  }
+
+  async function settleTodo(id: string, status: "done" | "ignored") {
+    try {
+      await resolveTodo(token, id, status);
+      await reload(tab);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "处理待办失败");
     }
   }
 
@@ -330,6 +372,7 @@ export default function AdminPage() {
               <th>次数</th>
               <th>零结果</th>
               <th>最后搜索</th>
+              <th>待办</th>
             </tr>
           </thead>
           <tbody>
@@ -345,12 +388,82 @@ export default function AdminPage() {
                   )}
                 </td>
                 <td>{term.last_at}</td>
+                <td>
+                  {term.zero > 0 ? (
+                    <button className="btn-sm" type="button" onClick={() => markTodo(term.q)}>
+                      记为待补
+                    </button>
+                  ) : (
+                    "—"
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       ) : (
         <p className="admin-empty">还没有搜索记录。</p>
+      )}
+
+
+      <div className="admin-head-row">
+        <h2 className="admin-subtitle">
+        内容待办（待补 {todos?.counts?.open ?? 0} 条 · 已补齐 {todos?.counts?.done ?? 0} 条）
+        </h2>
+        <input
+          className="admin-input"
+          placeholder="手动加一条：想让人补的内容，如「校车时刻表」"
+          value={todoNote}
+          onChange={(e) => setTodoNote(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") void addTodo(todoNote);
+          }}
+        />
+      </div>
+      {todos && todos.items.length > 0 ? (
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>想补的内容</th>
+              <th>来源</th>
+              <th>状态</th>
+              <th>备注</th>
+              <th>创建</th>
+              <th>处理</th>
+            </tr>
+          </thead>
+          <tbody>
+            {todos.items.map((row) => (
+              <tr key={row.id}>
+                <td>{row.term}</td>
+                <td>{row.hits > 0 ? `${row.hits} 次搜索` : "手动"}</td>
+                <td>
+                  <span className={`sla-tag ${row.status === "open" ? "sla-warn" : "sla-escalated"}`}>
+                    {row.statusLabel || row.status}
+                  </span>
+                </td>
+                <td>{row.note || "—"}</td>
+                <td>{row.createdAt.slice(0, 16).replace("T", " ")}</td>
+                <td>
+                  {row.status === "open" ? (
+                    <span className="admin-actions">
+                      <button className="btn-sm" type="button" onClick={() => settleTodo(row.id, "done")}>
+                        已补齐
+                      </button>
+                      <button className="btn-sm btn-danger" type="button" onClick={() => settleTodo(row.id, "ignored")}>
+                        不做
+                      </button>
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="admin-empty">还没有待办。零结果词那行点「记为待补」即可。</p>
       )}
 
       <h2 className="admin-subtitle">申诉复核（待处理 {appeals.length} 条）</h2>

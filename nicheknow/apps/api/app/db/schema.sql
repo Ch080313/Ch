@@ -253,3 +253,16 @@ CREATE TABLE IF NOT EXISTS search_logs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_searches_created ON search_logs (created_at DESC);
+
+CREATE TABLE IF NOT EXISTS content_todos (
+    id TEXT PRIMARY KEY,
+    term TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'missing' CHECK (kind IN ('missing', 'thin')),
+    note TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'done', 'ignored')),
+    hits INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    resolved_at TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_todos_status ON content_todos (status, created_at DESC);

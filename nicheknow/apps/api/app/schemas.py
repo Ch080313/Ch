@@ -477,3 +477,37 @@ class SearchTermList(BaseModel):
     unique: int = 0
     terms: list[SearchTerm] = []
     generated_at: str = ""
+
+
+class ContentTodo(BaseModel):
+    id: str
+    term: str
+    kind: Literal["missing", "thin"] = "missing"
+    note: str = ""
+    status: Literal["open", "done", "ignored"] = "open"
+    hits: int = 0
+    created_at: str = ""
+    resolved_at: str = ""
+    status_label: str = ""
+
+
+class ContentTodoList(BaseModel):
+    items: list[ContentTodo] = []
+    total: int = 0
+    counts: dict[str, int] = {}
+
+
+class TodoIn(BaseModel):
+    term: str
+    note: str = ""
+    kind: Literal["missing", "thin"] = "missing"
+    hits: int = 0
+
+
+class TodoResolveIn(BaseModel):
+    status: Literal["done", "ignored"]
+
+
+class TodoCreateResult(BaseModel):
+    todo: ContentTodo
+    created: bool

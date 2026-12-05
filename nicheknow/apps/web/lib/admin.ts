@@ -229,3 +229,70 @@ export interface SearchTermList {
 export async function fetchSearches(token: string, days = 7): Promise<SearchTermList> {
   return call<SearchTermList>(`/admin/searches?days=${days}`, token);
 }
+
+
+export interface ContentTodo {
+  id: string;
+  term: string;
+  kind: "missing" | "thin";
+  note: string;
+  status: "open" | "done" | "ignored";
+  hits: number;
+  createdAt: string;
+  resolvedAt: string;
+  statusLabel: string;
+}
+
+export interface ContentTodoList {
+  items: ContentTodo[];
+  total: number;
+  counts: Record<string, number>;
+}
+
+export interface TodoCreateResult {
+  todo: ContentTodo;
+  created: boolean;
+}
+
+function todoOf(raw: Record<string, unknown>): ContentTodo {
+  return {
+    id: String(raw.id ?? ""),
+    term: String(raw.term ?? ""),
+    kind: raw.kind === "thin" ? "thin" : "missing",
+    note: String(raw.note ?? ""),
+    status: raw.status === "done" ? "done" : raw.status === "ignored" ? "ignored" : "open",
+    hits: Number(raw.hits ?? 0),
+    createdAt: String(raw.created_at ?? ""),
+    resolvedAt: String(raw.resolved_at ?? ""),
+    statusLabel: String(raw.status_label ?? ""),
+  };
+}
+
+export async function fetchTodos(token: string, status?: string): Promise<ContentTodoList> {
+  const qs = status ? `?status=${status}` : "";
+  const raw = await call<{ items?: Record<string, unknown>[]; total?: number; counts?: Record<string, number> }>(
+    `/admin/todos${qs}`,
+    token,
+  );
+  return {
+    items: (raw.items ?? []).map(todoOf),
+    total: Number(raw.total ?? 0),
+    counts: raw.counts ?? {},
+  };
+}
+
+export async function createTodo(token: string, term: string, note = ""): Promise<TodoCreateResult> {
+  const raw = await call<{ todo: Record<string, unknown>; created?: boolean }>("/admin/todos", token, {
+    method: "POST",
+    body: JSON.stringify({ term, note }),
+  });
+  return { todo: todoOf(raw.todo ?? {}), created: Boolean(raw.created) };
+}
+
+export async function resolveTodo(token: string, id: string, status: "done" | "ignored"): Promise<ContentTodo> {
+  const raw = await call<Record<string, unknown>>(`/admin/todos/${id}/resolve`, token, {
+    method: "POST",
+    body: JSON.stringify({ status }),
+  });
+  return todoOf(raw);
+}

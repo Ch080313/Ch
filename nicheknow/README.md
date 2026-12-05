@@ -1163,3 +1163,15 @@ upcoming count 5  还没开始的活动
 - 「按时间看全部」直接链到 `/search?sort=latest`，复用第 15 步的排序，不新开页面。
 
 自检：`verify_stats.py` → 80 项（新增 5 项：区块存在、排序方式、相对时间、shared 导出、样式）。
+
+## 64. 零结果词转内容待办（第 62 步）
+
+第 59 步能看见「哪些词搜了没结果」，但看见不等于处理。这步把它变成一条可跟进的事项。
+
+- 表 `content_todos`（第 16 张）：`term / kind(missing|thin) / note / status(open|done|ignored) / hits / created_at / resolved_at`；
+- `POST /v1/admin/todos` 从零结果词一键建单；**同词已有 open 记录就直接复用**（`is_duplicate`），不会因为狂点出现十几条一样的；
+- `POST /v1/admin/todos/{id}/resolve` 只能 `open → done|ignored`，`UPDATE ... WHERE status = 'open'` 保证并发下只有一次生效；
+- 后台「搜索词」表每行零结果词右侧多一个「记为待补」，下方「内容待办」表可标「已补齐 / 不做」，也可以自己手动加一条；
+- 演示模式在 `seed_demo()` 里放了一条「雅思」的样例，说明为什么有些词是**故意不做**的。
+
+自检：`verify_admin.py` → 75 项（新增 9 项：服务/schema/迁移/路由/前端/按钮/区块）。

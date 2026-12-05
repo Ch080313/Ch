@@ -207,6 +207,18 @@ def main() -> int:
     check("页面渲染搜索词", "搜索词（近" in (ROOT / "apps/web/app/admin/page.tsx").read_text(encoding="utf-8"))
     check("迁移 0011 存在", (ROOT / "apps/api/migrations/versions/0011_search_logs.py").exists())
 
+    check((ROOT / "apps/api/app/services/todos.py").exists(), "内容待办服务存在")
+    check("content_todos" in (ROOT / "apps/api/app/db/schema.sql").read_text(encoding="utf-8"), "schema 有 content_todos 表")
+    check((ROOT / "apps/api/migrations/versions/0012_todos.py").exists(), "迁移 0012 存在")
+    admin2 = (ROOT / "apps/api/app/routers/admin.py").read_text(encoding="utf-8")
+    check("todo_repo" in admin2, "后台路由接 todo_repo")
+    check('"/todos"' in admin2, "/todos 接口存在")
+    check("/todos/{todo_id}/resolve" in admin2, "待办处理接口存在")
+    check("fetchTodos" in (ROOT / "apps/web/lib/admin.ts").read_text(encoding="utf-8"), "前端有 fetchTodos")
+    admin_page = (ROOT / "apps/web/app/admin/page.tsx").read_text(encoding="utf-8")
+    check("记为待补" in admin_page, "后台有「记为待补」按钮")
+    check("内容待办" in admin_page, "后台有待办区块")
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")
