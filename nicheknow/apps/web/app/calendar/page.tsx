@@ -97,7 +97,11 @@ export default async function CalendarPage({
         </Link>
       </div>
 
-      <FeedButtons />
+      <FeedButtons
+        start={`${year}-${String(month).padStart(2, "0")}-01`}
+        end={`${year}-${String(month).padStart(2, "0")}-${String(daysInMonth).padStart(2, "0")}`}
+        label={`本月（${month} 月）`}
+      />
 
       <div className="cal">
         <div className="cal-head">
