@@ -78,7 +78,7 @@ def main() -> int:
     for name, insert_sql, rows_fn in seed_rows.SEED_PLAN:
         data = rows_fn()
         conn.executemany(insert_sql, data)
-        check(f"{name} 行数", len(data), {"categories": 12, "sources": 16, "items": 14,
+        check(f"{name} 行数", len(data), {"categories": 12, "sources": 17, "items": 14,
                                           "item_sources": 14, "events": 7,
                                           "guides": 10}[name])
 

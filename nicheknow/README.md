@@ -1221,3 +1221,15 @@ upcoming count 5  还没开始的活动
 - 导航加「更新」；`activeKeyOf` 同步，否则点进去首页还亮着。
 
 自检：`verify_search.py` → 179 项（新增 4 项：页面存在、时间排序、按天分组、导航入口）。
+
+## 69. 适配器扩到物理学院（第 67 步）
+
+再补一个结构不同的院系：物理学院 `physics.seu.edu.cn`。
+
+- 列表项 `li.news.n1.clearfix`，标题在 `span.news_title > a[title]`，日期在 `span.news_meta`（右侧、`YYYY-MM-DD`）；
+- 首页是「多栏目并排」：8 个 `news n1..n8` 栏目各 6 条，同一套 Spec 一次全抓，解析 **43 条、全部带日期、URL 无重复**；
+- 标题有 5 条被源站截断成「…」，交给 `collect()` 的详情页补全（与计算机学院同一套机制）。
+
+实测：`--source seu_physics --limit 2` → 入库 2 条（`research/notice`）；`verify_adapter` 76 项、`verify_db` 34 项、`verify_sources` 102 项；全量 19/19。
+
+化学（`chem.seu.edu.cn` 只回 2725 字节跳转壳）、交通（`transport.seu.edu.cn` DNS 失败）暂时接不了，已在来源页「还没接的来源」里注明。

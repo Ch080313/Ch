@@ -17,6 +17,7 @@ FIXTURE = API_DIR / "tests" / "fixtures" / "jwc_index.html"
 LIB_FIXTURE = API_DIR / "tests" / "fixtures" / "lib_index.html"
 RADIO_FIXTURE = API_DIR / "tests" / "fixtures" / "radio_index.html"
 CIVIL_FIXTURE = API_DIR / "tests" / "fixtures" / "civil_index.html"
+PHYSICS_FIXTURE = API_DIR / "tests" / "fixtures" / "physics_index.html"
 
 sys.path.insert(0, str(API_DIR))
 
@@ -110,8 +111,9 @@ def main() -> int:
     check(adapters.parse_date("", now=fixed) is None, "空日期返回 None")
 
     check(
-        set(adapters.sources()) == {"seu_jwc", "seu_lib", "seu_arch", "seu_radio", "seu_civil", "seu_cs"},
-        "登记表含六个来源",
+        set(adapters.sources())
+        == {"seu_jwc", "seu_lib", "seu_arch", "seu_radio", "seu_civil", "seu_cs", "seu_physics"},
+        "登记表含七个来源",
         str(sorted(adapters.sources())),
     )
     check(adapters.sources()["seu_lib"]["name"] == "东南大学图书馆", "来源中文名正确")
@@ -185,6 +187,25 @@ def main() -> int:
     check(any(r.title.endswith("...") for r in cs_rows), "计算机学院列表页确实有源站截断")
     adapter_src = (Path(__file__).resolve().parents[1] / "app/ingest/adapters.py").read_text(encoding="utf-8")
     check('title.endswith(("...", "…"))' in adapter_src, "截断标题会用详情页补全")
+
+    # 物理学院：span.news_title / span.news_meta
+    physics = adapters.parse_list(
+        PHYSICS_FIXTURE.read_text(encoding="utf-8"),
+        "https://physics.seu.edu.cn/",
+        adapters.SPECS["seu_physics"],
+    )
+    p_urls = [c.url for c in physics]
+    check(len(physics) >= 30, "物理学院解析出足够条目", f"实际 {len(physics)}")
+    check(len(p_urls) == len(set(p_urls)), "物理学院 URL 去重", f"{len(p_urls)} vs {len(set(p_urls))}")
+    check(all(c.published_at is not None for c in physics), "物理学院条目都带日期")
+    check(all(getattr(c.published_at, "year", 0) == 2026 for c in physics), "物理学院年份解析正确")
+    check(any("物理评论" in c.title for c in physics), "物理学院标题取到真实内容")
+    check(
+        all(u.split("/")[2].endswith("seu.edu.cn") or "mp.weixin.qq.com" in u for u in p_urls),
+        "物理学院主机限定",
+        str(sorted({u.split("/")[2] for u in p_urls})),
+    )
+    check(len([c for c in physics if c.title.endswith(("...", "…"))]) >= 1, "物理学院列表页有截断（由详情页补全）")
 
     print(f"通过 {len(PASSED)} 项")
     for label in FAILED:

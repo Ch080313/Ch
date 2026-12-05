@@ -42,6 +42,7 @@ SOURCES_RAW: list[dict[str, Any]] = [
     {"id": "seu_arch", "name": "东南大学建筑学院", "org_type": "department", "tier": "A", "platform": "website", "url": "https://arch.seu.edu.cn/", "sort_order": 13},
     {"id": "seu_radio", "name": "东南大学信息科学与工程学院", "org_type": "department", "tier": "A", "platform": "website", "url": "https://radio.seu.edu.cn/", "sort_order": 14},
     {"id": "seu_civil", "name": "东南大学土木工程学院", "org_type": "department", "tier": "A", "platform": "website", "url": "https://civil.seu.edu.cn/", "sort_order": 15},
+    {"id": "seu_physics", "name": "东南大学物理学院", "org_type": "department", "tier": "A", "platform": "website", "url": "https://physics.seu.edu.cn/", "sort_order": 16},
 ]
 
 ITEM_SOURCE: dict[str, str] = {

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>东南大学 化学化工学院</title>
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=1920">
+<link rel="stylesheet" href="/_upload/tpl/0a/5a/2650/template2650/style_index.css" type="text/css" />
+<link href="/_upload/tpl/0a/5a/2650/template2650/favicon.ico" type="image/x-icon" rel="shortcut icon" />
+</head>
+
+<body>
+    <section class="bg1">
+        <div class="title"><img src="/_upload/tpl/0a/5a/2650/template2650/index_source/b_logo.svg" alt=""></div>
+<div class="carousel">
+  <button class="btn prev" style="display: none;">‹</button>
+  <button class="btn next" style="display: none;">›</button>
+
+  <div class="wrap">
+    <div class="item active"><img src="/_upload/tpl/0a/5a/2650/template2650/index_source/index0.jpg"></div>
+    <div class="item before1"><img src="/_upload/tpl/0a/5a/2650/template2650/index_source/index2.jpg"></div>
+    <div class="item before2"><img src="/_upload/tpl/0a/5a/2650/template2650/index_source/index3.png"></div>
+    <div class="item after1"><img src="/_upload/tpl/0a/5a/2650/template2650/index_source/index4.jpg"></div>
+    <div class="item after2"><img src="/_upload/tpl/0a/5a/2650/template2650/index_source/index5.jpg"></div>
+  </div>
+
+  <div class="dots" style="display: none;"></div>
+
+
+</div>
+
+<div class="hrefbox"> 
+    <div class="boxc"><a href="https://chem.seu.edu.cn/main.htm">中文网</a></div>
+    <div class="boxc"><a href="https://chem.seu.edu.cn/chem_en/">ENGLISH</a></div>
+</div>
+<div class="bq">版权所有 © 东南大学化学化工学院&emsp;&emsp;通讯地址：江苏省南京市江宁区东南大学路2号化学化工学院&emsp;&emsp;办公地址：九龙湖校区化工楼&emsp;&emsp;邮编：211189</div>
+</section>
+<script>
+const items = document.querySelectorAll('.item')
+const prev = document.querySelector('.prev')
+const next = document.querySelector('.next')
+const dots = document.querySelector('.dots')
+const len = items.length
+let cur = 0
+
+// 初始化指示器
+for(let i=0;i<len;i++){
+  const d = document.createElement('div')
+  d.className = i===cur?'dot active':'dot'
+  d.onclick=()=>go(i)
+  dots.appendChild(d)
+}
+
+function go(index){
+  cur = (index+len)%len
+  // 清空所有 class
+  items.forEach(i=>i.className='item')
+  
+  // 重新分配层级位置
+  items[cur].classList.add('active')
+  items[(cur-1+len)%len].classList.add('before1')
+  items[(cur-2+len)%len].classList.add('before2')
+  items[(cur+1)%len].classList.add('after1')
+  items[(cur+2)%len].classList.add('after2')
+  
+  // 更新指示器
+  document.querySelectorAll('.dot').forEach((d,i)=>{
+    d.classList.toggle('active',i===cur)
+  })
+}
+
+prev.onclick=()=>go(cur-1)
+next.onclick=()=>go(cur+1)
+
+// 自动轮播
+ setInterval(()=>go(cur+1), 3500)
+</script>
+</body>
+</html>

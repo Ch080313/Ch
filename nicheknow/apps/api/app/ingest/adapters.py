@@ -109,6 +109,15 @@ SPECS: dict[str, Spec] = {
         date_class="news_time",
         date_tag="div",
     ),
+    "seu_physics": Spec(
+        source_id="seu_physics",
+        name="东南大学物理学院",
+        list_url="https://physics.seu.edu.cn/",
+        item_class="news",
+        title_class="news_title",
+        date_class="news_meta",
+        date_tag="span",
+    ),
     "seu_cs": Spec(
         source_id="seu_cs",
         name="东南大学计算机科学与工程学院",
