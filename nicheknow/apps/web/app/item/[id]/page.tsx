@@ -152,6 +152,9 @@ export default async function ItemPage({ params }: Props) {
               加入日历
             </a>
           )}
+          <Link className="btn btn-ghost" href={`/report?item=${encodeURIComponent(item.id)}&reason=wrong`}>
+            信息有误？
+          </Link>
           <Link className="btn btn-ghost" href={`/report?item=${encodeURIComponent(item.id)}`}>
             反馈
           </Link>

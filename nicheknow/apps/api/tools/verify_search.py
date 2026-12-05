@@ -405,6 +405,11 @@ def main() -> int:
     check("已结束返回空串", "if (diff <= 0) return \"\";" in shared)
     check("详情页显示倒计时", "countdown" in item_page and "distanceToStart(item.startsAt)" in item_page)
     check("倒计时样式", ".countdown" in (ROOT.parents[1] / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+    rf = (ROOT.parents[1] / "apps/web/components/report-form.tsx").read_text(encoding="utf-8")
+    rp = (ROOT.parents[1] / "apps/web/app/report/page.tsx").read_text(encoding="utf-8")
+    check("反馈表单可预选原因", "initialReason" in rf and "REASON_VALUES.includes" in rf)
+    check("反馈页传原因", "reason?: string" in rp and "initialReason={reason}" in rp)
+    check("详情页有纠错入口", "信息有误？" in item_page and "reason=wrong" in item_page)
 
     card_src = (ROOT.parents[1] / "apps/web/components/item-card.tsx").read_text(encoding="utf-8")
     check("shared 有 daysUntil", "export function daysUntil" in shared)

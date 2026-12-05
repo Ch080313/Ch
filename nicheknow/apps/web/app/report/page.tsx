@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 export default async function ReportPage({
   searchParams,
 }: {
-  searchParams: Promise<{ item?: string }>;
+  searchParams: Promise<{ item?: string; reason?: string }>;
 }) {
-  const { item: itemId } = await searchParams;
+  const { item: itemId, reason } = await searchParams;
   const item = itemId ? await getItem(itemId) : null;
 
   return (
@@ -34,7 +34,7 @@ export default async function ReportPage({
       </header>
 
       {item ? (
-        <ReportForm itemId={item.id} itemTitle={item.title} />
+        <ReportForm itemId={item.id} itemTitle={item.title} initialReason={reason} />
       ) : (
         <div className="empty-state">
           <p>没有指定要反馈的信息。</p>

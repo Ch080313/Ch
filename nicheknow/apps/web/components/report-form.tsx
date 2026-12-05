@@ -17,10 +17,15 @@ const REASONS = [
 interface Props {
   itemId: string;
   itemTitle: string;
+  initialReason?: string;
 }
 
-export function ReportForm({ itemId, itemTitle }: Props) {
-  const [reason, setReason] = useState<string>("wrong");
+const REASON_VALUES: readonly string[] = REASONS.map((r) => r.value);
+
+export function ReportForm({ itemId, itemTitle, initialReason }: Props) {
+  const [reason, setReason] = useState<string>(() =>
+    initialReason && REASON_VALUES.includes(initialReason) ? initialReason : "wrong",
+  );
   const [detail, setDetail] = useState("");
   const [contact, setContact] = useState("");
   const [submitting, setSubmitting] = useState(false);
