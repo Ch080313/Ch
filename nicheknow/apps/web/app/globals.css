@@ -2728,3 +2728,10 @@ mark.hl {
   color: var(--gold-600, #b07d12);
   font-weight: 600;
 }
+
+/* 卡片：一周内的活动 */
+.badge-soon {
+  color: var(--gold-700, #8a6410);
+  background: var(--gold-100, #fdf3dc);
+  border: 1px solid var(--gold-300, #f0d089);
+}

@@ -406,6 +406,14 @@ def main() -> int:
     check("详情页显示倒计时", "countdown" in item_page and "distanceToStart(item.startsAt)" in item_page)
     check("倒计时样式", ".countdown" in (ROOT.parents[1] / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
+    card_src = (ROOT.parents[1] / "apps/web/components/item-card.tsx").read_text(encoding="utf-8")
+    check("shared 有 daysUntil", "export function daysUntil" in shared)
+    check("卡片用 daysUntil", "daysUntil(item.startsAt)" in card_src)
+    check("只在七天内提示", "days <= 7" in card_src)
+    check("已结束不提示", "ended ? null" in card_src)
+    check("提示文案有今天", "就在今天" in card_src)
+    check("一周内样式", ".badge-soon" in (ROOT.parents[1] / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:

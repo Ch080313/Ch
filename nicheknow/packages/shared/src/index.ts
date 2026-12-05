@@ -217,3 +217,14 @@ export function distanceToStart(value: string | null | undefined, now: Date = ne
   if (hours >= 1) return `${hours} 小时后`;
   return "马上开始";
 }
+
+/** 距开始还有几天（向上取整，今天的活动返回 0）；无时间或已结束返回 null。 */
+export function daysUntil(value: string | null | undefined, now: Date = new Date()): number | null {
+  if (!value) return null;
+  const iso = /(Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}+08:00`;
+  const start = new Date(iso);
+  if (Number.isNaN(start.getTime())) return null;
+  const diff = start.getTime() - now.getTime();
+  if (diff <= 0) return null;
+  return Math.ceil(diff / 86_400_000) - 1 < 0 ? 0 : Math.floor(diff / 86_400_000);
+}
