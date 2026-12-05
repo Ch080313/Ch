@@ -12,6 +12,7 @@ import {
   flushGuideFavorites,
   loadFavorites,
   loadGuideFavorites,
+  guideFavoriteLimit,
   pendingGuideFavorites,
   loadNotifications,
   loadSubscriptions,
@@ -173,6 +174,9 @@ export default function MinePage() {
 
       {tab === "guides" && (
         <section>
+          <p className="page-sub">
+            最多收藏 {guideFavoriteLimit()} 条，超出时自动丢最旧的一条。
+          </p>
           {pending > 0 ? (
             <p className="sync-hint">
               {pending} 条收藏还没同步到服务端，

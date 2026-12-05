@@ -1681,3 +1681,14 @@ nicheknow/apps/web/_*.py
 - 提示条只在 `pending > 0` 时渲染，成功同步后自动消失。
 
 自检：`verify_guide` 加 3 项 → 186 项；全量 19/19。
+
+## 110. 收藏上限由配置决定（第 106 步）
+
+上一轮把 30 写死在三个地方（后端常量、前端常量、预览页 slice）。真要调成 20 或 50，得改三处，漏一处就出现「本机 50 条、服务端 30 条」。
+
+- 新增 `settings.guide_favorite_limit: int = 30`（环境变量 `GUIDE_FAVORITE_LIMIT` 可覆盖）。
+- `user_repo` 读配置算出 `MAX_GUIDE_FAVORITES`；**离线自检环境没有 pydantic-settings 时 `except` 回落 30**，不让自检因为缺依赖而失败。
+- `GET /v1/me/guide-favorites` 返回 `limit` 字段；前端拉到后写入 `serverLimit`，「我的」页显示「最多收藏 N 条」，不再假设是 30。
+- 预览页仍是本地静态演示，保持 30 不变。
+
+自检：`verify_guide` 加 3 项 → 189 项；全量 19/19。

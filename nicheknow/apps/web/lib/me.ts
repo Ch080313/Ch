@@ -412,6 +412,13 @@ const PENDING_KEY = "nk:guide-fav-pending";
 /** 与后端 MAX_GUIDE_FAVORITES 保持一致：超出时丢最旧的一条。 */
 export const MAX_GUIDE_FAVORITES = 30;
 
+// 服务端可能配置了别的上限（settings.guide_favorite_limit），拉到后以它为准
+let serverLimit = MAX_GUIDE_FAVORITES;
+
+export function guideFavoriteLimit(): number {
+  return serverLimit;
+}
+
 export interface GuideFavoriteView {
   slug: string;
   title: string;
@@ -501,7 +508,8 @@ export async function fetchGuideFavorites(): Promise<GuideFavoriteView[] | null>
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) return null;
-    const payload = (await res.json()) as { items?: Record<string, unknown>[] };
+    const payload = (await res.json()) as { items?: Record<string, unknown>[]; limit?: number };
+    if (typeof payload.limit === "number" && payload.limit > 0) serverLimit = payload.limit;
     const rows = Array.isArray(payload.items) ? payload.items : [];
     const server: GuideFavoriteView[] = rows
       .map((row) => ({

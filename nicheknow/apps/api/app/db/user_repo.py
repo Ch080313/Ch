@@ -298,7 +298,14 @@ async def summary(session: AsyncSession | None, client_id: str) -> dict[str, Any
 
 # ---- 指南收藏（数据库或内存回落） ----
 
-MAX_GUIDE_FAVORITES = 30
+try:  # 离线自检环境没有 pydantic-settings，配置读不到就退回默认值
+    from ..core.config import settings as _settings
+
+    _GUIDE_LIMIT = int(getattr(_settings, "guide_favorite_limit", 30) or 30)
+except Exception:  # noqa: BLE001
+    _GUIDE_LIMIT = 30
+
+MAX_GUIDE_FAVORITES = max(1, _GUIDE_LIMIT)
 
 _MEM_GUIDE_FAVS: dict[str, list[str]] = {}
 

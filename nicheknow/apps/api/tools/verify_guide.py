@@ -386,6 +386,9 @@ def main() -> int:
     check("收藏待同步键", 'PENDING_KEY = "nk:guide-fav-pending"' in me_lib)
     check("收藏重试函数", "export async function flushGuideFavorites" in me_lib)
     check("我的页提示待同步", "pendingGuideFavorites" in mine_page and "sync-hint" in mine_page)
+    check("上限由配置驱动", "guide_favorite_limit" in (ROOT / "apps/api/app/core/config.py").read_text(encoding="utf-8"))
+    check("接口返回上限", "user_repo.MAX_GUIDE_FAVORITES" in (ROOT / "apps/api/app/routers/me.py").read_text(encoding="utf-8"))
+    check("前端采用服务端上限", "guideFavoriteLimit" in me_lib and "guideFavoriteLimit" in mine_page)
 
 
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")

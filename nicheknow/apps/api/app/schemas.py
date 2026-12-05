@@ -549,6 +549,7 @@ class GuideFavorite(BaseModel):
 class GuideFavoriteList(BaseModel):
     items: list[GuideFavorite] = []
     total: int = 0
+    limit: int = 30
 
 
 class GuideFavoriteState(BaseModel):

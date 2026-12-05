@@ -223,7 +223,9 @@ async def list_my_appeals(
 @router.get("/guide-favorites", response_model=GuideFavoriteList, summary="我收藏的办事指南")
 async def list_guide_favorites(client_id: ClientId, session: Session) -> GuideFavoriteList:
     rows = await user_repo.guide_favorites(session, client_id)
-    return GuideFavoriteList.model_validate({"items": rows, "total": len(rows)})
+    return GuideFavoriteList.model_validate(
+        {"items": rows, "total": len(rows), "limit": user_repo.MAX_GUIDE_FAVORITES}
+    )
 
 
 @router.put("/guide-favorites/{slug}", response_model=GuideFavoriteState, summary="收藏指南（幂等）")
