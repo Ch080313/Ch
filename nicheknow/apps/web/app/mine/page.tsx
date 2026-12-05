@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 
 import { ItemCard } from "@/components/item-card";
+import { downloadText, exportFilename, favoritesToMarkdown } from "@/lib/export";
 import { relativeTime } from "@nicheknow/shared";
 import {
   downloadFeedIcs,
@@ -282,9 +283,23 @@ export default function MinePage() {
       )}
 
       {tab === "favorites" && (
-        <p className="page-sub">
-          条目收藏最多 100 条（超出时丢最旧的一条）；办事指南另算，见「收藏的指南」。
-        </p>
+        <div className="mine-head">
+          <p className="page-sub">
+            条目收藏最多 100 条（超出时丢最旧的一条）；办事指南另算，见「收藏的指南」。
+          </p>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() =>
+              downloadText(
+                exportFilename("nicheknow-favorites"),
+                favoritesToMarkdown(favorites, guideFavorites, new Date()),
+              )
+            }
+          >
+            导出清单（.md）
+          </button>
+        </div>
         <section aria-label="我的收藏">
           {favorites.length === 0 ? (
             <div className="empty-state">

@@ -2882,3 +2882,6 @@ mark.hl {
 .fav-groups { display: grid; gap: 22px; }
 .fav-group-head { display: flex; align-items: baseline; gap: 8px; font-size: 15px; color: var(--green-900, #0B5D3B); margin: 0 0 8px; }
 .fav-group-count { font-size: 12px; font-weight: 400; color: #6b7a72; }
+
+.mine-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.mine-head .page-sub { margin: 0; }

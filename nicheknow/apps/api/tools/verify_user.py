@@ -265,6 +265,16 @@ def main() -> int:
     check("分组按条数排序", "b.items.length - a.items.length" in web_mine, True)
     check("分组样式", ".fav-group-head" in css_src, True)
 
+    print("5.6) 收藏导出 Markdown")
+    exp_src = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/lib/export.ts").read_text(
+        encoding="utf-8"
+    )
+    check("有导出函数", "favoritesToMarkdown" in exp_src and "downloadText" in exp_src, True)
+    check("导出按分类分组", "groups.set(slug, group)" in exp_src and "categoryBySlug" in exp_src, True)
+    check("导出带站点链接", "https://nicheknow.cn/item/" in exp_src, True)
+    check("导出文件名带日期", "exportFilename" in exp_src and "padStart(2, \"0\")" in exp_src, True)
+    check("我的页有导出按钮", "导出清单（.md）" in web_mine, True)
+
     print("6) 演示模式：内存回落行为与数据库一致")
     user_memory.reset()
     user_memory.ensure_user("u-aaa", "client-abc-001", now)
