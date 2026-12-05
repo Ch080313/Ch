@@ -233,3 +233,19 @@ WHERE user_id = :user_id
 
 def trim_guide_favorites(user_id: str, *, keep: int) -> tuple[str, dict[str, Any]]:
     return _stmt(TRIM_GUIDE_FAVORITES, user_id=user_id, keep=keep)
+
+
+TRIM_FAVORITES = """
+DELETE FROM favorites
+WHERE user_id = :user_id
+  AND item_id NOT IN (
+      SELECT item_id FROM favorites
+      WHERE user_id = :user_id
+      ORDER BY created_at DESC
+      LIMIT :keep
+  )
+"""
+
+
+def trim_favorites(user_id: str, *, keep: int) -> tuple[str, dict[str, Any]]:
+    return _stmt(TRIM_FAVORITES, user_id=user_id, keep=keep)

@@ -1692,3 +1692,16 @@ nicheknow/apps/web/_*.py
 - 预览页仍是本地静态演示，保持 30 不变。
 
 自检：`verify_guide` 加 3 项 → 189 项；全量 19/19。
+
+
+## 111. 条目收藏也有上限（第 107 步）
+
+条目收藏原本没有上限：一直点下去，localStorage 和 `favorites` 表都会长。现在与指南收藏同一套规则，只是数字不同（条目 100 条、指南 30 条）。
+
+- 配置：`app/core/config.py` 的 `item_favorite_limit: int = 100`，环境变量 `ITEM_FAVORITE_LIMIT` 可覆盖；离线自检没有配置模块，`user_repo` 用 `try/except` 回落到 100。
+- 写库：`user_sql.TRIM_FAVORITES` 在插入后执行，保留 `created_at DESC` 前 N 条（`NOT IN (SELECT ... LIMIT :keep)`，一条 SQL 完成，不需要先把 id 全读出来）。
+- 内存：`user_memory.set_favorite(..., limit=...)` 插入到列表头并 `del bucket[limit:]`，与数据库同语义（新的在前、丢最旧）。
+- 接口：`GET /v1/me/favorites` 多返回 `limit`，前端不必写死。
+- 页面：「我的 · 收藏」顶部写明「条目收藏最多 100 条（超出时丢最旧的一条）；办事指南另算」。
+
+自检：`verify_user.py` 52 项（真插 105 条、裁剪后 100 条、`cap-000` 被丢；另加 6 条接线断言）。

@@ -48,7 +48,9 @@ async def me(client_id: ClientId, session: Session) -> dict[str, object]:
 @router.get("/favorites", response_model=FavoriteList, summary="我的收藏")
 async def list_favorites(client_id: ClientId, session: Session) -> FavoriteList:
     rows = await user_repo.list_favorites(session, client_id)
-    return FavoriteList.model_validate({"items": rows, "total": len(rows)})
+    return FavoriteList.model_validate(
+        {"items": rows, "total": len(rows), "limit": user_repo.ITEM_FAVORITES_LIMIT}
+    )
 
 
 @router.put("/favorites/{item_id}", response_model=FavoriteState, summary="收藏（幂等）")

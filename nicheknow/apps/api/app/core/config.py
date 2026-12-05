@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     database_url: str = ""
     # 一个人最多收藏多少条办事指南；超出时丢最旧的一条
     guide_favorite_limit: int = 30
+    # 条目收藏上限；超出时丢最旧的一条
+    item_favorite_limit: int = 100
     # 管理后台口令：留空 = 后台整体关闭（所有 /v1/admin/* 返回 503），避免演示环境裸奔
     admin_token: str = ""
 

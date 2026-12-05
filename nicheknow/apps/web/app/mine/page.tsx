@@ -265,6 +265,9 @@ export default function MinePage() {
       )}
 
       {tab === "favorites" && (
+        <p className="page-sub">
+          条目收藏最多 100 条（超出时丢最旧的一条）；办事指南另算，见「收藏的指南」。
+        </p>
         <section aria-label="我的收藏">
           {favorites.length === 0 ? (
             <div className="empty-state">

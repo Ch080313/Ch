@@ -51,7 +51,9 @@ def one(conn: sqlite3.Connection, statement: tuple[str, dict[str, object]]) -> o
 def build_db() -> sqlite3.Connection:
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
+    conn.commit()
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.commit()
     statements = [
         chunk.strip()
         for chunk in "\n".join(
@@ -217,6 +219,23 @@ def main() -> int:
     check("上限留最新一条", any(r["slug"] == "cap-30" for r in kept), True)
     conn.execute("DELETE FROM guide_favorites WHERE user_id = :user_id", {"user_id": user_id})
 
+    # 条目收藏上限（与指南同一套规则）；临时关掉外键，只验证裁剪规则
+    conn.commit()
+    conn.execute("PRAGMA foreign_keys = OFF")
+    conn.commit()
+    for n in range(105):
+        conn.execute(*usql.add_favorite(user_id, f"cap-{n:03d}", f"2026-12-01T09:{n % 60:02d}:00+08:00"))
+    conn.execute(*usql.trim_favorites(user_id, keep=100))
+    left = one(conn, ("SELECT COUNT(*) FROM favorites WHERE user_id = :user_id", {"user_id": user_id}))
+    check("条目收藏上限 100", left, 100)
+    check(
+        "条目上限丢最旧",
+        one(conn, ("SELECT COUNT(*) FROM favorites WHERE user_id = :user_id AND item_id = 'cap-000'", {"user_id": user_id})),
+        0,
+    )
+    conn.execute("DELETE FROM favorites WHERE user_id = :user_id", {"user_id": user_id})
+    conn.execute("PRAGMA foreign_keys = ON")
+
     conn.execute(*usql.remove_guide_favorite(user_id, "dorm-repair"))
     check("取消后指南收藏为空", len(rows(conn, usql.list_guide_favorites(user_id))), 0)
     check(
@@ -224,6 +243,20 @@ def main() -> int:
         conn.execute(*usql.remove_guide_favorite(user_id, "dorm-repair")).rowcount,
         0,
     )
+
+    print("5.5) 条目收藏上限的工程接线")
+    repo_src = pathlib.Path("app/db/user_repo.py").read_text(encoding="utf-8")
+    cfg_src = pathlib.Path("app/core/config.py").read_text(encoding="utf-8")
+    me_src = pathlib.Path("app/routers/me.py").read_text(encoding="utf-8")
+    schemas_src = pathlib.Path("app/schemas.py").read_text(encoding="utf-8")
+    web_src = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/mine/page.tsx").read_text(encoding="utf-8")
+    check("有条目收藏上限常量", "ITEM_FAVORITES_LIMIT" in repo_src, True)
+    check("上限写入配置", "item_favorite_limit" in cfg_src, True)
+    check("写库时裁剪", "trim_favorites" in repo_src and "TRIM_FAVORITES" in
+          pathlib.Path("app/db/user_sql.py").read_text(encoding="utf-8"), True)
+    check("接口返回上限", '"limit": user_repo.ITEM_FAVORITES_LIMIT' in me_src, True)
+    check("收藏列表带上限字段", "limit: int = 100" in schemas_src, True)
+    check("我的页说明上限", "条目收藏最多 100 条" in web_src, True)
 
     print("6) 演示模式：内存回落行为与数据库一致")
     user_memory.reset()

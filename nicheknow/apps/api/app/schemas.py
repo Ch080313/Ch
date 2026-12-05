@@ -119,6 +119,7 @@ class FavoriteEntry(BaseModel):
 class FavoriteList(BaseModel):
     items: list[FavoriteEntry] = []
     total: int = 0
+    limit: int = 100
 
 
 class FavoriteState(BaseModel):

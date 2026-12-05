@@ -46,11 +46,12 @@ def favorite_ids(user_id: str) -> list[str]:
         return list(_FAVORITES.get(user_id, []))
 
 
-def set_favorite(user_id: str, item_id: str, on: bool) -> None:
+def set_favorite(user_id: str, item_id: str, on: bool, *, limit: int = 100) -> None:
     with _LOCK:
         bucket = _FAVORITES.setdefault(user_id, [])
         if on and item_id not in bucket:
-            bucket.append(item_id)
+            bucket.insert(0, item_id)
+            del bucket[max(1, limit):]
         elif not on and item_id in bucket:
             bucket.remove(item_id)
 

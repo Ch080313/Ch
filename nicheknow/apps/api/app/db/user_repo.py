@@ -63,6 +63,9 @@ async def ensure_user(session: AsyncSession | None, client_id: str) -> str:
         query, params = usql.upsert_user(user_id, client_id, now_iso())
         try:
             await session.execute(text(query), params)
+            if on:
+                trim_query, trim_params = usql.trim_favorites(user_id, keep=ITEM_FAVORITES_LIMIT)
+                await session.execute(text(trim_query), trim_params)
             await session.commit()
         except Exception as exc:  # noqa: BLE001 - 演示模式不阻塞
             logger.warning("访客用户落库失败，使用内存身份：%s", exc)
@@ -93,7 +96,7 @@ async def set_favorite(session: AsyncSession | None, client_id: str, item_id: st
     if await _item_or_none(session, item_id) is None:
         raise LookupError(item_id)
     user_id = client_user_id(client_id)
-    user_memory.set_favorite(user_id, item_id, on)
+    user_memory.set_favorite(user_id, item_id, on, limit=ITEM_FAVORITES_LIMIT)
     if session is not None:
         query, params = (
             usql.add_favorite(user_id, item_id, now_iso())
@@ -306,6 +309,11 @@ except Exception:  # noqa: BLE001
     _GUIDE_LIMIT = 30
 
 MAX_GUIDE_FAVORITES = max(1, _GUIDE_LIMIT)
+
+try:  # 同上：离线环境没有配置模块
+    ITEM_FAVORITES_LIMIT = max(1, int(getattr(_settings, "item_favorite_limit", 100) or 100))
+except Exception:  # noqa: BLE001
+    ITEM_FAVORITES_LIMIT = 100
 
 _MEM_GUIDE_FAVS: dict[str, list[str]] = {}
 
