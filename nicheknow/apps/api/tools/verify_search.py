@@ -353,6 +353,10 @@ def main() -> int:
     check("预览有 isPastItem", "isPastItem" in (ROOT.parents[1] / "preview/index.html").read_text(encoding="utf-8"))
     check("结束角标样式", ".badge-ended" in css_src)
 
+    check("预览多词全中", "terms.every((w) => textOf(i).includes(w))" in (ROOT.parents[1] / "preview/index.html").read_text(encoding="utf-8"))
+    check("预览多词退回沾一个", "terms.some((w) => textOf(i).includes(w))" in (ROOT.parents[1] / "preview/index.html").read_text(encoding="utf-8"))
+    check("引擎有覆盖度函数", "_coverage(self.items[i], terms)" in (ROOT / "app/search/engine.py").read_text(encoding="utf-8"))
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:

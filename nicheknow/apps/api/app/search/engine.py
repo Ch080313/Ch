@@ -16,6 +16,7 @@ import difflib
 import math
 import time
 from collections import defaultdict
+from dataclasses import replace
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
@@ -238,6 +239,13 @@ class SearchEngine:
         filtered = self._apply_filters(
             candidates, category=u.category, campus=u.campus, need_signup=u.need_signup
         )
+        if not filtered and u.need_signup is not None and len([w for w in split_terms(query) if w]) >= 2:
+            # 「报名」这类词更像“想要什么”，不该把没标报名的活动全毙掉：先松掉报名条件再试
+            relaxed = self._apply_filters(candidates, category=u.category, campus=u.campus, need_signup=None)
+            if relaxed:
+                filtered = relaxed
+                u = replace(u, need_signup=None)
+
         if not filtered and filters_on:
             # 纯意图查询（“报名”“牌区”）：词面命中被条件过滤光了，就退化为带条件的浏览
             pool = [
@@ -260,6 +268,15 @@ class SearchEngine:
                 suggestion=self.suggest(query),
             )
 
+        # 多词查询：先看有多少条能“全中”，能全中就只给全中的（“讲座 九龙湖”不该混进全校讲座）
+        terms = [w for w in split_terms(query) if w.strip()]
+        coverage: dict[int, int] = {}
+        if len(terms) >= 2:
+            coverage = {i: _coverage(self.items[i], terms) for i in filtered}
+            best = max(coverage.values(), default=0)
+            if best == len(terms):
+                filtered = [i for i in filtered if coverage.get(i, 0) == len(terms)]
+
         top = max((fused.get(i, 0.0) for i in filtered), default=0.0) or 1.0
         now = datetime.now(timezone.utc)
 
@@ -273,6 +290,15 @@ class SearchEngine:
                 + W_AUTH * _authority(self.items[idx])
                 + W_COMPLETE * _completeness(self.items[idx])
             )
+            if coverage:
+                # 全中相同的候选之间，命中词更多的排前面（“九龙湖 讲座 报名”三层都沾的优先）
+                rel = min(1.0, rel + 0.04 * coverage.get(idx, 0))
+                score = (
+                    W_REL * rel
+                    + W_FRESH * _freshness(self.items[idx], now)
+                    + W_AUTH * _authority(self.items[idx])
+                    + W_COMPLETE * _completeness(self.items[idx])
+                )
             ranked.append((score, idx))
         ranked.sort(key=lambda pair: (pair[0], _recency_key(self.items[pair[1]])), reverse=True)
         ranked = self._reorder(ranked, sort)
@@ -452,6 +478,22 @@ def _doc_of(item: Item) -> dict[str, str]:
 def _blob(doc: dict[str, str]) -> str:
     """语义向量的输入：标题与摘要最相关，重复一次等于加权。"""
     return " ".join([doc["title"], doc["title"], doc["tags"], doc["category"], doc["organizer"], doc["summary"]])
+
+
+def _coverage(item, terms: list[str]) -> int:
+    """这条内容命中了几个查询词（标题/摘要/标签/地点/主办/分类/来源）。"""
+    hay = " ".join(
+        [
+            str(getattr(item, "title", "") or ""),
+            str(getattr(item, "summary", "") or ""),
+            " ".join(getattr(item, "tags", []) or []),
+            str(getattr(item, "venue", "") or ""),
+            str(getattr(item, "organizer", "") or ""),
+            str(getattr(item, "category_name", "") or ""),
+            str(getattr(item, "source_name", "") or ""),
+        ]
+    ).lower()
+    return sum(1 for term in terms if term.lower() in hay)
 
 
 def _saturate(score: float) -> float:

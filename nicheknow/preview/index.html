@@ -526,10 +526,15 @@
         if (catFilter) rows = rows.filter((i) => i.cat === catFilter);
       if (dayFilter) rows = rows.filter((i) => sameDay(itemMoment(i), dayFilter));
         if (q) {
-          const n = q.toLowerCase();
-          rows = rows.filter((i) =>
-            `${i.title} ${i.summary} ${i.org} ${i.venue}`.toLowerCase().includes(n),
-          );
+          const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+          const textOf = (i) => `${i.title} ${i.summary} ${i.org} ${i.venue} ${i.campusName || ""}`.toLowerCase();
+          if (terms.length > 1) {
+            // 多词：先要求全中（“讲座 九龙湖”不该混进全校讲座），一条都不全中就退回“沾一个”
+            const all = rows.filter((i) => terms.every((w) => textOf(i).includes(w)));
+            rows = all.length ? all : rows.filter((i) => terms.some((w) => textOf(i).includes(w)));
+          } else {
+            rows = rows.filter((i) => textOf(i).includes(terms[0]));
+          }
         }
         document.getElementById("list-title").textContent = q
           ? `“${q}” 的演示结果`
