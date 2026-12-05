@@ -258,6 +258,13 @@ def main() -> int:
     check("收藏列表带上限字段", "limit: int = 100" in schemas_src, True)
     check("我的页说明上限", "条目收藏最多 100 条" in web_src, True)
 
+    web_mine = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/mine/page.tsx").read_text(encoding="utf-8")
+    css_src = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/globals.css").read_text(encoding="utf-8")
+    check("收藏按分类分组", "favoriteGroups" in web_mine and "fav-group" in web_mine, True)
+    check("分组带中文分类名", "categoryBySlug(slug)?.name" in web_mine, True)
+    check("分组按条数排序", "b.items.length - a.items.length" in web_mine, True)
+    check("分组样式", ".fav-group-head" in css_src, True)
+
     print("6) 演示模式：内存回落行为与数据库一致")
     user_memory.reset()
     user_memory.ensure_user("u-aaa", "client-abc-001", now)

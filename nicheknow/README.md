@@ -1705,3 +1705,15 @@ nicheknow/apps/web/_*.py
 - 页面：「我的 · 收藏」顶部写明「条目收藏最多 100 条（超出时丢最旧的一条）；办事指南另算」。
 
 自检：`verify_user.py` 52 项（真插 105 条、裁剪后 100 条、`cap-000` 被丢；另加 6 条接线断言）。
+
+
+## 112. 「我的收藏」按分类分组（第 108 步）
+
+收藏多了以后，平铺的列表只剩「一堆卡片」，想找某类得从头翻。现在按分类分组，组内按条数倒序。
+
+- 分组在页面里算（`favoriteGroups`）：`Map` 按 `item.category` 归拢，名字走 `categoryBySlug(slug)?.name`，没有分类的归「其他」。
+- 排序：`b.items.length - a.items.length || a.name.localeCompare(b.name)`——条数多的先看，同数按中文名稳定排序。
+- 组头显示条数；组内仍是原来的 `ItemCard`，交互不变。
+- 组是 `<section>` + `<h2>`，读屏能按标题跳转。
+
+自检：`verify_user.py` 56 项（分组存在、中文名、排序、样式接线）。

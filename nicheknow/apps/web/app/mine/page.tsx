@@ -85,7 +85,24 @@ export default function MinePage() {
     void fetchGuideFavorites().then((rows) => {
       if (alive && rows) setGuideFavs(rows);
     });
-    return () => {
+    const favoriteGroups = (() => {
+    const buckets = new Map<string, { slug: string; name: string; items: typeof favorites }>();
+    for (const fav of favorites) {
+      const slug = fav.item.category || "other";
+      const bucket = buckets.get(slug) ?? {
+        slug,
+        name: categoryBySlug(slug)?.name ?? "其他",
+        items: [] as typeof favorites,
+      };
+      bucket.items.push(fav);
+      buckets.set(slug, bucket);
+    }
+    return Array.from(buckets.values()).sort(
+      (a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name),
+    );
+  })();
+
+  return () => {
       alive = false;
     };
   }, []);
@@ -278,11 +295,21 @@ export default function MinePage() {
               </Link>
             </div>
           ) : (
-            <ul className="item-list">
-              {favorites.map((fav) => (
-                <ItemCard key={fav.item.id} item={fav.item} />
+            <div className="fav-groups">
+              {favoriteGroups.map((group) => (
+                <section key={group.slug} className="fav-group">
+                  <h2 className="fav-group-head">
+                    {group.name}
+                    <span className="fav-group-count">{group.items.length} 条</span>
+                  </h2>
+                  <ul className="item-list">
+                    {group.items.map((fav) => (
+                      <ItemCard key={fav.item.id} item={fav.item} />
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
           )}
         </section>
       )}
