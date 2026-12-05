@@ -83,6 +83,7 @@ export default function AdminPage() {
   const [toast, setToast] = useState("");
   const [escalationNote, setEscalationNote] = useState("");
   const [runs, setRuns] = useState<AdminRunList | null>(null);
+  const [searches, setSearches] = useState<SearchTermList | null>(null);
 
   useEffect(() => {
     const saved = loadToken();
@@ -96,13 +97,14 @@ export default function AdminPage() {
     async (status: string) => {
       setError("");
       try {
-        const [list, s, a, pendingAppeals, sourceList, runList] = await Promise.all([
+        const [list, s, a, pendingAppeals, sourceList, runList, termList] = await Promise.all([
           fetchReports(token, status),
           fetchStats(token),
           fetchAudit(token),
           fetchAppeals(token, "pending"),
           fetchSources(token),
           fetchRuns(token),
+          fetchSearches(token),
         ]);
         setReports(list.items);
         setStats(s);
@@ -110,6 +112,7 @@ export default function AdminPage() {
         setAppeals(pendingAppeals.items);
         setSources(sourceList);
         setRuns(runList);
+        setSearches(termList);
         setAuthed(true);
       } catch (err) {
         setAuthed(false);
@@ -315,7 +318,42 @@ export default function AdminPage() {
       </ul>
 
       <div className="admin-head-row">
-        <h2 className="admin-subtitle">申诉复核（待处理 {appeals.length} 条）</h2>
+        <h2 className="admin-subtitle">
+        搜索词（近 {searches?.days ?? 7} 天 · 共 {searches?.total ?? 0} 次 · 零结果{" "}
+        {Math.round((searches?.zero_rate ?? 0) * 100)}%）
+      </h2>
+      {searches && searches.terms.length > 0 ? (
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>关键词</th>
+              <th>次数</th>
+              <th>零结果</th>
+              <th>最后搜索</th>
+            </tr>
+          </thead>
+          <tbody>
+            {searches.terms.map((term) => (
+              <tr key={term.q}>
+                <td>{term.q}</td>
+                <td>{term.count}</td>
+                <td>
+                  {term.zero > 0 ? (
+                    <span className="sla-tag sla-overdue">{term.zero}</span>
+                  ) : (
+                    "0"
+                  )}
+                </td>
+                <td>{term.last_at}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="admin-empty">还没有搜索记录。</p>
+      )}
+
+      <h2 className="admin-subtitle">申诉复核（待处理 {appeals.length} 条）</h2>
         <button className="btn btn-ghost btn-sm" disabled={busy === "escalate"} onClick={() => void handleEscalate()}>
           {busy === "escalate" ? "扫描中…" : "扫描超时申诉"}
         </button>

@@ -15,7 +15,7 @@ from ..core.admin import AdminUser
 from ..db import appeal_repo
 from ..db import escalation_repo
 from ..db import health_repo
-from ..db import moderation_repo as repo
+from ..db import moderation_repo, searchlog_repo
 from ..db import run_repo
 from ..db.session import get_session
 from ..schemas import (
@@ -29,6 +29,7 @@ from ..schemas import (
     ResolveAppealResult,
     ResolveIn,
     ResolveResult,
+    SearchTermList,
     SourceHealth,
     SourceHealthList,
     SourceHealthStats,
@@ -108,6 +109,17 @@ async def list_audit(
         session, target_type=target_type, target_id=target_id, limit=limit, offset=offset
     )
     return AuditList(items=items, total=total)
+
+
+@router.get("/searches", response_model=SearchTermList, summary="搜索词与零结果")
+async def search_terms(
+    _: AdminUser,
+    session: SessionDep,
+    days: int = Query(default=7, ge=1, le=90),
+    limit: int = Query(default=10, ge=1, le=50),
+) -> SearchTermList:
+    data = await searchlog_repo.summary_async(session, days=days, limit=limit)
+    return SearchTermList(**data)
 
 
 @router.get("/stats", summary="待办概览", response_model=AdminStats)

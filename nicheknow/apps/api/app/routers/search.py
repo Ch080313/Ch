@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..db import guide_repo, repo
+from ..db import guide_repo, repo, searchlog_repo
 from ..db.session import get_session
 from ..schemas import CampusSlug, CategorySlug, GuideHit, SearchResult, SuggestResponse
 from ..search import get_engine
@@ -51,6 +51,9 @@ async def search(
     if q.strip():
         rows, _ = await guide_repo.list_guides(session, q=q, page_size=3)
         result.guides = [GuideHit(**{k: row.get(k, "") for k in GuideHit.model_fields}) for row in rows]
+    # 记录搜索词：用于看「没人搜到」的需求；失败不影响搜索
+    if q.strip():
+        await searchlog_repo.record_async(session, q, hits=result.total)
     return result
 
 

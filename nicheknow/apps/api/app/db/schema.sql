@@ -241,3 +241,15 @@ CREATE TABLE IF NOT EXISTS crawl_runs (
 
 CREATE INDEX IF NOT EXISTS idx_runs_started ON crawl_runs (started_at DESC);
 CREATE INDEX IF NOT EXISTS idx_runs_source ON crawl_runs (source_id, started_at DESC);
+
+-- 搜索词记录：用于看「没人搜到」的需求（第 59 步）
+CREATE TABLE IF NOT EXISTS search_logs (
+    id TEXT PRIMARY KEY,
+    q TEXT NOT NULL,
+    hits INTEGER NOT NULL DEFAULT 0,
+    zero INTEGER NOT NULL DEFAULT 0,
+    origin TEXT NOT NULL DEFAULT 'web',
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_searches_created ON search_logs (created_at DESC);

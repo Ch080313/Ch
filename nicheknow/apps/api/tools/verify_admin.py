@@ -183,6 +183,30 @@ def main() -> int:
     check("定长比较", "hmac.compare_digest" in core)
     check("只认请求头", 'Header(alias=ADMIN_HEADER)' in core)
 
+    # ---- 搜索词记录 ----
+    import app.db.searchlog_repo as slog_repo
+    import app.services.searchlog as slog
+
+    slog_repo.reset_memory()
+    slog_repo.record(None, "  讲座 ", hits=5)
+    slog_repo.record(None, "讲座", hits=0)
+    slog_repo.record(None, "校车", hits=0)
+    slog_repo.record(None, "", hits=3)
+    stats_terms = slog.summarize(slog_repo.recent())
+    check("搜索词聚合同词", stats_terms["unique"] == 2, str(stats_terms["unique"]))
+    check("搜索词计数", next(t for t in stats_terms["terms"] if t["q"] == "讲座")["count"] == 2)
+    check("零结果计数", stats_terms["zero"] == 2, str(stats_terms["zero"]))
+    check("零结果率", stats_terms["zero_rate"] == round(2 / 3, 4), str(stats_terms["zero_rate"]))
+    check("按次数倒序", stats_terms["terms"][0]["q"] == "讲座")
+    admin_src = (ROOT / "apps/api/app/routers/admin.py").read_text(encoding="utf-8")
+    check("后台有 /searches", '"/searches"' in admin_src)
+    check(
+        "搜索路由记录查询",
+        "searchlog_repo.record_async" in (ROOT / "apps/api/app/routers/search.py").read_text(encoding="utf-8"),
+    )
+    check("页面渲染搜索词", "搜索词（近" in (ROOT / "apps/web/app/admin/page.tsx").read_text(encoding="utf-8"))
+    check("迁移 0011 存在", (ROOT / "apps/api/migrations/versions/0011_search_logs.py").exists())
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")

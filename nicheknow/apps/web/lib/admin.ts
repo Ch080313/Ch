@@ -207,3 +207,25 @@ export type AdminRunList = {
 export function fetchRuns(token: string, limit = 10): Promise<AdminRunList> {
   return call(`/admin/runs?limit=${limit}`, token);
 }
+
+
+export interface SearchTerm {
+  q: string;
+  count: number;
+  zero: number;
+  last_at: string;
+}
+
+export interface SearchTermList {
+  days: number;
+  total: number;
+  zero: number;
+  zero_rate: number;
+  unique: number;
+  terms: SearchTerm[];
+}
+
+/** 最近 N 天的搜索词与零结果率 */
+export async function fetchSearches(token: string, days = 7): Promise<SearchTermList> {
+  return call<SearchTermList>(`/admin/searches?days=${days}`, token);
+}

@@ -460,3 +460,20 @@ class GuideLink(Guide):
     """指南的「相关」形态：多一个推荐理由。"""
 
     reason: str = ""
+
+
+class SearchTerm(BaseModel):
+    q: str = ""
+    count: int = 0
+    zero: int = 0
+    last_at: str = ""
+
+
+class SearchTermList(BaseModel):
+    days: int = 7
+    total: int = 0
+    zero: int = 0
+    zero_rate: float = 0.0
+    unique: int = 0
+    terms: list[SearchTerm] = []
+    generated_at: str = ""
