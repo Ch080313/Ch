@@ -2701,3 +2701,11 @@ mark.hl {
 .fallback-list { margin: 0; padding-left: 18px; }
 .fallback-list li { margin: 6px 0; line-height: 1.7; }
 .fallback-list a { color: var(--green-700, #0b5d3b); text-decoration: underline; }
+
+/* 指南：办理时长排序 */
+.guide-sort { display: inline-flex; gap: 6px; margin-left: 6px; }
+.guide-sort .chip[data-on="true"] {
+  border-color: var(--green-700, #0b5d3b);
+  color: var(--green-700, #0b5d3b);
+  background: var(--green-50, #e7f1ea);
+}

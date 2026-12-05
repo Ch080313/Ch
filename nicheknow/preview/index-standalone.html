@@ -2699,6 +2699,25 @@ mark.hl {
   }
 }
 
+/* 指南：办不成怎么办 */
+.guide-fallback {
+  border-left: 3px solid var(--gold-400, #e8b23a);
+  background: linear-gradient(90deg, var(--gold-100, #fdf3dc), transparent 70%);
+  padding-left: 16px;
+}
+.fallback-lead { color: var(--ink-500, #5b6b62); margin: 6px 0 10px; }
+.fallback-list { margin: 0; padding-left: 18px; }
+.fallback-list li { margin: 6px 0; line-height: 1.7; }
+.fallback-list a { color: var(--green-700, #0b5d3b); text-decoration: underline; }
+
+/* 指南：办理时长排序 */
+.guide-sort { display: inline-flex; gap: 6px; margin-left: 6px; }
+.guide-sort .chip[data-on="true"] {
+  border-color: var(--green-700, #0b5d3b);
+  color: var(--green-700, #0b5d3b);
+  background: var(--green-50, #e7f1ea);
+}
+
     </style>
     <style>
       .preview-bar {
@@ -2868,6 +2887,10 @@ mark.hl {
           <div class="result-head">
             <span id="guide-count">共 0 条</span>
             <span class="guide-campus" id="guide-campus-row"></span>
+        <span class="guide-sort" id="guide-sort-row">
+          <button class="chip" type="button" data-gsort="recent" data-on="true" onclick="setGuideSort('recent')">最近更新</button>
+          <button class="chip" type="button" data-gsort="fast" data-on="false" onclick="setGuideSort('fast')">办得最快</button>
+        </span>
           </div>
           <form class="guide-search" onsubmit="runGuideSearch(document.getElementById('guide-q').value); return false">
             <input
@@ -3800,6 +3823,44 @@ mark.hl {
         return guideCampus !== "线上" && guide.campus === "线上";
       }
 
+      let guideSort = "recent";
+      const GUIDE_UNIT_MINUTES = { "分钟": 1, "小时": 60, "工作日": 480, "天": 1440 };
+      const GUIDE_INSTANT = ["当场", "即时", "立即", "随到随办"];
+
+      // 与后端 services/guide.duration_minutes 同规则：先认“当场”，再取文本里最短的时长
+      function guideMinutes(text) {
+        const raw = String(text || "");
+        if (!raw) return null;
+        for (const word of GUIDE_INSTANT) if (raw.includes(word)) return 1;
+        const re = /(\d+)\s*个?\s*(分钟|小时|工作日|天)/g;
+        const found = [];
+        let m;
+        while ((m = re.exec(raw)) !== null) found.push(Number(m[1]) * GUIDE_UNIT_MINUTES[m[2]]);
+        return found.length ? Math.min.apply(null, found) : null;
+      }
+
+      function sortGuides(rows) {
+        if (guideSort !== "fast") return rows;
+        return rows.slice().sort((a, b) => {
+          const ma = guideMinutes(a.summary);
+          const mb = guideMinutes(b.summary);
+          if (ma === null && mb === null) return 0;
+          if (ma === null) return 1;
+          if (mb === null) return -1;
+          return ma - mb;
+        });
+      }
+
+      function setGuideSort(mode) {
+        guideSort = mode;
+        document.querySelectorAll("#guide-sort-row .chip").forEach((btn) => {
+          const on = btn.getAttribute("data-gsort") === mode;
+          btn.setAttribute("data-on", on ? "true" : "false");
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        runGuideSearch(document.getElementById("guide-q").value);
+      }
+
       function runGuideSearch(raw) {
         const needle = String(raw || "").trim();
         const rows = GUIDES.filter((g) => matchCampus(g)).filter((g) =>
@@ -3807,7 +3868,7 @@ mark.hl {
             ? [g.title, g.dept, g.venue, g.summary, g.keywords].join(" ").includes(needle)
             : true,
         );
-        paintGuides(rows);
+        paintGuides(sortGuides(rows));
       }
 
       const FAV_KEY = "nk:fav";

@@ -337,6 +337,14 @@ def main() -> int:
     check("有反馈入口", "/report?guide=" in detail)
     check("兜底样式存在", ".guide-fallback" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
+    # 18) 预览页按办理时长排序
+    pv = (ROOT / "preview/index.html").read_text(encoding="utf-8")
+    check("预览有时长排序", 'id="guide-sort-row"' in pv and "setGuideSort" in pv)
+    check("预览时长解析同规则", "工作日" in pv and "guideMinutes" in pv)
+    check("预览取最短时长", "Math.min.apply(null, found)" in pv)
+    check("排序在渲染前应用", "paintGuides(sortGuides(rows))" in pv)
+    check("时长排序样式", ".guide-sort" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")

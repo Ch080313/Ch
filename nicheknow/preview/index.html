@@ -174,6 +174,10 @@
           <div class="result-head">
             <span id="guide-count">共 0 条</span>
             <span class="guide-campus" id="guide-campus-row"></span>
+        <span class="guide-sort" id="guide-sort-row">
+          <button class="chip" type="button" data-gsort="recent" data-on="true" onclick="setGuideSort('recent')">最近更新</button>
+          <button class="chip" type="button" data-gsort="fast" data-on="false" onclick="setGuideSort('fast')">办得最快</button>
+        </span>
           </div>
           <form class="guide-search" onsubmit="runGuideSearch(document.getElementById('guide-q').value); return false">
             <input
@@ -1106,6 +1110,44 @@
         return guideCampus !== "线上" && guide.campus === "线上";
       }
 
+      let guideSort = "recent";
+      const GUIDE_UNIT_MINUTES = { "分钟": 1, "小时": 60, "工作日": 480, "天": 1440 };
+      const GUIDE_INSTANT = ["当场", "即时", "立即", "随到随办"];
+
+      // 与后端 services/guide.duration_minutes 同规则：先认“当场”，再取文本里最短的时长
+      function guideMinutes(text) {
+        const raw = String(text || "");
+        if (!raw) return null;
+        for (const word of GUIDE_INSTANT) if (raw.includes(word)) return 1;
+        const re = /(\d+)\s*个?\s*(分钟|小时|工作日|天)/g;
+        const found = [];
+        let m;
+        while ((m = re.exec(raw)) !== null) found.push(Number(m[1]) * GUIDE_UNIT_MINUTES[m[2]]);
+        return found.length ? Math.min.apply(null, found) : null;
+      }
+
+      function sortGuides(rows) {
+        if (guideSort !== "fast") return rows;
+        return rows.slice().sort((a, b) => {
+          const ma = guideMinutes(a.summary);
+          const mb = guideMinutes(b.summary);
+          if (ma === null && mb === null) return 0;
+          if (ma === null) return 1;
+          if (mb === null) return -1;
+          return ma - mb;
+        });
+      }
+
+      function setGuideSort(mode) {
+        guideSort = mode;
+        document.querySelectorAll("#guide-sort-row .chip").forEach((btn) => {
+          const on = btn.getAttribute("data-gsort") === mode;
+          btn.setAttribute("data-on", on ? "true" : "false");
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        runGuideSearch(document.getElementById("guide-q").value);
+      }
+
       function runGuideSearch(raw) {
         const needle = String(raw || "").trim();
         const rows = GUIDES.filter((g) => matchCampus(g)).filter((g) =>
@@ -1113,7 +1155,7 @@
             ? [g.title, g.dept, g.venue, g.summary, g.keywords].join(" ").includes(needle)
             : true,
         );
-        paintGuides(rows);
+        paintGuides(sortGuides(rows));
       }
 
       const FAV_KEY = "nk:fav";
