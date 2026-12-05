@@ -2743,3 +2743,9 @@ mark.hl {
 /* 日历月份切换（预览与页面共用） */
 .cal-nav { display: flex; gap: 8px; }
 .cal-nav .chip { padding: 4px 10px; font-size: 12px; }
+
+/* 指南详情：同校区还能办 */
+.guide-links { list-style: none; margin: 8px 0 0; padding: 0; }
+.guide-links li { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px dashed var(--line, #e3ebe5); }
+.guide-links li:last-child { border-bottom: 0; }
+.guide-link-meta { font-size: 12px; color: var(--ink-500, #5b6b62); }

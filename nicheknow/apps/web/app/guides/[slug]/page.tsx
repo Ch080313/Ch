@@ -3,7 +3,7 @@ import Link from "next/link";
 import { GuideChecklist } from "@/components/guide-checklist";
 import { notFound } from "next/navigation";
 import { categoryBySlug, formatDate, SITE_DOMAIN } from "@nicheknow/shared";
-import { getGuide, getRelatedItemsForGuide, getSiblings } from "@/lib/guides";
+import { getGuide, getGuides, getRelatedItemsForGuide, getSiblings } from "@/lib/guides";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -31,10 +31,13 @@ export default async function GuidePage({ params }: Props) {
   if (!guide) notFound();
 
   // 办这件事之前，通常还要看一眼相关的通知与活动（如选课、缴费截止日）
-  const [related, siblings] = await Promise.all([
+  // 同一校区还有哪些事能顺手办掉（跨校区跑一趟的成本很高）
+  const [related, siblings, campusGuides] = await Promise.all([
     getRelatedItemsForGuide(guide.slug, 4),
     getSiblings(guide.slug, 3),
+    getGuides({ campus: guide.campus, pageSize: 6 }),
   ]);
+  const sameCampus = campusGuides.items.filter((g) => g.slug !== guide.slug).slice(0, 3);
   const faq = guide.faq ?? [];
 
   const facts: Array<[string, string]> = [
@@ -118,6 +121,27 @@ export default async function GuidePage({ params }: Props) {
             </ul>
           </section>
         ) : null}
+
+        {sameCampus.length > 0 && (
+          <section className="guide-section" aria-label="同校区还能办">
+            <h2>同校区还能办</h2>
+            <ul className="guide-links">
+              {sameCampus.map((g) => (
+                <li key={g.slug}>
+                  <Link href={`/guides/${g.slug}`}>{g.title}</Link>
+                  <span className="guide-link-meta">
+                    {g.dept}
+                    {g.duration ? ` · ${g.duration}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="guide-note">
+              都在{guide.campusName || guide.campus}，可以一趟办完。
+              <Link href={`/guides?campus=${guide.campus}`}>看全部</Link>
+            </p>
+          </section>
+        )}
 
         <section className="guide-section guide-fallback" aria-label="办不成怎么办">
           <h2>办不成怎么办</h2>

@@ -351,6 +351,13 @@ def main() -> int:
     check("前端徽标渲染", "duration-badge" in page_src and "formatMinutes" in page_src)
     check("徽标样式", ".duration-badge" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
+    page = (ROOT / "apps/web/app/guides/[slug]/page.tsx").read_text(encoding="utf-8")
+    check("详情页取同校区指南", "getGuides({ campus: guide.campus" in page)
+    check("排除当前指南", "g.slug !== guide.slug" in page)
+    check("同校区区块存在", "同校区还能办" in page)
+    check("同校区区块上限 3", "sameCampus.length > 0" in page and ".slice(0, 3)" in page)
+    check("样式存在", ".guide-links" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")
