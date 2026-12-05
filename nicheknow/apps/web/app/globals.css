@@ -2585,3 +2585,31 @@ mark.hl {
 .intent-hint {
   color: var(--ink-500, #5b6b62);
 }
+
+.result-group {
+  margin-bottom: 18px;
+}
+
+.result-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 8px;
+  font-size: 15px;
+  color: var(--green-900, #0b5d3b);
+  border-left: 3px solid var(--gold-400, #e8b23a);
+  padding-left: 8px;
+}
+
+.result-group-count {
+  font-size: 12px;
+  color: var(--ink-500, #5b6b62);
+  font-weight: 400;
+}
+
+.chip-on,
+.chip[data-on="true"] {
+  background: var(--green-900, #0b5d3b);
+  color: #fff;
+  border-color: var(--green-900, #0b5d3b);
+}

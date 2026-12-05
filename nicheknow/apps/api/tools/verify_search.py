@@ -363,6 +363,12 @@ def main() -> int:
     check("页面渲染理解行", "intent-line" in (ROOT.parents[1] / "apps/web/app/search/page.tsx").read_text(encoding="utf-8"))
     check("预览也提示理解", "paintIntent" in (ROOT.parents[1] / "preview/index.html").read_text(encoding="utf-8"))
 
+    page_src = (ROOT.parents[1] / "apps/web/app/search/page.tsx").read_text(encoding="utf-8")
+    check("支持分组视图参数", "group?: string;" in page_src)
+    check("按分类分组渲染", "result-group-head" in page_src and "grouped.map" in page_src)
+    check("视图切换 chip", "按分类分组" in page_src)
+    check("分组标题样式", ".result-group-head" in (ROOT.parents[1] / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:

@@ -4,6 +4,7 @@ import {
   CAMPUSES,
   CATEGORIES,
   HOT_SEARCHES,
+  categoryBySlug,
   type CampusSlug,
   type CategorySlug,
 } from "@nicheknow/shared";
@@ -25,6 +26,7 @@ type Params = {
   campus?: string;
   signup?: string;
   sort?: string;
+  group?: string;
   source?: string;
   since?: string;
   page?: string;
@@ -143,6 +145,18 @@ export default async function SearchPage({
     });
   }
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
+  const groupView = sp.group === "1";
+  const grouped = groupView
+    ? Array.from(
+        result.items.reduce((map, item) => {
+          const key = item.category;
+          const list = map.get(key) ?? [];
+          list.push(item);
+          map.set(key, list);
+          return map;
+        }, new Map<string, typeof result.items>()),
+      ).sort((a, b) => b[1].length - a[1].length)
+    : null;
   const intentParts = [result.intent?.categoryName, result.intent?.campusName].filter(Boolean) as string[];
   if (result.intent?.needSignup === true) intentParts.push("需报名");
   // 后端返回的命中词（含同义扩展）与原始查询一起做高亮
@@ -322,6 +336,16 @@ export default async function SearchPage({
         </p>
       )}
 
+      <div className="filters">
+        <span className="chip-label">视图</span>
+        <Link className={`chip${groupView ? "" : " chip-on"}`} data-on={groupView ? "false" : "true"} href={chipHref(sp, { group: undefined })}>
+          列表
+        </Link>
+        <Link className={`chip${groupView ? " chip-on" : ""}`} data-on={groupView ? "true" : "false"} href={chipHref(sp, { group: "1" })}>
+          按分类分组
+        </Link>
+      </div>
+
       <div className="result-head">
         <span>
           共 {result.total} 条{result.tookMs > 0 ? ` · ${result.tookMs} ms` : ""}
@@ -345,7 +369,21 @@ export default async function SearchPage({
         </div>
       )}
 
-      {result.items.length > 0 ? (
+      {result.items.length > 0 && grouped ? (
+        grouped.map(([slug, list]) => (
+          <section className="result-group" key={slug}>
+            <h2 className="result-group-head">
+              {categoryBySlug(slug)?.name ?? slug}
+              <span className="result-group-count">{list.length} 条</span>
+            </h2>
+            <ul className="item-list">
+              {list.map((item) => (
+                <ItemCard key={item.id} item={item} query={highlightQuery} />
+              ))}
+            </ul>
+          </section>
+        ))
+      ) : result.items.length > 0 ? (
         <ul className="item-list">
           {result.items.map((item) => (
             <ItemCard key={item.id} item={item} query={highlightQuery} />
