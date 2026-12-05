@@ -336,6 +336,21 @@ def main() -> int:
     check("取消后清空列表", "setSubscriptions([])" in mine_src, True)
     check("按钮有忙碌态", 'cancellingAll ? "正在取消…"' in mine_src, True)
 
+    print("5.13) 我的页收藏搜索")
+    check("有关键词状态", "const [keyword, setKeyword]" in mine_src, True)
+    check("本地过滤收藏", "visibleFavorites" in mine_src and "matchText(fav.item.title" in mine_src, True)
+    check("分组用可见列表", "for (const fav of visibleFavorites)" in mine_src, True)
+    check("显示命中数", "visibleFavorites.length} / {favorites.length" in mine_src, True)
+    check("搜不到可清空", "清空搜索" in mine_src, True)
+    check(
+        "搜索框样式",
+        ".mine-search-input"
+        in (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/globals.css").read_text(
+            encoding="utf-8"
+        ),
+        True,
+    )
+
     print("6) 演示模式：内存回落行为与数据库一致")
     user_memory.reset()
     user_memory.ensure_user("u-aaa", "client-abc-001", now)

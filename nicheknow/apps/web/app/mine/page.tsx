@@ -118,6 +118,11 @@ export default function MinePage() {
   };
 
   const [cancellingAll, setCancellingAll] = useState(false);
+  // 收藏多起来以后靠肉眼找条目太慢，给一个本地过滤（不打接口）
+  const [keyword, setKeyword] = useState("");
+  const needle = keyword.trim().toLowerCase();
+  const matchText = (...parts: (string | null | undefined)[]) =>
+    !needle || parts.filter(Boolean).join(" ").toLowerCase().includes(needle);
   const cancelAllSubscriptions = async () => {
     if (subscriptions.length === 0) return;
     const ok = window.confirm(`确定取消全部 ${subscriptions.length} 个订阅？`);
@@ -168,12 +173,15 @@ export default function MinePage() {
     }
   };
 
-  const favoriteEventCount = favorites.filter((fav) => Boolean(fav.item.startsAt)).length;
+  const visibleFavorites = needle
+    ? favorites.filter((fav) => matchText(fav.item.title, fav.item.categoryName, fav.item.campusName))
+    : favorites;
+  const favoriteEventCount = visibleFavorites.filter((fav) => Boolean(fav.item.startsAt)).length;
 
   const favoriteGroups = (() => {
     const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const buckets = new Map<string, { slug: string; name: string; items: typeof favorites }>();
-    for (const fav of favorites) {
+    for (const fav of visibleFavorites) {
       // 没有收藏时间的（旧本地数据）归「更早」，不猜
       const at = fav.favoritedAt ? Date.parse(fav.favoritedAt) : NaN;
       const key = Number.isFinite(at) && at >= weekAgo ? "week" : "earlier";
@@ -334,6 +342,21 @@ export default function MinePage() {
       )}
 
       {tab === "favorites" && (
+        <div className="mine-search">
+          <input
+            type="search"
+            className="mine-search-input"
+            placeholder="在收藏里找标题、分类、校区"
+            aria-label="搜索收藏"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+          {needle && (
+            <span className="mine-search-count">
+              {visibleFavorites.length} / {favorites.length}
+            </span>
+          )}
+        </div>
         <div className="mine-head">
           <p className="page-sub">
             条目收藏最多 100 条（超出时丢最旧的一条）；办事指南另算，见「收藏的指南」。
@@ -373,7 +396,15 @@ export default function MinePage() {
           </div>
         </div>
         <section aria-label="我的收藏">
-          {favorites.length === 0 ? (
+          {visibleFavorites.length === 0 ? (
+            needle ? (
+              <div className="empty-state">
+                <p>收藏里没有包含「{keyword}」的条目。</p>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setKeyword("")}>
+                  清空搜索
+                </button>
+              </div>
+            ) : (
             <div className="empty-state">
               <p>还没有收藏。</p>
               <p className="muted">在任意信息卡片或详情页点右下角的 ☆ 就能收进来。</p>
@@ -399,6 +430,7 @@ export default function MinePage() {
                 </div>
               </div>
             </div>
+          )
           ) : (
             <div className="fav-groups">
               {favoriteGroups.map((group) => (
