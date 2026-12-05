@@ -2290,3 +2290,55 @@ mark.hl {
   color: var(--ink-500, #5b6b62);
   line-height: 1.6;
 }
+
+.search-home {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  border: 1px solid var(--green-100, #e3eee7);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffdf6 0%, #ffffff 100%);
+}
+
+.search-home-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-home-title {
+  flex: 0 0 84px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-500, #5b6b62);
+}
+
+.search-home-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-chip {
+  padding: 5px 12px;
+  border: 1px solid var(--green-200, #cfe2d6);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--green-800, #0f5132);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.home-chip:hover {
+  border-color: var(--green-400, #7bb894);
+  background: var(--green-50, #f2f8f4);
+}
+
+.search-home-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-500, #5b6b62);
+}

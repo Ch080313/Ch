@@ -313,6 +313,20 @@ def main() -> int:
     check("预览补了 escapeHtml", "function escapeHtml(" in preview_src)
     check("预览空态含三块提示", preview_src.count("rescue-block") >= 3)
 
+
+    # 8.12 空查询导向
+    print("\n8.12) 空查询导向")
+    home_panel = "search-home" in page_src
+    check("空查询才有导向面板", "!q &&" in page_src and home_panel)
+    check("导向含常搜词", "大家常搜" in page_src and "HOT_SEARCHES.map" in page_src)
+    check("导向含最近搜索", "RecentSearches" in page_src)
+    check("导向含分类入口", "按分类翻" in page_src)
+    check("导向面板样式", ".search-home {" in css_src and ".home-chip" in css_src)
+    recent_src = (ws / "apps/web/components/recent-searches.tsx").read_text(encoding="utf-8")
+    check("最近搜索读同一个键", 'const RECENT_KEY = "nk:recent"' in recent_src)
+    check("最近搜索在客户端读", '"use client"' in recent_src and "useEffect" in recent_src)
+    check("最近搜索做类型过滤", "typeof w === \"string\"" in recent_src or "filter((w)" in recent_src)
+
     # 8.11 筛选摘要
     print("\n8.11) 搜索页筛选摘要")
     check("有已筛选摘要", "已筛选" in page_src)

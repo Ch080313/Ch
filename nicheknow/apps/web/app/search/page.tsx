@@ -8,6 +8,7 @@ import {
   type CategorySlug,
 } from "@nicheknow/shared";
 import { SearchBox } from "@/components/search-box";
+import { RecentSearches } from "@/components/recent-searches";
 import { ItemCard } from "@/components/item-card";
 import { search, SOURCE_NAME } from "@/lib/api";
 import { getGuides } from "@/lib/guides";
@@ -141,6 +142,35 @@ export default async function SearchPage({
         </p>
         <SearchBox initial={q} />
       </div>
+
+      {!q && (
+        <section className="search-home" aria-label="没有关键词时看什么">
+          <div className="search-home-block">
+            <span className="search-home-title">大家常搜</span>
+            <div className="search-home-chips">
+              {HOT_SEARCHES.map((word) => (
+                <Link key={word} className="home-chip" href={`/search?q=${encodeURIComponent(word)}`}>
+                  {word}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <RecentSearches />
+          <div className="search-home-block">
+            <span className="search-home-title">按分类翻</span>
+            <div className="search-home-chips">
+              {CATEGORIES.map((c) => (
+                <Link key={c.slug} className="home-chip" href={`/search?category=${c.slug}&sort=latest`}>
+                  {c.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <p className="search-home-hint">
+            直接输入关键词也可以；支持简称、错别字与拼音（如 jiangzuo → 讲座）。
+          </p>
+        </section>
+      )}
 
       <div className="filters">
         <span className="label">分类</span>
