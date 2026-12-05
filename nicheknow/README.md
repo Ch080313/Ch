@@ -1540,3 +1540,27 @@ Next 应用第 46 步已经支持「办得最快」，预览页还没有。这�
 - 表单第一次渲染就用 `useState(() => …)` 取初值，避免先渲染 `wrong` 再闪一下。
 
 自检：`verify_search` 加 3 项 → 235 项；全量 19/19。
+
+## 97. 条目页「信息有误？」与预选原因（第 94 步）
+
+详情页原来只有一个「反馈」按钮，进去默认停在「信息有误」——但用户点「反馈」时可能是想说“这条重复了”，还得手动改一次。
+
+- 详情页拆成两个入口：「信息有误？」（`/report?item=…&reason=wrong`）与「反馈」（不带原因）；
+- 反馈页读 `?reason=`，用白名单 `REASON_VALUES.includes` 校验后作为表单初值——**不直接信任 URL 参数**，非法值回落 `wrong`；
+- 表单用 `useState(() => …)` 取初值，避免先渲染 `wrong` 再闪一下。
+
+自检：`verify_search` 加 3 项 → 235 项；全量 19/19。
+
+## 98. 一次自伤事故：`_*.py` 把 `__init__.py` 删了
+
+清临时脚本时写了 `root.rglob("_*.py")` 并逐个 `unlink()`，本意是清 `_patch_*.py`，但通配符同时匹配 `__init__.py`——`app/`、`app/db/`、`app/ingest/`、`app/search/`、`migrations/versions/`、`tools/_offline/pydantic/` 等 9 个包初始化文件被删，且随提交推到了远端。
+
+恢复：`git show HEAD^:<path>` 逐个写回 → 提交 `fix: 恢复被清理脚本误删的包初始化文件` → 用 GitHub API 逐个核对远端 `__init__.py` 存在（0/72/502/147/36/1138 字节）；`verify_search` 235 项、全套 19/19 复跑通过。
+
+教训：**删除前先打印路径并肉眼确认**；`Path.rglob` 的正则式 glob 很容易波及 `__init__.py` 这类合法文件。`.gitignore` 已改为
+```
+nicheknow/apps/api/_*.py
+nicheknow/apps/web/_*.py
+!__init__.py
+```
+（前三行分别是两个忽略规则与一条反忽略，`git check-ignore -v` 确认 `__init__.py` 不被忽略。）
