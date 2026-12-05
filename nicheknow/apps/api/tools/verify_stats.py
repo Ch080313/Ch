@@ -171,6 +171,12 @@ check("样式有 campus-grid", ".campus-grid" in css)
 
 check("预览本周条已初始化", "renderWeek();\n      renderStats();" in preview or "renderWeek()" in preview)
 
+check("预览有校区区块", 'id="campus-grid"' in preview)
+check("预览有 campusFilter", "campusFilter" in preview and "setCampusIndex" in preview)
+check("预览校区过滤接入搜索链", "i.campus === campusFilter" in preview)
+check("预览导航含校区", 'data-nav="campus"' in preview)
+check("校区卡样式存在", ".campus-card" in css)
+
 print()
 if FAIL:
     print(f"通过 {PASS} 项，失败 {len(FAIL)} 项：")

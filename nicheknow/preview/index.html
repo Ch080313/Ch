@@ -45,7 +45,8 @@
           <a href="#top" data-nav="home" aria-current="page">首页</a>
           <a href="#cats" data-nav="cats">活动</a>
           <a href="#list" data-nav="list">通知</a>
-          <a href="#calendar" data-nav="calendar">日历</a>
+          <a href="#campus" data-nav="campus">校区</a>
+        <a href="#calendar" data-nav="calendar">日历</a>
           <a href="#guides" data-nav="guides">指南</a>
           <a href="#stats" data-nav="stats">看板</a>
           <a href="#sources" data-nav="sources">来源</a>
@@ -109,6 +110,17 @@
             <a class="more" href="#list">12 个分类</a>
           </div>
           <div class="cat-grid" id="cats-grid"></div>
+        </div>
+      </section>
+
+      <section class="section" id="campus">
+        <div class="container">
+          <div class="section-head">
+            <h2>按校区</h2>
+            <span class="section-note">点校区只看那个校区的安排，再点一次取消</span>
+          </div>
+          <div class="campus-grid" id="campus-grid"></div>
+          <p class="cal-foot" id="campus-foot">线上活动不占校区，选哪个校区都能看到。</p>
         </div>
       </section>
 
@@ -335,6 +347,47 @@
       return rows;
     }
 
+    var campusFilter = null;
+    var campusList = [];
+
+    function renderCampus() {
+      var grid = document.getElementById("campus-grid");
+      if (!grid) return;
+      campusList = [];
+      ITEMS.forEach(function (i) {
+        if (i.campus && campusList.indexOf(i.campus) < 0) campusList.push(i.campus);
+      });
+      grid.innerHTML = campusList
+        .map(function (name, idx) {
+          var n = ITEMS.filter(function (i) { return i.campus === name; }).length;
+          var on = campusFilter === name ? ' data-on="true"' : "";
+          return (
+            '<button class="campus-card" type="button"' + on +
+            ' aria-pressed="' + (campusFilter === name) + '"' +
+            ' onclick="setCampusIndex(' + idx + ')">' +
+            '<span class="campus-name">' + escapeHtml(name) + "</span>" +
+            '<span class="campus-count">' + n + " 条安排</span>" +
+            "</button>"
+          );
+        })
+        .join("");
+    }
+
+    function setCampusIndex(idx) {
+      var name = campusList[idx] || "";
+      campusFilter = campusFilter === name ? null : name;
+      renderCampus();
+      runSearch(lastQ);
+      var foot = document.getElementById("campus-foot");
+      if (foot) {
+        foot.textContent = campusFilter
+          ? "正在看：" + campusFilter + "（再点一次取消）"
+          : "线上活动不占校区，选哪个校区都能看到。";
+      }
+      var box = document.getElementById("list");
+      if (campusFilter && box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function weekFilter(mode) {
       weekMode = weekMode === mode ? null : mode;
       renderWeek();
@@ -477,6 +530,7 @@
             ? catName(catFilter)
             : "最新内容";
         rows = applyWeek(rows);
+        if (campusFilter) rows = rows.filter((i) => i.campus === campusFilter);
         lastRows = applySort(rows);
         lastQ = q;
         renderItems(lastRows, q);
@@ -1324,7 +1378,8 @@
       a.addEventListener("click", function () { setActive(a.dataset.nav, true); });
     });
 
-    var map = { cats: "cats", calendar: "calendar", list: "list", guides: "guides", sources: "sources" };
+    var map = { cats: "cats", calendar: "calendar",
+          campus: "campus", list: "list", guides: "guides", sources: "sources" };
     if ("IntersectionObserver" in window) {
       var observer = new IntersectionObserver(
         function (entries) {
