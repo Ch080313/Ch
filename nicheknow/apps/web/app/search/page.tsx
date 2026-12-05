@@ -361,7 +361,8 @@ export default async function SearchPage({
 
       <div className="result-head">
         <span>
-          共 {result.total} 条{result.tookMs > 0 ? ` · ${result.tookMs} ms` : ""}
+          共 {result.total} 条
+              {result.tookMs > 0 ? ` · 用时 ${result.tookMs} ms` : " · 演示数据"}
           {result.terms && result.terms.length > 0 ? ` · 命中：${result.terms.slice(0, 4).join("、")}` : ""}
           {since ? ` · 近 ${since} 天` : ""}
         </span>

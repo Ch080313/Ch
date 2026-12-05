@@ -414,6 +414,9 @@ def main() -> int:
     check("提示文案有今天", "就在今天" in card_src)
     check("一周内样式", ".badge-soon" in (ROOT.parents[1] / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
+    check("耗时文案说人话", "用时 ${result.tookMs} ms" in page_src)
+    check("演示时标演示", "· 演示数据" in page_src)
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:
