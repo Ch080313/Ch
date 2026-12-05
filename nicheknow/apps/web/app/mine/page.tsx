@@ -155,20 +155,21 @@ export default function MinePage() {
   };
 
   const favoriteGroups = (() => {
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const buckets = new Map<string, { slug: string; name: string; items: typeof favorites }>();
     for (const fav of favorites) {
-      const slug = fav.item.category || "other";
-      const bucket = buckets.get(slug) ?? {
-        slug,
-        name: categoryBySlug(slug)?.name ?? "其他",
+      // 没有收藏时间的（旧本地数据）归「更早」，不猜
+      const at = fav.favoritedAt ? Date.parse(fav.favoritedAt) : NaN;
+      const key = Number.isFinite(at) && at >= weekAgo ? "week" : "earlier";
+      const bucket = buckets.get(key) ?? {
+        slug: key,
+        name: key === "week" ? "本周收藏" : "更早收藏",
         items: [] as typeof favorites,
       };
       bucket.items.push(fav);
-      buckets.set(slug, bucket);
+      buckets.set(key, bucket);
     }
-    return Array.from(buckets.values()).sort(
-      (a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name),
-    );
+    return Array.from(buckets.values()).sort((a, b) => (a.slug === "week" ? -1 : 1));
   })();
 
   const subscriptionGroups = (() => {

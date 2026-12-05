@@ -261,7 +261,7 @@ def main() -> int:
     web_mine = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/mine/page.tsx").read_text(encoding="utf-8")
     css_src = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/globals.css").read_text(encoding="utf-8")
     check("收藏按分类分组", "favoriteGroups" in web_mine and "fav-group" in web_mine, True)
-    check("分组带中文分类名", "categoryBySlug(slug)?.name" in web_mine, True)
+    check("分组带中文名（时间分组）", "本周收藏" in web_mine and "更早收藏" in web_mine, True)
     check("分组按条数排序", "b.items.length - a.items.length" in web_mine, True)
     check("分组样式", ".fav-group-head" in css_src, True)
 
@@ -312,6 +312,13 @@ def main() -> int:
     check("订阅空态有分类推荐", "SUGGESTED_CATEGORIES" in mine_src, True)
     check("推荐分类有链接", 'href={`/category/${cat.slug}`}' in mine_src, True)
     check("订阅空态另有出口", 'href="/updates"' in mine_src and 'href="/calendar"' in mine_src, True)
+
+    print("5.10) 收藏按时间分组")
+    check("收藏类型带时间", "favoritedAt?: string | null" in (pathlib.Path(__file__).resolve().parents[3] / "apps/web/lib/me.ts").read_text(encoding="utf-8"), True)
+    check("服务端时间透传", "favorited_at ? String(row.favorited_at)" in (pathlib.Path(__file__).resolve().parents[3] / "apps/web/lib/me.ts").read_text(encoding="utf-8"), True)
+    check("按 7 天切分", "7 * 24 * 60 * 60 * 1000" in mine_src, True)
+    check("两组名字", '"本周收藏"' in mine_src and '"更早收藏"' in mine_src, True)
+    check("本周在前", 'a.slug === "week" ? -1 : 1' in mine_src, True)
 
     print("6) 演示模式：内存回落行为与数据库一致")
     user_memory.reset()

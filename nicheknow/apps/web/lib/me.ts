@@ -23,6 +23,7 @@ export type Frequency = "instant" | "daily" | "weekly";
 export interface FavoriteView {
   item: Item;
   source: "server" | "local";
+  favoritedAt?: string | null;
 }
 
 export interface SubscriptionView {
@@ -109,11 +110,20 @@ export function localFavorites(): FavoriteView[] {
 
 export async function loadFavorites(): Promise<FavoriteView[]> {
   const local = localFavorites();
-  const raw = await api<{ items?: { item?: Record<string, unknown> }[] }>("/v1/me/favorites");
+  const raw = await api<{
+    items?: { item?: Record<string, unknown>; favorited_at?: string | null }[];
+  }>("/v1/me/favorites");
   const remote: FavoriteView[] = (raw?.items ?? [])
-    .map((row) => (row.item ? normalizeItem(row.item) : undefined))
-    .filter((item): item is Item => Boolean(item))
-    .map((item) => ({ item, source: "server" as const }));
+    .map((row) => {
+      const item = row.item ? normalizeItem(row.item) : undefined;
+      if (!item) return undefined;
+      return {
+        item,
+        source: "server" as const,
+        favoritedAt: row.favorited_at ? String(row.favorited_at) : null,
+      };
+    })
+    .filter((row): row is FavoriteView => Boolean(row));
 
   // 后端有的以服务端为准；服务端不可用时退回本地
   if (remote.length > 0) {
