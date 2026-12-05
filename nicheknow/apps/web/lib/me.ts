@@ -432,7 +432,7 @@ export function toggleGuideFavorite(guide: GuideFavoriteView): boolean {
   const exists = list.some((g) => g.slug === guide.slug);
   const next = exists
     ? list.filter((g) => g.slug !== guide.slug)
-    : [guide, ...list].slice(0, MAX_GUIDE_FAVORITES);
+    : [{ ...guide, favoritedAt: new Date().toISOString() }, ...list].slice(0, MAX_GUIDE_FAVORITES);
   writeLocal(GUIDE_FAV_KEY, next);
   return !exists;
 }

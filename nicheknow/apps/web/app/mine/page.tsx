@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 
 import { ItemCard } from "@/components/item-card";
+import { relativeTime } from "@nicheknow/shared";
 import {
   downloadFeedIcs,
   loadAppeals,
@@ -169,6 +170,7 @@ export default function MinePage() {
                   <span className="sub-meta">
                     {g.dept}
                     {g.duration ? ` · ${g.duration}` : ""}
+                    {g.favoritedAt ? ` · ${relativeTime(g.favoritedAt)}收藏` : ""}
                   </span>
                 </li>
               ))}

@@ -379,6 +379,8 @@ def main() -> int:
     check("本地收藏裁剪", ".slice(0, MAX_GUIDE_FAVORITES)" in me_lib)
     check("收藏满时给提示", "MAX_GUIDE_FAVORITES" in faq_component and "先取消一条" in faq_component)
     check("我的页有指南收藏", '"guides"' in mine_page and "loadGuideFavorites" in mine_page)
+    check("收藏记时间", "favoritedAt: new Date().toISOString()" in me_lib)
+    check("收藏显示相对时间", "relativeTime(g.favoritedAt)" in mine_page)
 
 
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
