@@ -76,7 +76,8 @@ export default async function SearchPage({
   const campus = CAMPUSES.some((c) => c.slug === sp.campus)
     ? (sp.campus as CampusSlug)
     : undefined;
-  const needSignup = sp.signup === "1";
+  const signup = sp.signup === "yes" ? "yes" : sp.signup === "no" ? "no" : sp.signup === "1" ? "yes" : undefined;
+  const needSignup = signup === "yes";
   const sort = readSort(sp.sort);
   const source = sp.source?.trim() || undefined;
   const since = readSince(sp.since);
@@ -87,6 +88,7 @@ export default async function SearchPage({
       category,
       campus,
       needSignup,
+      signup,
       source,
       since: since ? Number(since) : undefined,
       page,
@@ -126,8 +128,12 @@ export default async function SearchPage({
       href: chipHref(sp, { campus: undefined }),
     });
   }
-  if (needSignup) {
-    activeFilters.push({ key: "signup", label: "仅需报名", href: chipHref(sp, { signup: undefined }) });
+  if (signup) {
+    activeFilters.push({
+      key: "signup",
+      label: signup === "yes" ? "需报名" : "免报名",
+      href: chipHref(sp, { signup: undefined }),
+    });
   }
   if (since) {
     const label = SINCES.find((s) => s.key === since)?.label ?? `近 ${since} 天`;
@@ -243,10 +249,17 @@ export default async function SearchPage({
         </span>
         <Link
           className="chip"
-          data-on={needSignup}
-          href={chipHref(sp, { signup: needSignup ? undefined : "1" })}
+          data-on={signup === "yes"}
+          href={chipHref(sp, { signup: signup === "yes" ? undefined : "yes" })}
         >
-          仅需报名
+          需报名
+        </Link>
+        <Link
+          className="chip"
+          data-on={signup === "no"}
+          href={chipHref(sp, { signup: signup === "no" ? undefined : "no" })}
+        >
+          免报名
         </Link>
       </div>
 

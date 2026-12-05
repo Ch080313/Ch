@@ -24,6 +24,9 @@ async def search(
     category: CategorySlug | None = None,
     campus: CampusSlug | None = None,
     need_signup: bool | None = None,
+    signup: Literal["yes", "no"] | None = Query(
+        default=None, description="yes 需报名 / no 免报名（有开始时间、直接能去）"
+    ),
     source: str | None = Query(default=None, max_length=40, description="来源 id"),
     since_days: int | None = Query(
         default=None, ge=1, le=90, description="只看最近 N 天发布/开始的内容（1–90）"
@@ -41,6 +44,7 @@ async def search(
         category=category,
         campus=campus,
         need_signup=need_signup,
+        signup=signup,
         source=source,
         since_days=since_days,
         page=page,

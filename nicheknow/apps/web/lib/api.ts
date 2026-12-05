@@ -28,6 +28,7 @@ export interface ListQuery {
   category?: CategorySlug;
   campus?: CampusSlug;
   needSignup?: boolean;
+  signup?: "yes" | "no";
   page?: number;
   pageSize?: number;
   /** 相关度（默认）/ 最新发布 / 即将开始 */
@@ -124,7 +125,8 @@ export function listMock(query: ListQuery = {}): SearchResult {
   let rows = [...MOCK_ITEMS].sort(byRecency);
   if (query.category) rows = rows.filter((i) => i.category === query.category);
   if (query.campus) rows = rows.filter((i) => i.campus === query.campus);
-  if (query.needSignup) rows = rows.filter((i) => i.needSignup);
+  if (query.signup === "yes") rows = rows.filter((i) => i.needSignup);
+  else if (query.signup === "no") rows = rows.filter((i) => Boolean(i.startsAt) && !i.needSignup);
   if (query.source) {
     const name = SOURCE_NAME[query.source];
     rows = rows.filter((i) => i.sourceName === name);
@@ -145,7 +147,8 @@ export async function getItems(query: ListQuery = {}): Promise<SearchResult> {
   const qs = new URLSearchParams();
   if (query.category) qs.set("category", query.category);
   if (query.campus) qs.set("campus", query.campus);
-  if (query.needSignup) qs.set("need_signup", "true");
+  if (query.signup) qs.set("signup", query.signup);
+  else if (query.needSignup) qs.set("need_signup", "true");
   if (query.source) qs.set("source", query.source);
   if (query.since) qs.set("since_days", String(query.since));
   qs.set("page", String(query.page ?? 1));
@@ -230,7 +233,8 @@ export async function search(q: string, query: ListQuery = {}): Promise<SearchRe
   if (q.trim()) qs.set("q", q.trim());
   if (query.category) qs.set("category", query.category);
   if (query.campus) qs.set("campus", query.campus);
-  if (query.needSignup) qs.set("need_signup", "true");
+  if (query.signup) qs.set("signup", query.signup);
+  else if (query.needSignup) qs.set("need_signup", "true");
   if (query.source) qs.set("source", query.source);
   if (query.sort && query.sort !== "relevance") qs.set("sort", query.sort);
   qs.set("page", String(query.page ?? 1));

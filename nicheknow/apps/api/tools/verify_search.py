@@ -375,6 +375,26 @@ def main() -> int:
     check("最近更新按天分组", upd.exists() and "groupByDay" in upd.read_text(encoding="utf-8"))
     check("导航有更新入口", "/updates" in (ROOT.parents[1] / "apps/web/components/site-header.tsx").read_text(encoding="utf-8"))
 
+    print("\n8.16) 报名状态双向筛选")
+    eng_sig = (ROOT / "app/search/engine.py").read_text(encoding="utf-8")
+    router_src = (ROOT / "app/routers/search.py").read_text(encoding="utf-8")
+    api_src = (ROOT.parents[1] / "apps/web/lib/api.ts").read_text(encoding="utf-8")
+    check("引擎有 _signup_ok", "_signup_ok" in eng_sig)
+    check("免报名只算有开始时间的", 'bool(item.starts_at) and not item.need_signup' in eng_sig)
+    check("路由接受 yes/no", 'Literal["yes", "no"]' in router_src)
+    check("路由透传 signup", "signup=signup" in router_src)
+    check("前端请求带 signup", 'qs.set("signup", query.signup)' in api_src)
+    check("前端两枚报名 chip", "免报名" in page_src and "需报名" in page_src)
+    check("已筛选摘要含报名", 'signup === "yes" ? "需报名" : "免报名"' in page_src)
+
+    yes_rows = engine.search("", signup="yes", page_size=50).items
+    no_rows = engine.search("", signup="no", page_size=50).items
+    check("需报名结果都需报名", bool(yes_rows) and all(i.need_signup for i in yes_rows))
+    check("免报名结果都免报名", bool(no_rows) and all((not i.need_signup) and i.starts_at for i in no_rows))
+    check("免报名不含通知", all(i.kind == "event" for i in no_rows))
+    check("互不重叠", not ({i.id for i in yes_rows} & {i.id for i in no_rows}))
+    check("否时不加约束", len(engine.search("", page_size=50).items) >= len(no_rows))
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:

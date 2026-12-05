@@ -30,6 +30,18 @@ from .lexical import LexicalIndex
 _SOURCE_NAMES = {str(s["id"]): str(s["name"]) for s in SOURCES_RAW}
 
 
+
+def _signup_ok(item, signup: str | None) -> bool:
+    """报名状态筛选：yes=需要报名；no=不用报名、直接能去（只算有开始时间的活动，通知不算“能去”）。"""
+    if not signup:
+        return True
+    if signup == "yes":
+        return bool(item.need_signup)
+    if signup == "no":
+        return bool(item.starts_at) and not item.need_signup
+    return True
+
+
 def _matches_source(item: Item, source: str) -> bool:
     """来源筛选：先认 id→名称，再认登记的采集映射（演示数据靠它）。"""
 
@@ -191,6 +203,7 @@ class SearchEngine:
         category: CategorySlug | None = None,
         campus: CampusSlug | None = None,
         need_signup: bool | None = None,
+        signup: str | None = None,
         source: str | None = None,
         since_days: int | None = None,
         page: int = 1,
@@ -205,6 +218,7 @@ class SearchEngine:
                 category=category,
                 campus=campus,
                 need_signup=need_signup,
+                signup=signup,
                 source=source,
                 since_days=since_days,
                 page=page,
@@ -234,8 +248,12 @@ class SearchEngine:
             candidates = [i for i in candidates if _matches_source(self.items[i], source)]
         if since_days:
             candidates = [i for i in candidates if _within_days(self.items[i], since_days, now_utc)]
+        if signup:
+            candidates = [i for i in candidates if _signup_ok(self.items[i], signup)]
 
-        filters_on = bool(u.category or u.campus or u.need_signup is not None or source or since_days)
+        filters_on = bool(
+            u.category or u.campus or u.need_signup is not None or source or since_days or signup
+        )
         filtered = self._apply_filters(
             candidates, category=u.category, campus=u.campus, need_signup=u.need_signup
         )
@@ -253,6 +271,7 @@ class SearchEngine:
                 for i in range(len(self.items))
                 if (not source or _matches_source(self.items[i], source))
                 and (not since_days or _within_days(self.items[i], since_days, now_utc))
+                and _signup_ok(self.items[i], signup)
             ]
             filtered = self._apply_filters(
                 pool, category=u.category, campus=u.campus, need_signup=u.need_signup
@@ -332,11 +351,13 @@ class SearchEngine:
             return sorted(future, key=lambda pair: _moment(self.items[pair[1]]))
         return ranked
 
-    def browse(        self,
+    def browse(
+        self,
         *,
         category: CategorySlug | None = None,
         campus: CampusSlug | None = None,
         need_signup: bool | None = None,
+        signup: str | None = None,
         kind: str | None = None,
         source: str | None = None,
         since_days: int | None = None,
@@ -354,6 +375,7 @@ class SearchEngine:
             and (not category or item.category == category)
             and (not campus or item.campus == campus)
             and (need_signup is None or item.need_signup is need_signup)
+            and _signup_ok(item, signup)
             and (kind not in ("event", "notice") or item.kind == kind)
         ]
         if sort == "upcoming":
