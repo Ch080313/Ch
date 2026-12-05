@@ -588,3 +588,107 @@ export function exportAllData(now: Date = new Date()) {
     appeals: localAppeals(),
   };
 }
+
+export interface ImportResult {
+  ok: boolean;
+  error?: string;
+  imported: { subscriptions: number; guideFavorites: number; reports: number; appeals: number };
+  skippedFavorites: number;
+}
+
+/**
+ * 从导出的 JSON 恢复。收藏条目只统计、不恢复：导出的收藏是摘要，
+ * 缺 kind/summary/organizer 等字段，硬塞回来会渲染成坏卡片。
+ */
+export function importAllData(raw: string): ImportResult {
+  const empty = { subscriptions: 0, guideFavorites: 0, reports: 0, appeals: 0 };
+  let data: Record<string, unknown>;
+  try {
+    data = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return { ok: false, error: "不是合法的 JSON 文件", imported: empty, skippedFavorites: 0 };
+  }
+  if (data.app !== "泥车知道") {
+    return { ok: false, error: "这不是泥车知道的备份文件", imported: empty, skippedFavorites: 0 };
+  }
+  if (data.version !== 1) {
+    return { ok: false, error: `不认识的备份版本：${String(data.version)}`, imported: empty, skippedFavorites: 0 };
+  }
+
+  const list = (key: string) => (Array.isArray(data[key]) ? (data[key] as unknown[]) : []);
+
+  const oldSubs = localSubscriptions();
+  const seenSub = new Set(oldSubs.map((s) => `${s.category ?? ""}|${s.campus ?? ""}|${s.keyword ?? ""}`));
+  const newSubs = list("subscriptions")
+    .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === "object")
+    .filter((row) => {
+      const key = `${String(row.category ?? "")}|${String(row.campus ?? "")}|${String(row.keyword ?? "")}`;
+      if (seenSub.has(key)) return false;
+      seenSub.add(key);
+      return true;
+    })
+    .map((row) => ({
+      id: typeof row.id === "string" ? row.id : `sub-${clientId()}-${Math.random().toString(36).slice(2, 8)}`,
+      category: (row.category ?? null) as SubscriptionView["category"],
+      campus: (row.campus ?? null) as SubscriptionView["campus"],
+      keyword: typeof row.keyword === "string" ? row.keyword : null,
+      frequency: (row.frequency === "weekly" ? "weekly" : "daily") as Frequency,
+      title: typeof row.title === "string" ? row.title : "订阅",
+      createdAt: typeof row.createdAt === "string" ? row.createdAt : new Date().toISOString(),
+    }));
+  writeLocal(SUB_KEY, [...oldSubs, ...newSubs]);
+
+  const oldGuides = loadGuideFavorites();
+  const seenGuide = new Set(oldGuides.map((g) => g.slug));
+  const newGuides = list("guideFavorites")
+    .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === "object")
+    .filter((row) => {
+      const slug = String(row.slug ?? "");
+      if (!slug || seenGuide.has(slug)) return false;
+      seenGuide.add(slug);
+      return true;
+    })
+    .map((row) => ({
+      slug: String(row.slug),
+      title: String(row.title ?? row.slug),
+      dept: typeof row.dept === "string" ? row.dept : "",
+      duration: typeof row.duration === "string" ? row.duration : "",
+      favoritedAt: typeof row.favoritedAt === "string" ? row.favoritedAt : new Date().toISOString(),
+    }));
+  writeLocal(GUIDE_FAV_KEY, [...oldGuides, ...newGuides].slice(0, guideFavoriteLimit()));
+
+  const oldReports = localReports();
+  const seenReport = new Set(oldReports.map((r) => r.id));
+  const newReports = list("reports")
+    .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === "object")
+    .filter((row) => {
+      const id = String(row.id ?? "");
+      if (!id || seenReport.has(id)) return false;
+      seenReport.add(id);
+      return true;
+    }) as unknown as ReportView[];
+  writeLocal(REPORT_KEY, [...oldReports, ...newReports]);
+
+  const oldAppeals = localAppeals();
+  const seenAppeal = new Set(oldAppeals.map((a) => a.id));
+  const newAppeals = list("appeals")
+    .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === "object")
+    .filter((row) => {
+      const id = String(row.id ?? "");
+      if (!id || seenAppeal.has(id)) return false;
+      seenAppeal.add(id);
+      return true;
+    }) as unknown as AppealView[];
+  writeLocal(APPEAL_KEY, [...oldAppeals, ...newAppeals]);
+
+  return {
+    ok: true,
+    imported: {
+      subscriptions: newSubs.length,
+      guideFavorites: newGuides.length,
+      reports: newReports.length,
+      appeals: newAppeals.length,
+    },
+    skippedFavorites: list("favorites").length,
+  };
+}

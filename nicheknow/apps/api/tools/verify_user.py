@@ -353,6 +353,17 @@ def main() -> int:
         True,
     )
 
+    print("5.8) 从备份恢复")
+    check("有导入函数", "export function importAllData" in lib_me, True)
+    check("校验 JSON", "不是合法的 JSON 文件" in lib_me, True)
+    check("校验来源", "这不是泥车知道的备份文件" in lib_me, True)
+    check("校验版本", "不认识的备份版本" in lib_me, True)
+    check("订阅去重", "seenSub" in lib_me and "if (seenSub.has(key)) return false;" in lib_me, True)
+    check("指南不超过上限", ".slice(0, guideFavoriteLimit())" in lib_me, True)
+    check("收藏只统计不恢复", "skippedFavorites" in lib_me and "只统计" in lib_me, True)
+    check("我的页有恢复入口", "从备份恢复" in mine_src and "importAllData(text)" in mine_src, True)
+    check("隐藏文件控件样式", ".visually-hidden" in _css_kw, True)
+
     print("5.9) 整包导出个人数据")
     check("有导出函数", "export function exportAllData" in lib_me, True)
     check("带版本与时间", "version: 1" in lib_me and "exportedAt" in lib_me, True)

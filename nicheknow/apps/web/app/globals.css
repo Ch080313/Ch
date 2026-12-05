@@ -2961,3 +2961,16 @@ mark.hl {
   margin: 14px 0 6px;
   font-size: 13px;
 }
+
+/* 仅供屏幕阅读器/文件选择器使用的隐藏控件 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

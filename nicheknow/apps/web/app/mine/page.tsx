@@ -7,7 +7,7 @@ import { ItemCard } from "@/components/item-card";
 import { downloadText, exportFilename, favoritesToIcs, favoritesToMarkdown, icsFilename } from "@/lib/export";
 import { getGuides, type Guide } from "@/lib/guides";
 import { CATEGORIES, campusName, categoryBySlug, relativeTime } from "@nicheknow/shared";
-import { exportAllData, probeServer, type ServerState } from "@/lib/me";
+import { exportAllData, importAllData, probeServer, type ServerState } from "@/lib/me";
 import {
   downloadFeedIcs,
   loadAppeals,
@@ -289,6 +289,39 @@ export default function MinePage() {
           导出我的全部数据（.json）
         </button>
         <span className="muted">本机备份，换设备时给开发看也方便。</span>
+      </p>
+
+      <p className="mine-export">
+        <label className="btn btn-ghost btn-sm" htmlFor="import-file">
+          从备份恢复（.json）
+        </label>
+        <input
+          id="import-file"
+          type="file"
+          accept="application/json,.json"
+          className="visually-hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            void file.text().then((text) => {
+              const result = importAllData(text);
+              if (!result.ok) {
+                window.alert(result.error ?? "恢复失败");
+                return;
+              }
+              const { subscriptions, guideFavorites, reports, appeals } = result.imported;
+              window.alert(
+                `已恢复：订阅 ${subscriptions} · 收藏指南 ${guideFavorites} · 反馈 ${reports} · 申诉 ${appeals}` +
+                  (result.skippedFavorites
+                    ? `\n收藏的 ${result.skippedFavorites} 条内容没有恢复：备份里只有摘要，请用文件里的原文链接重新收藏。`
+                    : ""),
+              );
+              window.location.reload();
+            });
+            e.target.value = "";
+          }}
+        />
+        <span className="muted">换设备或清缓存后用得上。</span>
       </p>
 
       <div className="tabs" role="tablist" aria-label="我的内容">
