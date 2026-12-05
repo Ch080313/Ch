@@ -394,6 +394,9 @@ def main() -> int:
     check("免报名不含通知", all(i.kind == "event" for i in no_rows))
     check("互不重叠", not ({i.id for i in yes_rows} & {i.id for i in no_rows}))
     check("否时不加约束", len(engine.search("", page_size=50).items) >= len(no_rows))
+    pv = (ROOT.parents[1] / "preview/index.html").read_text(encoding="utf-8")
+    check("预览也有报名筛选", 'id="signup-row"' in pv and "setSignup" in pv)
+    check("预览免报名限活动", '"event" && Boolean(itemMoment(item))' in pv)
 
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")

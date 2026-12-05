@@ -2849,6 +2849,11 @@ mark.hl {
               <button class="chip" type="button" data-sort="upcoming" data-on="false" onclick="setSort('upcoming')">即将开始</button>
             </span>
           </div>
+          <div class="filters" id="signup-row">
+            <span class="label">报名</span>
+            <button class="chip" type="button" data-signup="yes" data-on="false" onclick="setSignup('yes')">需报名</button>
+            <button class="chip" type="button" data-signup="no" data-on="false" onclick="setSignup('no')">免报名</button>
+          </div>
           <div class="guide-hits" id="guide-hints" hidden></div>
           <ul class="item-list" id="items"></ul>
         </div>
@@ -3246,6 +3251,24 @@ mark.hl {
         box.textContent = "已按 " + parts.join(" · ") + " 理解 —— 猜错了就改上面的筛选";
       }
 
+      let signupFilter = null;
+
+      function setSignup(mode) {
+        signupFilter = signupFilter === mode ? null : mode;
+        document.querySelectorAll("#signup-row .chip").forEach((btn) => {
+          btn.setAttribute("data-on", btn.getAttribute("data-signup") === signupFilter ? "true" : "false");
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-signup") === signupFilter ? "true" : "false");
+        });
+        runSearch(lastQ);
+      }
+
+      // 免报名只算「有开始时间」的活动：通知本来就没有报名一说，不该混进“直接能去”
+      function signupOk(item) {
+        if (!signupFilter) return true;
+        if (signupFilter === "yes") return item.signup === true;
+        return item.kind === "event" && Boolean(itemMoment(item)) && item.signup !== true;
+      }
+
       function runSearch(value) {
         const q = (value ?? document.getElementById("q").value).trim();
         let rows = ITEMS;
@@ -3270,6 +3293,7 @@ mark.hl {
             : "最新内容";
         rows = applyWeek(rows);
         if (campusFilter) rows = rows.filter((i) => i.campus === campusFilter);
+        rows = rows.filter(signupOk);
         lastRows = applySort(rows);
         lastQ = q;
         renderItems(lastRows, q);
