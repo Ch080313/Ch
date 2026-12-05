@@ -2509,3 +2509,25 @@ mark.hl {
   vertical-align: middle;
   font-size: 12px;
 }
+
+.guide-groups {
+  display: grid;
+  gap: 22px;
+}
+
+.guide-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--green-900, #0b5d3b);
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e6eee9;
+}
+
+.guide-group-count {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-500, #5b6b62);
+}

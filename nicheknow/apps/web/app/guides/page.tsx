@@ -55,6 +55,23 @@ export default async function GuidesPage({
 
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
 
+  // 没有关键词、没有指定部门、且在第一页时，按部门分组——服务大厅按窗口办事，
+  // 用户找的是「学生工作部管什么」，而不是第 3 条指南是谁发的。
+  const grouped =
+    !q && !dept && page === 1
+      ? Array.from(
+          result.items.reduce((map, guide) => {
+            const key = guide.dept || "其他";
+            const bucket = map.get(key) ?? [];
+            bucket.push(guide);
+            map.set(key, bucket);
+            return map;
+          }, new Map<string, typeof result.items>()),
+        )
+          .map(([key, items]) => ({ dept: key, items }))
+          .sort((a, b) => b.items.length - a.items.length || a.dept.localeCompare(b.dept))
+      : null;
+
   return (
     <div className="container">
       <div className="page-head">
@@ -153,26 +170,40 @@ export default async function GuidesPage({
       </div>
 
       {result.items.length > 0 ? (
-        <ul className="guide-list">
-          {result.items.map((guide) => (
-            <li key={guide.id}>
-              <Link className="guide-card" href={`/guides/${guide.slug}`}>
-                <span className="guide-card-head">
-                  <strong>{guide.title}</strong>
-                  <span className="badge badge-kind">{CATEGORY_NAME.get(guide.category) ?? ""}</span>
-                </span>
-                <span className="guide-card-summary">{guide.summary}</span>
-                <span className="guide-card-foot">
-                  <span>{guide.dept}</span>
-                  <span>
-                    {CAMPUS_NAME.get(guide.campus) ?? ""}
-                    {guide.venue ? ` · ${guide.venue}` : ""}
-                  </span>
-                </span>
-              </Link>
-            </li>
+        <div className="guide-groups">
+          {(grouped ?? [{ dept: "", items: result.items }]).map((group) => (
+            <section className="guide-group" key={group.dept || "all"}>
+              {group.dept ? (
+                <h2 className="guide-group-head">
+                  {group.dept}
+                  <span className="guide-group-count">{group.items.length} 条</span>
+                </h2>
+              ) : null}
+              <ul className="guide-list">
+                {group.items.map((guide) => (
+                  <li key={guide.id}>
+                    <Link className="guide-card" href={`/guides/${guide.slug}`}>
+                      <span className="guide-card-head">
+                        <strong>{guide.title}</strong>
+                        <span className="badge badge-kind">
+                          {CATEGORY_NAME.get(guide.category) ?? ""}
+                        </span>
+                      </span>
+                      <span className="guide-card-summary">{guide.summary}</span>
+                      <span className="guide-card-foot">
+                        <span>{guide.dept}</span>
+                        <span>
+                          {CAMPUS_NAME.get(guide.campus) ?? ""}
+                          {guide.venue ? ` · ${guide.venue}` : ""}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       ) : (
         <div className="empty">
           <strong>还没有「{q}」相关的办事指南</strong>

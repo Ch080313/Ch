@@ -322,6 +322,14 @@ def main() -> int:
     check("前端有 getDepts", "export async function getDepts" in lib_guides2)
     check("样式有 chip-count", ".chip-count" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
+    # 16) 按部门分组视图
+    page_src = (ROOT / "apps/web/app/guides/page.tsx").read_text(encoding="utf-8")
+    check("有分组数据构造", "const grouped =" in page_src)
+    check("分组仅在无关键词时", "!q && !dept && page === 1" in page_src)
+    check("按部门聚合并按条数排序", "b.items.length - a.items.length" in page_src)
+    check("分组标题含条数", "guide-group-count" in page_src)
+    check("分组样式存在", ".guide-group-head" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")
