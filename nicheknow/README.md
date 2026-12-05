@@ -1487,3 +1487,13 @@ Next 应用第 46 步已经支持「办得最快」，预览页还没有。这�
 - 无障碍：`aria-busy="true"` + `aria-live="polite"`，读屏会念「正在取…」而不是一堆空块。
 
 自检：`verify_vi` 加 5 项 → 50 项；全量 19/19。
+
+## 92. 移动端筛选行横向滚动（第 90 步）
+
+搜索页有四行筛选（分类/校区/来源/排序），760px 以下每行都折成两三行，一屏几乎被筛选吃掉。
+
+- `@media (max-width:760px)` 下 `.filters` / `.active-filters` 改 `flex-wrap: nowrap` + `overflow-x: auto`，隐藏滚动条（`scrollbar-width: none` + `::-webkit-scrollbar`），配 `scroll-snap-type: x proximity`；
+- 行首的「分类」「校区」标签 `position: sticky; left: 0`，横向滑到中段也知道这行是什么；
+- 顺手给四行筛选加了 `role="group"` + `aria-label`（按分类筛选/按校区筛选/按来源筛选/排序方式）——读屏用户听到的是分组名而不是一串孤立链接。
+
+自检：`verify_search` 加 4 项 → 228 项；全量 19/19。

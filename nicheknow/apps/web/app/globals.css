@@ -2777,3 +2777,23 @@ mark.hl {
 .skeleton-note { display: block; margin-top: 20px; font-size: 13px; color: var(--ink-500, #5b6b62); }
 @keyframes skeleton-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* 移动端筛选行横向滚动（第 90 步） */
+@media (max-width: 760px) {
+  .filters,
+  .active-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    scroll-snap-type: x proximity;
+  }
+  .filters::-webkit-scrollbar,
+  .active-filters::-webkit-scrollbar { display: none; }
+  .filters > .chip,
+  .filters > .filter-label,
+  .active-filters > .active-chip,
+  .active-filters > .filter-label { flex: 0 0 auto; scroll-snap-align: start; }
+  .filters > .filter-label { position: sticky; left: 0; background: var(--bg, #fafbf7); padding-right: 6px; z-index: 1; }
+}

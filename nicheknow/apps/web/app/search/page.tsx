@@ -212,7 +212,7 @@ export default async function SearchPage({
         </section>
       )}
 
-      <div className="filters">
+      <div className="filters" role="group" aria-label="按分类筛选">
         <span className="label">分类</span>
         <Link className="chip" data-on={!category} href={chipHref(sp, { category: undefined })}>
           全部
@@ -229,7 +229,7 @@ export default async function SearchPage({
         ))}
       </div>
 
-      <div className="filters">
+      <div className="filters" role="group" aria-label="按校区筛选">
         <span className="label">校区</span>
         <Link className="chip" data-on={!campus} href={chipHref(sp, { campus: undefined })}>
           全部
@@ -264,7 +264,7 @@ export default async function SearchPage({
       </div>
 
       {sourceLinks.length > 1 ? (
-        <div className="filters">
+        <div className="filters" role="group" aria-label="按来源筛选">
           <span className="label">来源</span>
           <Link
             className="chip"
@@ -287,7 +287,7 @@ export default async function SearchPage({
         </div>
       ) : null}
 
-      <div className="filters">
+      <div className="filters" role="group" aria-label="排序方式">
         <span className="label">排序</span>
         {SORTS.map((s) => (
           <Link
