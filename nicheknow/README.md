@@ -1631,3 +1631,13 @@ nicheknow/apps/web/_*.py
 - 本地存储异常（隐私模式）用 try/catch 吞掉，不打断浏览。
 
 自检：`check_preview_js` 的 expect 加 `guide-fav-btn`/`toggleGuideFav`；全量 19/19；standalone 135727 字节，线上已生效（CDN 约 40 秒）。
+
+## 105. 预览页「我的」列出收藏的指南（第 101 步）
+
+第 100 步只把计数改成了「N 条通知 · M 条指南」，但点进「我的」看到的仍然只有通知——计数说收藏了、列表里没有，比不显示更糟。
+
+- `showMine()` 里渲染 `#mine-guides`：每条「指南标题 + 部门 · 时长」+ 右侧取消按钮；没有收藏时整块 `hidden`，不占高度。
+- 点标题走 `openGuide(slug)`：切到指南区、清空指南搜索、展开该条的详情、滚动过去。**不直接跳新页面**，因为预览是单页应用式演示，跳转会让「我的」状态丢失。
+- 取消用同一个 `toggleGuideFav`，删完立即重绘计数与列表，不需要刷新。
+
+自检：`check_preview_js` expect 加 `mine-guides`/`openGuide`；全量 19/19；standalone 138230 字节，线上已生效。
