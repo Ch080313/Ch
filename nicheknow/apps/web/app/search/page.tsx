@@ -9,7 +9,7 @@ import {
 } from "@nicheknow/shared";
 import { SearchBox } from "@/components/search-box";
 import { ItemCard } from "@/components/item-card";
-import { search } from "@/lib/api";
+import { search, SOURCE_NAME } from "@/lib/api";
 import { getGuides } from "@/lib/guides";
 
 export const metadata: Metadata = {
@@ -88,6 +88,41 @@ export default async function SearchPage({
     pageSize: 10,
     sort,
   });
+  const activeFilters: Array<{ key: string; label: string; href: string }> = [];
+  if (category) {
+    const name = CATEGORIES.find((c) => c.slug === category)?.name ?? category;
+    activeFilters.push({
+      key: "category",
+      label: `分类：${name}`,
+      href: chipHref(sp, { category: undefined }),
+    });
+  }
+  if (campus) {
+    const name = CAMPUSES.find((c) => c.slug === campus)?.name ?? campus;
+    activeFilters.push({
+      key: "campus",
+      label: `校区：${name}`,
+      href: chipHref(sp, { campus: undefined }),
+    });
+  }
+  if (needSignup) {
+    activeFilters.push({ key: "signup", label: "仅需报名", href: chipHref(sp, { signup: undefined }) });
+  }
+  if (since) {
+    const label = SINCES.find((s) => s.key === since)?.label ?? `近 ${since} 天`;
+    activeFilters.push({ key: "since", label, href: chipHref(sp, { since: undefined }) });
+  }
+  if (sort !== "relevance") {
+    const label = SORTS.find((s) => s.key === sort)?.label ?? sort;
+    activeFilters.push({ key: "sort", label: `排序：${label}`, href: chipHref(sp, { sort: undefined }) });
+  }
+  if (source) {
+    activeFilters.push({
+      key: "source",
+      label: `来源：${SOURCE_NAME[source] ?? source}`,
+      href: chipHref(sp, { source: undefined }),
+    });
+  }
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
   // 后端返回的命中词（含同义扩展）与原始查询一起做高亮
   const highlightQuery = [q, ...(result.terms ?? [])].filter(Boolean).join(" ");
@@ -180,6 +215,31 @@ export default async function SearchPage({
           {sort === "upcoming" ? "只看还没开始的活动与通知，按开始时间正序" : ""}
         </span>
       </div>
+
+      {activeFilters.length > 0 && (
+        <div className="active-filters">
+          <span className="label">已筛选</span>
+          {activeFilters.map((f) => (
+            <Link key={f.key} className="active-chip" href={f.href}>
+              {f.label}
+              <span aria-hidden="true">×</span>
+            </Link>
+          ))}
+          <Link
+            className="active-clear"
+            href={chipHref(sp, {
+              category: undefined,
+              campus: undefined,
+              signup: undefined,
+              since: undefined,
+              sort: undefined,
+              source: undefined,
+            })}
+          >
+            清空筛选
+          </Link>
+        </div>
+      )}
 
       <div className="result-head">
         <span>

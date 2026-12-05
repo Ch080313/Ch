@@ -313,6 +313,15 @@ def main() -> int:
     check("预览补了 escapeHtml", "function escapeHtml(" in preview_src)
     check("预览空态含三块提示", preview_src.count("rescue-block") >= 3)
 
+    # 8.11 筛选摘要
+    print("\n8.11) 搜索页筛选摘要")
+    check("有已筛选摘要", "已筛选" in page_src)
+    check("有清空筛选", "清空筛选" in page_src)
+    check("摘要逐项可移除", page_src.count("chipHref(sp, {") >= 6)
+    check("来源用中文名", "SOURCE_NAME" in page_src)
+    check("摘要样式存在", ".active-filters" in css_src and ".active-chip" in css_src)
+    check("清空样式存在", ".active-clear" in css_src)
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:
