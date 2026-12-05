@@ -559,3 +559,32 @@ export async function probeServer(): Promise<ServerState> {
     return "unreachable";
   }
 }
+
+/** 把本机所有个人数据打包成可读的 JSON（用于备份/换设备）。 */
+export function exportAllData(now: Date = new Date()) {
+  return {
+    app: "泥车知道",
+    version: 1,
+    exportedAt: now.toISOString(),
+    clientId: clientId(),
+    counts: {
+      favorites: localFavorites().length,
+      subscriptions: localSubscriptions().length,
+      reports: localReports().length,
+      appeals: localAppeals().length,
+      guideFavorites: loadGuideFavorites().length,
+    },
+    favorites: localFavorites().map((f) => ({
+      itemId: f.item.id,
+      title: f.item.title,
+      category: f.item.category,
+      campus: f.item.campus,
+      startsAt: f.item.startsAt ?? null,
+      url: `https://nicheknow.cn/item/${f.item.id}`,
+    })),
+    subscriptions: localSubscriptions(),
+    guideFavorites: loadGuideFavorites(),
+    reports: localReports(),
+    appeals: localAppeals(),
+  };
+}

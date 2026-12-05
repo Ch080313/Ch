@@ -7,7 +7,7 @@ import { ItemCard } from "@/components/item-card";
 import { downloadText, exportFilename, favoritesToIcs, favoritesToMarkdown, icsFilename } from "@/lib/export";
 import { getGuides, type Guide } from "@/lib/guides";
 import { CATEGORIES, campusName, categoryBySlug, relativeTime } from "@nicheknow/shared";
-import { probeServer, type ServerState } from "@/lib/me";
+import { exportAllData, probeServer, type ServerState } from "@/lib/me";
 import {
   downloadFeedIcs,
   loadAppeals,
@@ -274,6 +274,22 @@ export default function MinePage() {
           </p>
         )}
       </header>
+
+      <p className="mine-export">
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() =>
+            downloadText(
+              exportFilename("nicheknow-my-data", "json"),
+              JSON.stringify(exportAllData(), null, 2),
+            )
+          }
+        >
+          导出我的全部数据（.json）
+        </button>
+        <span className="muted">本机备份，换设备时给开发看也方便。</span>
+      </p>
 
       <div className="tabs" role="tablist" aria-label="我的内容">
         {TABS.map((item) => (

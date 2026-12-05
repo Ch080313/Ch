@@ -286,6 +286,8 @@ def main() -> int:
     check("订阅分组有标题与计数", "fav-group-head" in web_mine2 and "个</span>" in web_mine2, True)
 
     print("5.8) 我的页空态推荐 + 分组在组件作用域")
+    lib_me = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/lib/me.ts").read_text(encoding="utf-8")
+    _css_kw = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/globals.css").read_text(encoding="utf-8")
     mine_src = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/mine/page.tsx").read_text(
         encoding="utf-8"
     )
@@ -351,13 +353,20 @@ def main() -> int:
         True,
     )
 
+    print("5.9) 整包导出个人数据")
+    check("有导出函数", "export function exportAllData" in lib_me, True)
+    check("带版本与时间", "version: 1" in lib_me and "exportedAt" in lib_me, True)
+    check("含五类数据", all(k in lib_me for k in ("favorites:", "subscriptions:", "guideFavorites:", "reports:", "appeals:")), True)
+    check("收藏带原文链接", "https://nicheknow.cn/item/" in lib_me, True)
+    check("我的页有导出按钮", "exportAllData()" in mine_src and "导出我的全部数据" in mine_src, True)
+    check("导出样式", ".mine-export" in _css_kw, True)
+
     print("5.10) 订阅关键词高亮")
     check("有高亮函数", "const highlightKeyword = (text: string" in mine_src, True)
     check("空词原样返回", "if (!needle) return text;" in mine_src, True)
     check("找不到原样返回", "if (idx < 0) return text;" in mine_src, True)
     check("大小写不敏感", "lower.indexOf(needle.toLowerCase())" in mine_src, True)
     check("订阅行使用高亮", "{highlightKeyword(sub.title, sub.keyword)}" in mine_src, True)
-    _css_kw = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/app/globals.css").read_text(encoding="utf-8")
     check("高亮样式", ".kw-hit" in _css_kw, True)
 
     print("5.11) 收藏按校区筛")
@@ -368,7 +377,6 @@ def main() -> int:
     check("计数含校区条件", "{(favNeedle || favCampus) && (" in mine_src, True)
 
     print("5.12) 我的页显示服务端状态")
-    lib_me = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/lib/me.ts").read_text(encoding="utf-8")
     check("探测函数", "export async function probeServer" in lib_me, True)
     check("探测只读", "/v1/me`" in lib_me and "method:" not in lib_me.split("probeServer")[1][:600], True)
     check("我的页有状态", "const [server, setServer]" in mine_src, True)

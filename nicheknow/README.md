@@ -1879,3 +1879,26 @@ nicheknow/apps/web/_*.py
 - 用 `<mark>` 而不是 `<span>`：屏幕阅读器与浏览器自带的“查找高亮”语义一致。
 
 自检：`verify_user.py` 129 项。
+
+
+## 126. 一键导出我的全部数据（第 122 步）
+
+匿名身份最大的风险是「清一次浏览器缓存就全没了」，而且用户自己看不到到底存了什么。所以给一个整包导出。
+
+导出的 JSON 长这样：
+
+```json
+{
+  "app": "泥车知道", "version": 1, "exportedAt": "...", "clientId": "nk-...",
+  "counts": { "favorites": 6, "subscriptions": 2, "reports": 0, "appeals": 0, "guideFavorites": 1 },
+  "favorites": [{ "itemId": "evt-1001", "title": "...", "url": "https://nicheknow.cn/item/evt-1001" }],
+  "subscriptions": [...], "guideFavorites": [...], "reports": [...], "appeals": [...]
+}
+```
+
+- **纯本地生成**，不经过服务端：导出这件事本身不该依赖网络；
+- 带 `version` 与 `exportedAt`：以后要写“导入”时能判断格式；
+- 收藏里附**原文链接**：备份给人看时，光有标题没法回到原文；
+- `counts` 放在最前面：一眼能看出「我到底存了多少东西」。
+
+自检：`verify_user.py` 135 项。
