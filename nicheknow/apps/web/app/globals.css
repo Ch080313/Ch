@@ -2797,3 +2797,31 @@ mark.hl {
   .active-filters > .filter-label { flex: 0 0 auto; scroll-snap-align: start; }
   .filters > .filter-label { position: sticky; left: 0; background: var(--bg, #fafbf7); padding-right: 6px; z-index: 1; }
 }
+
+/* 指南详情页内导航（第 91 步） */
+.guide-toc {
+  position: sticky;
+  top: 66px;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  margin: 6px 0 14px;
+  background: linear-gradient(180deg, var(--bg, #fafbf7) 70%, rgba(250, 251, 247, 0));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.guide-toc::-webkit-scrollbar { display: none; }
+.guide-toc a {
+  flex: 0 0 auto;
+  padding: 4px 12px;
+  border: 1px solid var(--line, #dbe7df);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  color: var(--green-800, #0f6b45);
+  text-decoration: none;
+}
+.guide-toc a:hover { border-color: var(--green-400, #7bb894); }
+.guide-toc a:focus-visible { outline: 2px solid var(--gold-400, #e8b23a); outline-offset: 2px; }
+@media (max-width: 760px) { .guide-toc { top: 58px; } }

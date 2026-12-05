@@ -71,7 +71,16 @@ export default async function GuidePage({ params }: Props) {
           ))}
         </section>
 
-        <section className="guide-section" aria-label="需要带什么">
+      <nav className="guide-toc" aria-label="本页导航">
+        {guide.materials.length > 0 && (
+          <a href="#materials">带什么</a>
+        )}
+        {guide.steps.length > 0 && <a href="#steps">怎么办</a>}
+        {guide.faq && guide.faq.length > 0 && <a href="#faq">常见问题</a>}
+        <a href="#fallback">办不成</a>
+      </nav>
+
+        <section className="guide-section" id="materials" aria-label="需要带什么">
           <h2>需要带什么</h2>
           {guide.materials.length > 0 ? (
             <GuideChecklist slug={guide.slug} materials={guide.materials} />
@@ -80,7 +89,7 @@ export default async function GuidePage({ params }: Props) {
           )}
         </section>
 
-        <section className="guide-section" aria-label="办理步骤">
+        <section className="guide-section" id="steps" aria-label="办理步骤">
           <h2>怎么办</h2>
           <ol className="guide-steps">
             {guide.steps.map((step, index) => (
@@ -93,7 +102,7 @@ export default async function GuidePage({ params }: Props) {
         </section>
 
         {faq.length > 0 && (
-          <section className="guide-section" aria-label="常见问题">
+          <section className="guide-section" id="faq" aria-label="常见问题">
             <h2>常见问题</h2>
             <div className="faq-list">
               {faq.map((item) => (
@@ -143,7 +152,7 @@ export default async function GuidePage({ params }: Props) {
           </section>
         )}
 
-        <section className="guide-section guide-fallback" aria-label="办不成怎么办">
+        <section className="guide-section guide-fallback" id="fallback" aria-label="办不成怎么办">
           <h2>办不成怎么办</h2>
           <p className="fallback-lead">
             白跑一趟很常见：材料差一样、窗口临时没人、系统在升级。先别急着再跑一次——

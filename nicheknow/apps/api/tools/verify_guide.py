@@ -358,6 +358,14 @@ def main() -> int:
     check("同校区区块上限 3", "sameCampus.length > 0" in page and ".slice(0, 3)" in page)
     check("样式存在", ".guide-links" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
 
+    # 20) 详情页内导航
+    _css = (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8")
+    check("指南页有内导航", 'className="guide-toc"' in page and "本页导航" in page)
+    check("锚点指向小节", 'href="#materials"' in page and 'href="#steps"' in page and 'href="#fallback"' in page)
+    check("小节带 id", 'id="materials"' in page and 'id="steps"' in page and 'id="faq"' in page)
+    check("FAQ 有内容才给锚点", "guide.faq && guide.faq.length > 0" in page)
+    check("内导航吸顶样式", ".guide-toc" in _css and "position: sticky" in _css)
+
     print(f"\n结果：{PASSED} 项通过，{len(FAILED)} 项失败")
     for name in FAILED:
         print(f"  - {name}")
