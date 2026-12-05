@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORIES, formatDate } from "@nicheknow/shared";
+import { CATEGORIES, categoryBySlug, formatDate, relativeTime } from "@nicheknow/shared";
 import { SearchBox } from "@/components/search-box";
 import { ItemCard } from "@/components/item-card";
 import { getCategoryCards, getItems } from "@/lib/api";
@@ -20,6 +20,9 @@ export default async function HomePage() {
 
   const events = all.items.filter((i) => i.kind === "event").slice(0, 4);
   const notices = all.items.filter((i) => i.kind === "notice").slice(0, 4);
+  const updated = [...all.items]
+    .sort((a, b) => String(b.publishedAt ?? "").localeCompare(String(a.publishedAt ?? "")))
+    .slice(0, 5);
 
   return (
     <>
@@ -124,6 +127,30 @@ export default async function HomePage() {
                   <span className="guide-dept">{g.dept}</span>
                   <span className="guide-summary">{g.summary}</span>
                 </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+
+      <section className="section">
+        <div className="container">
+          <div className="section-head">
+            <h2>最近更新</h2>
+            <Link className="more" href="/search?sort=latest">
+              按时间看全部
+            </Link>
+          </div>
+          <ul className="update-list">
+            {updated.map((item) => (
+              <li key={item.id} className="update-row">
+                <span className="update-dot" style={{ background: categoryBySlug(item.category)?.color }} />
+                <Link className="update-title" href={`/item/${item.id}`}>
+                  {item.title}
+                </Link>
+                <span className="update-cat">{categoryBySlug(item.category)?.name ?? ""}</span>
+                <span className="update-time">{relativeTime(item.publishedAt)}</span>
               </li>
             ))}
           </ul>

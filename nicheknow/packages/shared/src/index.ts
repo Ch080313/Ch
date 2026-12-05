@@ -172,3 +172,21 @@ export function isPast(startsAt: string | null | undefined, now: Date = new Date
   const at = new Date(normalized);
   return Number.isFinite(at.getTime()) && at.getTime() < now.getTime();
 }
+
+/** 相对时间：刚刚 / N 分钟前 / N 小时前 / N 天前；超过 14 天给日期。 */
+export function relativeTime(value: string | null | undefined, now: Date = new Date()): string {
+  if (!value) return "";
+  const text = /[+-]\d{2}:?\d{2}$|Z$/.test(value) ? value : `${value}+08:00`;
+  const at = new Date(text);
+  if (!Number.isFinite(at.getTime())) return "";
+  const diff = now.getTime() - at.getTime();
+  if (diff < 0) return "刚刚";
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return "刚刚";
+  if (minutes < 60) return `${minutes} 分钟前`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} 小时前`;
+  const days = Math.floor(hours / 24);
+  if (days <= 14) return `${days} 天前`;
+  return formatDate(value);
+}

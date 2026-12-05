@@ -2531,3 +2531,47 @@ mark.hl {
   font-weight: 400;
   color: var(--ink-500, #5b6b62);
 }
+
+.update-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.update-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px dashed #e8efea;
+  font-size: 14px;
+}
+
+.update-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.update-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--green-900, #0b5d3b);
+}
+
+.update-cat {
+  font-size: 12px;
+  color: var(--ink-500, #5b6b62);
+  flex-shrink: 0;
+}
+
+.update-time {
+  font-size: 12px;
+  color: var(--ink-500, #5b6b62);
+  flex-shrink: 0;
+  min-width: 64px;
+  text-align: right;
+}

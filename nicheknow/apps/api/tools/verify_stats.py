@@ -177,6 +177,12 @@ check("预览校区过滤接入搜索链", "i.campus === campusFilter" in previe
 check("预览导航含校区", 'data-nav="campus"' in preview)
 check("校区卡样式存在", ".campus-card" in css)
 
+check("首页有最近更新", "最近更新" in home)
+check("首页按发布时间倒序", "localeCompare" in home and "slice(0, 5)" in home)
+check("首页用相对时间", "relativeTime" in home)
+check("shared 有 relativeTime", "export function relativeTime" in (ROOT / "packages/shared/src/index.ts").read_text(encoding="utf-8"))
+check("最近更新样式存在", ".update-row" in css)
+
 print()
 if FAIL:
     print(f"通过 {PASS} 项，失败 {len(FAIL)} 项：")
