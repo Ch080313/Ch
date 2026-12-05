@@ -930,3 +930,13 @@ upcoming count 5  还没开始的活动
 一个踩坑：`sqlite3.Row` 的 `in` 判断的是**值**而不是列名，`"fresh" in row` 恒为 False——判断列是否存在必须写 `"fresh" in row.keys()`。这一条写进了 `verify_db.py` 的断言里，免得下次又踩。
 
 自检：`verify_db.py` → 34 项（新增 3 项：`fresh` 列存在、`fresh` 合计不超过 `total`、不传 `since` 时不算本周）。
+
+## 45. 首页分类卡也显示本周数（第 43 步）
+
+分类页有了角标之后，首页的分类网格还停在“N 条”，两处口径不一致。这一轮把首页也接上：
+
+- `app/page.tsx` 从 `getCategoryCards()` 取 `{count, newThisWeek}`，替换原来只读本地 mock 的 `getCategoryCounts()`——之前首页的数字其实**从来没走过后端**，只是演示数据的计数，和分类页可能对不上。
+- 卡片右下角渲染 `.cat-fresh`（比分类页标题旁的小一号），为 0 不显示。
+- 预览页上一轮已经带了同样角标，所以这轮只动 Next 应用。
+
+自检：`verify_stats.py` → 56 项（新增 4 项：首页走接口、角标存在、不再只用本地计数、紧凑样式）。

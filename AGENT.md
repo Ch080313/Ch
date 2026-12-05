@@ -189,6 +189,7 @@ pnpm lint && pnpm typecheck
 - 第 40 步：采集退避（`--max-failures` 默认 3，`--force` 重开；全跳过时退出码 1）。
 - 第 41 步：指南常见问题（`FAQ_RAW` + `guides.faq` 列 + `faq_of()` 解析 + FAQPage 结构化数据；verify_guide 107 项）。
 - 第 42 步：分类页「本周 +N」角标（`category_counts(since)` 同查询出 `fresh`；`getCategoryCards()` + `.cat-fresh`；verify_db 34 项）。
+- 第 43 步：首页分类卡显示本周数（`getCategoryCards()` 替换只读 mock 的 `getCategoryCounts()`；verify_stats 56 项）。
 下一步对应的候选（未开始）：官网适配器覆盖更多院系、订阅邮件（需成本，暂缓）。
 - 第 18 步已完成：公开来源页 `/sources` + `GET /v1/sources`（14 来源，状态与后台同源）。
 

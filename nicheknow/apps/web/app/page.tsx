@@ -2,17 +2,19 @@ import Link from "next/link";
 import { CATEGORIES } from "@nicheknow/shared";
 import { SearchBox } from "@/components/search-box";
 import { ItemCard } from "@/components/item-card";
-import { getCategoryCounts, getItems } from "@/lib/api";
+import { getCategoryCards, getItems } from "@/lib/api";
 import { getStats } from "@/lib/stats";
 
 const HOT = ["讲座", "奖学金", "选课", "校车", "社团招新", "简历"];
 
 export default async function HomePage() {
-  const [counts, all, stats] = await Promise.all([
-    getCategoryCounts(),
+  const [cards, all, stats] = await Promise.all([
+    getCategoryCards(),
     getItems({ pageSize: 60 }),
     getStats(),
   ]);
+  const counts: Record<string, { count: number; fresh: number }> = {};
+  for (const card of cards) counts[card.slug] = { count: card.count, fresh: card.newThisWeek };
 
   const events = all.items.filter((i) => i.kind === "event").slice(0, 4);
   const notices = all.items.filter((i) => i.kind === "notice").slice(0, 4);
@@ -88,7 +90,12 @@ export default async function HomePage() {
               >
                 <span className="cat-name">{c.name}</span>
                 <span className="cat-desc">{c.desc}</span>
-                <span className="cat-count">{counts[c.slug] ?? 0} 条</span>
+                <span className="cat-count">
+                {counts[c.slug]?.count ?? 0} 条
+                {(counts[c.slug]?.fresh ?? 0) > 0 && (
+                  <em className="cat-fresh">本周 +{counts[c.slug]?.fresh}</em>
+                )}
+              </span>
               </Link>
             ))}
           </div>

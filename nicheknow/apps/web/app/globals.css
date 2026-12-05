@@ -2199,6 +2199,12 @@ mark.hl {
 
 /* ---------- 分类页本周角标 ---------- */
 
+.cat-card .cat-fresh {
+  margin-left: 6px;
+  font-size: 11px;
+  padding: 1px 6px;
+}
+
 .cat-fresh {
   display: inline-block;
   margin-left: 10px;
