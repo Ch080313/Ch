@@ -48,6 +48,7 @@
           <a href="#list" data-nav="list">通知</a>
           <a href="#campus" data-nav="campus">校区</a>
         <a href="#calendar" data-nav="calendar">日历</a>
+          <a href="#updates" data-nav="updates">更新</a>
           <a href="#guides" data-nav="guides">指南</a>
           <a href="#stats" data-nav="stats">看板</a>
           <a href="#sources" data-nav="sources">来源</a>
@@ -141,6 +142,16 @@
           </div>
           <div class="cal-grid" id="cal-grid"></div>
           <p class="cal-foot" id="cal-foot">演示数据为 2026 年 12 月。</p>
+        </div>
+      </section>
+
+      <section class="section" id="updates">
+        <div class="container">
+          <div class="section-head">
+            <h2>最近更新</h2>
+            <span class="section-note">按发布时间倒序，按天分组</span>
+          </div>
+          <div id="update-list"></div>
         </div>
       </section>
 
@@ -303,7 +314,25 @@
         ["services", "办事指南", "证明开具、场馆预约、流程指引", "#3F7D5A"],
       ];
 
-      const ITEMS = [
+      // 演示用的发布时间（真实站点来自 published_at）：用于「最近更新」时间线
+    const PUB_TIMES = {
+      "evt-1001": "2026-12-03",
+      "evt-1002": "2026-12-02",
+      "evt-1003": "2026-12-01",
+      "evt-1004": "2026-11-30",
+      "evt-1005": "2026-11-28",
+      "evt-1006": "2026-12-02",
+      "ntc-2001": "2026-12-04",
+      "ntc-2002": "2026-12-03",
+      "ntc-2003": "2026-12-02",
+      "ntc-2004": "2026-12-01",
+      "ntc-2005": "2026-11-29",
+      "ntc-2006": "2026-11-27",
+      "ntc-2007": "2026-12-03",
+      "ntc-2008": "2026-11-26",
+    };
+
+    const ITEMS = [
         { id: "evt-1001", title: "人工智能与城市计算：从大模型到城市治理", cat: "lectures", kind: "event", campus: "九龙湖", date: "12月5日 19:00", venue: "教三-105", org: "计算机科学与工程学院", signup: false, official: true, summary: "计算机学院学术讲座，介绍大模型在城市计算中的应用，含提问环节，面向全校师生开放。" },
         { id: "evt-1002", title: "2027 新年音乐会：梧桐树下", cat: "arts", kind: "event", campus: "四牌楼", date: "12月20日 19:30", venue: "大礼堂", org: "校团委", signup: true, official: true, summary: "校交响乐团与合唱团联合演出，凭学生证入场，座位有限先到先得。" },
         { id: "evt-1003", title: "百团大战：2026 学生社团招新嘉年华", cat: "recruitment", kind: "event", campus: "九龙湖", date: "12月6日 09:00", venue: "李文正图书馆前广场", org: "学生社团联合会", signup: false, official: true, summary: "全校 120 余个社团集中摆摊，现场可登记加入。" },
@@ -622,6 +651,48 @@
       return date ? date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate()) : "";
     }
     function sameDay(date, key) { return Boolean(date) && dayKey(date) === key; }
+
+    function updateDayLabel(iso) {
+      const now = new Date(2026, 11, 4, 9, 0);
+      const then = new Date(iso + "T08:00:00");
+      const days = Math.floor(
+        (new Date(now.getFullYear(), now.getMonth(), now.getDate()) -
+          new Date(then.getFullYear(), then.getMonth(), then.getDate())) /
+          86400000
+      );
+      if (days <= 0) return "今天";
+      if (days === 1) return "昨天";
+      if (days < 14) return days + " 天前";
+      return iso.slice(5).replace("-", "/");
+    }
+
+    function renderUpdates() {
+      const box = document.getElementById("update-list");
+      if (!box) return;
+      const meta = {};
+      CATEGORIES.forEach((row) => { meta[row[0]] = { name: row[1], color: row[3] }; });
+      const rows = ITEMS.map((i) => ({ item: i, pub: PUB_TIMES[i.id] || "" }))
+        .filter((r) => r.pub)
+        .sort((a, b) => b.pub.localeCompare(a.pub));
+      let html = "";
+      let lastDay = "";
+      rows.forEach((r) => {
+        const label = updateDayLabel(r.pub);
+        if (label !== lastDay) {
+          html += '<h3 class="update-day">' + escapeHtml(label) + "</h3>";
+          lastDay = label;
+        }
+        const c = meta[r.item.cat] || { name: r.item.cat, color: "#8aa" };
+        html +=
+          '<a class="update-row" href="#list" onclick="toggleDetail(\'' + r.item.id + '\');return false;">' +
+          '<span class="update-dot" style="background:' + c.color + '"></span>' +
+          '<span class="update-title">' + escapeHtml(r.item.title) + "</span>" +
+          '<span class="update-cat">' + escapeHtml(c.name) + "</span>" +
+          '<span class="update-time">' + escapeHtml(r.pub.slice(5).replace("-", "/")) + "</span>" +
+          "</a>";
+      });
+      box.innerHTML = html;
+    }
 
     let calMonth = { y: 2026, m: 12 };
 
@@ -1495,6 +1566,7 @@
       renderStats();
       renderCats();
       renderCalendar();
+      renderUpdates();
       runSearch("");
       runGuideSearch("");
 
@@ -1529,7 +1601,7 @@
       a.addEventListener("click", function () { setActive(a.dataset.nav, true); });
     });
 
-    var map = { cats: "cats", calendar: "calendar",
+    var map = { cats: "cats", calendar: "calendar", updates: "updates",
           campus: "campus", list: "list", guides: "guides", sources: "sources" };
     if ("IntersectionObserver" in window) {
       var observer = new IntersectionObserver(

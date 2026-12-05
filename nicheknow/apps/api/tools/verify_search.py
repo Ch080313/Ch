@@ -427,6 +427,9 @@ def main() -> int:
     check("预览日历可切月", "function shiftCal(" in pv and 'id="cal-title"' in pv)
     check("预览日历按年月过滤", "d.getMonth() + 1 !== month" in pv)
     check("预览日历不再写死 12 月", 'year + "-12-"' not in pv)
+    check("预览有最近更新时间线", 'id="updates"' in pv and "function renderUpdates(" in pv)
+    check("预览时间线按天分组", "updateDayLabel" in pv and "update-day" in pv)
+    check("预览时间线有发布时间表", "PUB_TIMES" in pv)
 
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")

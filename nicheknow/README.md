@@ -1403,3 +1403,14 @@ Next 应用第 46 步已经支持「办得最快」，预览页还没有。这�
 3. 时间脏值（`NaN`）直接跳过——`new Date(...).getTime()` 为 `NaN` 时比较永远 false，正好当过滤掉。
 
 自检：`verify_stats` 加 3 项 → 83 项；全量 19/19。
+
+## 84. 预览页补「最近更新」时间线（第 82 步）
+
+线上 demo 一直看不到「按天分组的时间线」——预览数据里根本没有发布时间，只有 `12月5日 19:00` 这种活动日期。
+
+- 加 `PUB_TIMES`（14 条 id → 发布日期），仅演示用，注释写明真实站点来自 `published_at`；
+- `renderUpdates()`：按发布时间倒序、`updateDayLabel()` 分「今天 / 昨天 / N 天前 / MM/DD」；
+- 每行带分类色点、标题、分类名、日期；点标题会展开该条详情（复用 `toggleDetail`）；
+- 导航加「更新」锚点，滚动观察者同步（否则点了不亮）。
+
+自检：`check_preview_js` expect 加 `renderUpdates`/`update-list`；`verify_search` 加 3 项 → 216 项；全量 19/19；standalone 127.7KB。

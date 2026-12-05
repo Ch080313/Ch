@@ -62,7 +62,7 @@ def main() -> int:
         "guide-q",
         "runGuideSearch",
         "paintGuides",
-        "sort-row", "data-nav", "setActiveNav", "renderCalendar", "cal-grid", "shiftCal", "cal-title",
+        "sort-row", "data-nav", "setActiveNav", "renderCalendar", "cal-grid", "shiftCal", "cal-title", "renderUpdates", "update-list",
         "renderStats", "stat-grid",
         "setSort",
         "toggleDetail",
