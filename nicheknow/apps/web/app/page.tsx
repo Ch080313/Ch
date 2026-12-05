@@ -18,7 +18,22 @@ export default async function HomePage() {
   const counts: Record<string, { count: number; fresh: number }> = {};
   for (const card of cards) counts[card.slug] = { count: card.count, fresh: card.newThisWeek };
 
-  const events = all.items.filter((i) => i.kind === "event").slice(0, 4);
+  // 近期活动：只要还没开始的，按开始时间从近到远；都结束了才回退到最近几场
+  const now = Date.now();
+  const upcomingEvents = all.items
+    .filter((i) => i.kind === "event" && i.startsAt)
+    .filter((i) => {
+      const start = new Date(i.startsAt as string).getTime();
+      return Number.isFinite(start) && start >= now;
+    })
+    .sort((a, b) => String(a.startsAt).localeCompare(String(b.startsAt)))
+    .slice(0, 4);
+  const events = upcomingEvents.length
+    ? upcomingEvents
+    : all.items
+        .filter((i) => i.kind === "event" && i.startsAt)
+        .sort((a, b) => String(b.startsAt).localeCompare(String(a.startsAt)))
+        .slice(0, 4);
   const notices = all.items.filter((i) => i.kind === "notice").slice(0, 4);
   const updated = [...all.items]
     .sort((a, b) => String(b.publishedAt ?? "").localeCompare(String(a.publishedAt ?? "")))
