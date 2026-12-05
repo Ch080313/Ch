@@ -4,14 +4,16 @@ import { SearchBox } from "@/components/search-box";
 import { ItemCard } from "@/components/item-card";
 import { getCategoryCards, getItems } from "@/lib/api";
 import { getStats } from "@/lib/stats";
+import { getGuides } from "@/lib/guides";
 
 const HOT = ["讲座", "奖学金", "选课", "校车", "社团招新", "简历"];
 
 export default async function HomePage() {
-  const [cards, all, stats] = await Promise.all([
+  const [cards, all, stats, guides] = await Promise.all([
     getCategoryCards(),
     getItems({ pageSize: 60 }),
     getStats(),
+    getGuides({ pageSize: 4 }),
   ]);
   const counts: Record<string, { count: number; fresh: number }> = {};
   for (const card of cards) counts[card.slug] = { count: card.count, fresh: card.newThisWeek };
@@ -99,6 +101,28 @@ export default async function HomePage() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-head">
+            <h2>常用办事指南</h2>
+            <Link className="more" href="/guides">
+              全部指南
+            </Link>
+          </div>
+          <ul className="guide-grid">
+            {guides.items.map((g) => (
+              <li key={g.slug}>
+                <Link className="guide-card" href={`/guides/${g.slug}`}>
+                  <span className="guide-title">{g.title}</span>
+                  <span className="guide-dept">{g.dept}</span>
+                  <span className="guide-summary">{g.summary}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
