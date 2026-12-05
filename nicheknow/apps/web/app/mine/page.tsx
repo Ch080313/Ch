@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 
 import { ItemCard } from "@/components/item-card";
-import { downloadText, exportFilename, favoritesToMarkdown } from "@/lib/export";
+import { downloadText, exportFilename, favoritesToIcs, favoritesToMarkdown, icsFilename } from "@/lib/export";
 import { getGuides, type Guide } from "@/lib/guides";
 import { CATEGORIES, categoryBySlug, relativeTime } from "@nicheknow/shared";
 import {
@@ -153,6 +153,8 @@ export default function MinePage() {
       setAppeals(await loadAppeals());
     }
   };
+
+  const favoriteEventCount = favorites.filter((fav) => Boolean(fav.item.startsAt)).length;
 
   const favoriteGroups = (() => {
     const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -322,18 +324,39 @@ export default function MinePage() {
           <p className="page-sub">
             条目收藏最多 100 条（超出时丢最旧的一条）；办事指南另算，见「收藏的指南」。
           </p>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() =>
-              downloadText(
-                exportFilename("nicheknow-favorites"),
-                favoritesToMarkdown(favorites, guideFavorites, new Date()),
-              )
-            }
-          >
-            导出清单（.md）
-          </button>
+          <div className="mine-head-actions">
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() =>
+                downloadText(
+                  exportFilename("nicheknow-favorites"),
+                  favoritesToMarkdown(favorites, guideFavorites, new Date()),
+                )
+              }
+            >
+              导出清单（.md）
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              disabled={favoriteEventCount === 0}
+              title={
+                favoriteEventCount === 0
+                  ? "收藏里还没有带时间的活动"
+                  : `把 ${favoriteEventCount} 场活动导出成日历`
+              }
+              onClick={() =>
+                downloadText(
+                  icsFilename(),
+                  favoritesToIcs(favorites),
+                  "text/calendar;charset=utf-8",
+                )
+              }
+            >
+              导出日程（.ics）
+            </button>
+          </div>
         </div>
         <section aria-label="我的收藏">
           {favorites.length === 0 ? (

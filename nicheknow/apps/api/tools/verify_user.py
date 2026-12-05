@@ -320,6 +320,15 @@ def main() -> int:
     check("两组名字", '"本周收藏"' in mine_src and '"更早收藏"' in mine_src, True)
     check("本周在前", 'a.slug === "week" ? -1 : 1' in mine_src, True)
 
+    print("5.11) 收藏导出日历")
+    check("有 ICS 生成", "favoritesToIcs" in exp_src, True)
+    check("ICS 结构完整", "BEGIN:VCALENDAR" in exp_src and "BEGIN:VEVENT" in exp_src, True)
+    check("只导有时间的", "if (!item.startsAt) continue;" in exp_src, True)
+    check("默认两小时", "2 * 60 * 60 * 1000" in exp_src, True)
+    check("转义与折行", "icsEscape" in exp_src and "icsFold" in exp_src, True)
+    check("我的页有日程按钮", "导出日程（.ics）" in mine_src, True)
+    check("无活动时禁用", "disabled={favoriteEventCount === 0}" in mine_src, True)
+
     print("6) 演示模式：内存回落行为与数据库一致")
     user_memory.reset()
     user_memory.ensure_user("u-aaa", "client-abc-001", now)

@@ -2893,3 +2893,5 @@ mark.hl {
 .suggest-list a { color: var(--green-900, #0B5D3B); text-decoration: none; border-bottom: 1px dashed #b9c9c0; }
 .suggest-list a:hover { border-bottom-style: solid; }
 .suggest-links { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.mine-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
