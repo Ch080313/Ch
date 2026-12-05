@@ -12,6 +12,7 @@ import { RecentSearches } from "@/components/recent-searches";
 import { ItemCard } from "@/components/item-card";
 import { search, SOURCE_NAME } from "@/lib/api";
 import { getGuides } from "@/lib/guides";
+import { getSources } from "@/lib/sources";
 
 export const metadata: Metadata = {
   title: "搜索",
@@ -79,16 +80,33 @@ export default async function SearchPage({
   const since = readSince(sp.since);
   const page = Math.max(1, Number(sp.page ?? "1") || 1);
 
-  const result = await search(q, {
-    category,
-    campus,
-    needSignup,
-    source,
-    since: since ? Number(since) : undefined,
-    page,
-    pageSize: 10,
-    sort,
-  });
+  const [result, sourceData] = await Promise.all([
+    search(q, {
+      category,
+      campus,
+      needSignup,
+      source,
+      since: since ? Number(since) : undefined,
+      page,
+      pageSize: 10,
+      sort,
+    }),
+    getSources().catch(() => null),
+  ]);
+  // 只列「有内容」的来源；没有后端时退回到已知的三个来源名（不带计数，避免编数字）
+  const sourceChips = (sourceData?.items ?? []).filter((s) => s.itemCount > 0);
+  const sourceLinks =
+    sourceChips.length > 1
+      ? sourceChips.map((s) => ({
+          id: s.id,
+          label: s.name.replace(/^东南大学/, "") || s.name,
+          count: s.itemCount,
+        }))
+      : Object.entries(SOURCE_NAME).map(([id, name]) => ({
+          id,
+          label: name.replace(/^东南大学/, "") || name,
+          count: 0,
+        }));
   const activeFilters: Array<{ key: string; label: string; href: string }> = [];
   if (category) {
     const name = CATEGORIES.find((c) => c.slug === category)?.name ?? category;
@@ -215,6 +233,30 @@ export default async function SearchPage({
           仅需报名
         </Link>
       </div>
+
+      {sourceLinks.length > 1 ? (
+        <div className="filters">
+          <span className="label">来源</span>
+          <Link
+            className="chip"
+            data-on={!source}
+            href={chipHref(sp, { source: undefined, page: undefined })}
+          >
+            全部
+          </Link>
+          {sourceLinks.map((s) => (
+            <Link
+              key={s.id}
+              className="chip"
+              data-on={source === s.id}
+              href={chipHref(sp, { source: s.id, page: undefined })}
+            >
+              {s.label}
+              {s.count > 0 ? <span className="chip-count">{s.count}</span> : null}
+            </Link>
+          ))}
+        </div>
+      ) : null}
 
       <div className="filters">
         <span className="label">排序</span>

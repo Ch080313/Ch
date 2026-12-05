@@ -336,6 +336,13 @@ def main() -> int:
     check("摘要样式存在", ".active-filters" in css_src and ".active-chip" in css_src)
     check("清空样式存在", ".active-clear" in css_src)
 
+    print("\n8.13) 搜索页来源筛选 chip")
+    check("搜索页引入 getSources", "getSources" in page_src)
+    check("来源 chip 行存在", 'className="label">来源' in page_src)
+    check("来源 chip 走 source 参数", "chipHref(sp, { source: s.id" in page_src)
+    check("无后端时回落来源名", "Object.entries(SOURCE_NAME)" in page_src)
+    check("来源 chip 有计数", "s.count > 0" in page_src and "chip-count" in page_src)
+
     failed = [name for ok, name in CHECKS if not ok]
     print(f"\n通过 {len(CHECKS) - len(failed)} 项，失败 {len(failed)} 项")
     for name in failed:
