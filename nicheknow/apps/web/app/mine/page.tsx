@@ -119,9 +119,11 @@ export default function MinePage() {
 
   const [cancellingAll, setCancellingAll] = useState(false);
   // 收藏多起来以后靠肉眼找条目太慢，给一个本地过滤（不打接口）
-  const [keyword, setKeyword] = useState("");
-  const needle = keyword.trim().toLowerCase();
-  const matchText = (...parts: (string | null | undefined)[]) =>
+  const [favKeyword, setFavKeyword] = useState("");
+  const [subKeyword, setSubKeyword] = useState("");
+  const favNeedle = favKeyword.trim().toLowerCase();
+  const subNeedle = subKeyword.trim().toLowerCase();
+  const matchText = (needle: string, ...parts: (string | null | undefined)[]) =>
     !needle || parts.filter(Boolean).join(" ").toLowerCase().includes(needle);
   const cancelAllSubscriptions = async () => {
     if (subscriptions.length === 0) return;
@@ -173,8 +175,10 @@ export default function MinePage() {
     }
   };
 
-  const visibleFavorites = needle
-    ? favorites.filter((fav) => matchText(fav.item.title, fav.item.categoryName, fav.item.campusName))
+  const visibleFavorites = favNeedle
+    ? favorites.filter((fav) =>
+        matchText(favNeedle, fav.item.title, fav.item.categoryName, fav.item.campusName),
+      )
     : favorites;
   const favoriteEventCount = visibleFavorites.filter((fav) => Boolean(fav.item.startsAt)).length;
 
@@ -196,9 +200,10 @@ export default function MinePage() {
     return Array.from(buckets.values()).sort((a, b) => (a.slug === "week" ? -1 : 1));
   })();
 
-  const visibleSubscriptions = needle
+  const visibleSubscriptions = subNeedle
     ? subscriptions.filter((sub) =>
         matchText(
+          subNeedle,
           sub.title,
           sub.category ? categoryBySlug(sub.category)?.name : "",
           sub.campus ? campusName(sub.campus) : "",
@@ -359,10 +364,10 @@ export default function MinePage() {
             className="mine-search-input"
             placeholder="在收藏里找标题、分类、校区"
             aria-label="搜索收藏"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
+            value={favKeyword}
+            onChange={(e) => setFavKeyword(e.target.value)}
           />
-          {needle && (
+          {favNeedle && (
             <span className="mine-search-count">
               {visibleFavorites.length} / {favorites.length}
             </span>
@@ -411,7 +416,7 @@ export default function MinePage() {
             needle ? (
               <div className="empty-state">
                 <p>收藏里没有包含「{keyword}」的条目。</p>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setKeyword("")}>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFavKeyword("")}>
                   清空搜索
                 </button>
               </div>
@@ -470,10 +475,10 @@ export default function MinePage() {
               className="mine-search-input"
               placeholder="在订阅里找分类、校区、关键词"
               aria-label="搜索订阅"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
+              value={subKeyword}
+              onChange={(e) => setSubKeyword(e.target.value)}
             />
-            {needle && (
+            {subNeedle && (
               <span className="mine-search-count">
                 {visibleSubscriptions.length} / {subscriptions.length}
               </span>
@@ -494,10 +499,10 @@ export default function MinePage() {
               </button>
             </div>
           )}
-          {visibleSubscriptions.length === 0 && subscriptions.length > 0 && needle ? (
+          {visibleSubscriptions.length === 0 && subscriptions.length > 0 && subNeedle ? (
             <div className="empty-state">
-              <p>订阅里没有包含「{keyword}」的条目。</p>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setKeyword("")}>
+              <p>订阅里没有包含「{subKeyword}」的条目。</p>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSubKeyword("")}>
                 清空搜索
               </button>
             </div>

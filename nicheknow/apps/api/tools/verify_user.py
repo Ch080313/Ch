@@ -337,8 +337,8 @@ def main() -> int:
     check("按钮有忙碌态", 'cancellingAll ? "正在取消…"' in mine_src, True)
 
     print("5.13) 我的页收藏搜索")
-    check("有关键词状态", "const [keyword, setKeyword]" in mine_src, True)
-    check("本地过滤收藏", "visibleFavorites" in mine_src and "matchText(fav.item.title" in mine_src, True)
+    check("有关键词状态", "const [favKeyword, setFavKeyword]" in mine_src, True)
+    check("本地过滤收藏", "visibleFavorites" in mine_src and "matchText(favNeedle," in mine_src, True)
     check("分组用可见列表", "for (const fav of visibleFavorites)" in mine_src, True)
     check("显示命中数", "visibleFavorites.length} / {favorites.length" in mine_src, True)
     check("搜不到可清空", "清空搜索" in mine_src, True)
@@ -350,6 +350,14 @@ def main() -> int:
         ),
         True,
     )
+
+    print("5.13) 两个搜索框互不干扰")
+    check("收藏关键字独立", 'const [favKeyword, setFavKeyword] = useState("")' in mine_src, True)
+    check("订阅关键字独立", 'const [subKeyword, setSubKeyword] = useState("")' in mine_src, True)
+    check("matchText 接收词", "const matchText = (needle: string" in mine_src, True)
+    check("收藏用 favNeedle", "matchText(favNeedle," in mine_src, True)
+    check("订阅用 subNeedle", "subNeedle,\n          sub.title" in mine_src, True)
+    check("不再共用 keyword", "value={keyword}" not in mine_src and "setKeyword(" not in mine_src, True)
 
     print("5.14) 我的页订阅搜索")
     check("有订阅过滤", "visibleSubscriptions" in mine_src, True)

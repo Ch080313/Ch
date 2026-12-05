@@ -1830,3 +1830,14 @@ nicheknow/apps/web/_*.py
 顺带修掉一个**时间炸弹**：`verify_search.py` 原来用「讲座」验证 `sort=upcoming`，而演示数据里那场讲座就在当天 19:00；到点之后这条断言就红。改成空查询浏览（池子里总有未来活动），并注释说明原因。
 
 自检：`verify_user.py` 106 项、`verify_search.py` 241 项。
+
+
+## 122. 两个搜索框各管各的（第 118 步）
+
+收藏和订阅共用一个 `keyword` 时，从收藏切到订阅会遇到一个尴尬：词还在，订阅页却显示「没有匹配」——其实只是两个 tab 的搜索词被混在了一起。
+
+- 两个 tab 各有自己的状态：`favKeyword` / `subKeyword`，`matchText(needle, ...parts)` 显式接收关键词。
+- 切 tab 不清空输入：用户在自己的 tab 里继续输入是正常的，切回来还能看到上次的关键词。
+- 计数（`N / M`）也各算各的。
+
+自检：`verify_user.py` 112 项。
