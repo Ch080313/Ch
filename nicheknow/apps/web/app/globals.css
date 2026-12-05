@@ -2853,3 +2853,27 @@ mark.hl {
 /* 指南空结果放宽（第 98 步） */
 .relax-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-500, #5b6b62); }
 .relax-line .chip { text-decoration: none; }
+
+/* 指南收藏待同步提示（第 105 步） */
+.sync-hint {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: #8a6410;
+  background: #fdf3dc;
+  border: 1px solid var(--gold-400, #e8b23a);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 0 0 12px;
+}
+
+.sync-hint .link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--green-700, #127a4b);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}

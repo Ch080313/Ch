@@ -407,6 +407,7 @@ export async function submitAppeal(
 // ---- 办事指南收藏（键与条目收藏分开，避免互相覆盖） ----
 
 const GUIDE_FAV_KEY = "nk:guide-fav";
+const PENDING_KEY = "nk:guide-fav-pending";
 
 /** 与后端 MAX_GUIDE_FAVORITES 保持一致：超出时丢最旧的一条。 */
 export const MAX_GUIDE_FAVORITES = 30;
@@ -437,19 +438,52 @@ export function toggleGuideFavorite(guide: GuideFavoriteView): boolean {
   return !exists;
 }
 
-export async function syncGuideFavorite(slug: string, guide: GuideFavoriteView, on: boolean): Promise<void> {
+function pending(): string[] {
+  return readLocal<string[]>(PENDING_KEY, []).filter((s) => typeof s === "string" && s);
+}
+
+function markPending(slug: string, on: boolean): void {
+  const list = pending().filter((s) => s !== slug);
+  if (on) list.push(slug);
+  writeLocal(PENDING_KEY, list.slice(0, MAX_GUIDE_FAVORITES));
+}
+
+export function pendingGuideFavorites(): number {
+  return pending().length;
+}
+
+async function pushOne(slug: string, on: boolean): Promise<boolean> {
   try {
     const clientId = getClientId();
     const url = `${API_BASE}/v1/me/guide-favorites/${encodeURIComponent(slug)}`;
-    await fetch(url, {
+    const res = await fetch(url, {
       method: on ? "PUT" : "DELETE",
       headers: { "X-Client-Id": clientId },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
+    return res.ok;
   } catch {
-    // 后端不可用时本地已经生效，不打断交互
+    return false;
   }
+}
+
+export async function syncGuideFavorite(slug: string, guide: GuideFavoriteView, on: boolean): Promise<void> {
+  const ok = await pushOne(slug, on);
+  markPending(slug, !ok);
   void guide;
+}
+
+/** 重试所有待同步条目；返回仍失败的条数。 */
+export async function flushGuideFavorites(): Promise<number> {
+  const slugs = pending();
+  let left = 0;
+  for (const slug of slugs) {
+    const on = localGuideFavorite(slug);
+    const ok = await pushOne(slug, on);
+    if (!ok) left += 1;
+    else markPending(slug, false);
+  }
+  return left;
 }
 
 /**

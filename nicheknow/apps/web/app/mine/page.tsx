@@ -9,8 +9,10 @@ import {
   downloadFeedIcs,
   loadAppeals,
   fetchGuideFavorites,
+  flushGuideFavorites,
   loadFavorites,
   loadGuideFavorites,
+  pendingGuideFavorites,
   loadNotifications,
   loadSubscriptions,
   localReports,
@@ -47,6 +49,7 @@ const REASON_LABEL: Record<string, string> = {
 export default function MinePage() {
   const [tab, setTab] = useState<Tab>("favorites");
   const [guideFavs, setGuideFavs] = useState<ReturnType<typeof loadGuideFavorites>>([]);
+  const [pending, setPending] = useState(0);
   const [favorites, setFavorites] = useState<FavoriteView[]>([]);
   const [subscriptions, setSubscriptions] = useState<SubscriptionView[]>([]);
   const [reports, setReports] = useState<ReportView[]>([]);
@@ -76,6 +79,7 @@ export default function MinePage() {
 
   useEffect(() => {
     setGuideFavs(loadGuideFavorites());
+    setPending(pendingGuideFavorites());
     let alive = true;
     void fetchGuideFavorites().then((rows) => {
       if (alive && rows) setGuideFavs(rows);
@@ -169,6 +173,21 @@ export default function MinePage() {
 
       {tab === "guides" && (
         <section>
+          {pending > 0 ? (
+            <p className="sync-hint">
+              {pending} 条收藏还没同步到服务端，
+              <button
+                type="button"
+                className="link-btn"
+                onClick={async () => {
+                  const left = await flushGuideFavorites();
+                  setPending(left);
+                }}
+              >
+                重试
+              </button>
+            </p>
+          ) : null}
           {guideFavs.length === 0 ? (
             <p className="empty-sub">
               还没有收藏指南。去 <Link href="/guides">办事指南</Link> 挑一条，点「☆ 收藏这条」。
