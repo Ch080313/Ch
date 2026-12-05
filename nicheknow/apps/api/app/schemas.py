@@ -29,6 +29,7 @@ class Category(BaseModel):
     kind: ItemKind
     desc: str
     count: int = 0
+    new_this_week: int = 0
 
 
 class Item(BaseModel):

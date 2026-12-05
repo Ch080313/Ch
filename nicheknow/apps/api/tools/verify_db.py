@@ -125,6 +125,17 @@ def main() -> int:
     counts = rows(conn, sql.category_counts())
     check("分类计数行数", len(counts), 12)
     check("分类计数合计", sum(int(r["total"]) for r in counts), 14)
+
+    # 带 since 的版本要额外出 fresh 列，且合计不超过总数（本周新增是总数的子集）
+    fresh_rows = rows(conn, sql.category_counts("2026-11-27T00:00:00+08:00"))
+    check("本周新增列存在", all("fresh" in r.keys() for r in fresh_rows), True)
+    check(
+        "本周新增是总数的子集",
+        sum(int(r["fresh"] or 0) for r in fresh_rows) <= sum(int(r["total"]) for r in fresh_rows),
+        True,
+    )
+    check("不传 since 时不算本周", "fresh" in rows(conn, sql.category_counts())[0].keys(), False)
+
     events = rows(conn, sql.events_between("2026-12-01", "2026-12-31"))
     check("12 月场次", len(events), 7)
     check("场次带标题", all(r["title"] for r in events), True)

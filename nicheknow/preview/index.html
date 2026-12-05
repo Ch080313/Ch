@@ -366,13 +366,20 @@
 
     function renderCats() {
         const counts = {};
-        ITEMS.forEach((i) => (counts[i.cat] = (counts[i.cat] || 0) + 1));
+        const fresh = {};
+        // 与后端同一口径：最近 7 天「发布」的才算本周（活动日期不算）
+        const weekAgo = new Date(new Date(2026, 11, 4, 9, 0).getTime() - 7 * 24 * 3600 * 1000);
+        ITEMS.forEach((i) => {
+          counts[i.cat] = (counts[i.cat] || 0) + 1;
+          const published = itemMoment({ startsAt: i.publishedAt });
+          if (published && published >= weekAgo) fresh[i.cat] = (fresh[i.cat] || 0) + 1;
+        });
         document.getElementById("cats-grid").innerHTML = CATEGORIES.map(
           ([slug, name, desc, color]) => `
           <a class="cat-card" href="#" style="border-top-color:${color}" onclick="filterCat('${slug}'); return false">
             <span class="cat-name">${name}</span>
             <span class="cat-desc">${desc}</span>
-            <span class="cat-count">${counts[slug] || 0} 条</span>
+            <span class="cat-count">${counts[slug] || 0} 条${fresh[slug] ? ` <em class="cat-fresh">本周 +${fresh[slug]}</em>` : ""}</span>
           </a>`,
         ).join("");
         document.getElementById("footer-cats").innerHTML = CATEGORIES.slice(0, 6)

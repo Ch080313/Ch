@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .. import mock
+
+TZ = timezone(timedelta(hours=8))
 from ..schemas import CampusSlug, Category, CategorySlug, Item, SearchResult
 from ..services import search as memory_search
 from . import sql
@@ -214,14 +216,24 @@ async def get_item(session: AsyncSession | None, item_id: str) -> Item | None:
     return row_to_item(rows[0]) if rows else None
 
 
-async def list_categories(session: AsyncSession | None) -> list[Category]:
-    rows = await _fetch(session, sql.category_counts())
+def _week_ago(now: datetime | None = None) -> str:
+    moment = now or datetime.now(TZ)
+    return (moment - timedelta(days=7)).isoformat(timespec="seconds")
+
+
+async def list_categories(session: AsyncSession | None, *, now: datetime | None = None) -> list[Category]:
+    since = _week_ago(now)
+    rows = await _fetch(session, sql.category_counts(since))
+    fresh: dict[str, int] = {}
     if rows is None:
         counts: dict[str, int] = {}
         for item in mock.ITEMS:
             counts[item.category] = counts.get(item.category, 0) + 1
+            if (item.published_at or "") >= since:
+                fresh[item.category] = fresh.get(item.category, 0) + 1
     else:
         counts = {str(r["category"]): int(r["total"]) for r in rows}
+        fresh = {str(r["category"]): int(r["fresh"] or 0) for r in rows}
 
     return [
         Category(
@@ -230,6 +242,7 @@ async def list_categories(session: AsyncSession | None) -> list[Category]:
             kind=str(cat["kind"]),  # type: ignore[arg-type]
             desc=str(cat["desc"]),
             count=counts.get(str(cat["slug"]), 0),
+            new_this_week=fresh.get(str(cat["slug"]), 0),
         )
         for cat in CATEGORIES_RAW
     ]

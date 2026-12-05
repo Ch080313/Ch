@@ -40,6 +40,11 @@ export interface ListQuery {
 
 type RawRecord = Record<string, unknown>;
 
+const asNumber = (value: unknown, fallback = 0): number => {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+};
+
 const asString = (value: unknown, fallback = ""): string =>
   typeof value === "string" ? value : fallback;
 
@@ -225,6 +230,36 @@ export async function getItem(id: string): Promise<Item | undefined> {
   const raw = await safeGet<RawRecord | null>(`/v1/items/${id}`, () => null);
   if (raw) return normalizeItem(raw);
   return MOCK_ITEMS.find((i) => i.id === id);
+}
+
+export interface CategoryCard {
+  slug: string;
+  count: number;
+  newThisWeek: number;
+}
+
+/**
+ * 分类的数量卡：总数 + 本周新增。
+ * 后端不可用时按本地演示数据现算（7 天窗口与后端一致），保证分类页角标不会突然消失。
+ */
+export async function getCategoryCards(): Promise<CategoryCard[]> {
+  const raw = await safeGet<RawRecord[] | null>(`/v1/categories`, () => null);
+  if (raw && Array.isArray(raw)) {
+    return raw.map((row) => ({
+      slug: asString(row.slug),
+      count: asNumber(row.count),
+      newThisWeek: asNumber(row.new_this_week ?? row.newThisWeek),
+    }));
+  }
+  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const cards = new Map<string, CategoryCard>();
+  for (const item of MOCK_ITEMS) {
+    const card = cards.get(item.category) ?? { slug: item.category, count: 0, newThisWeek: 0 };
+    card.count += 1;
+    if ((item.publishedAt ?? "") >= since) card.newThisWeek += 1;
+    cards.set(item.category, card);
+  }
+  return [...cards.values()];
 }
 
 export async function getCategoryCounts(): Promise<Record<string, number>> {

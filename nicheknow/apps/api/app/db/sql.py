@@ -137,7 +137,21 @@ def get_item(item_id: str) -> tuple[str, dict[str, object]]:
     )
 
 
-def category_counts() -> tuple[str, dict[str, object]]:
+def category_counts(since: str | None = None) -> tuple[str, dict[str, object]]:
+    """分类计数；给了 since 就顺带算「本周新增」。
+
+    用 SUM(CASE WHEN ...) 而不是两个查询：分类页要同时显示总数与本周数，
+    两次往返既慢又可能出现两数不一致（中间刚好有人入库）。
+    """
+    if since:
+        return (
+            """SELECT category, COUNT(*) AS total,
+                      SUM(CASE WHEN COALESCE(published_at, '') >= :since THEN 1 ELSE 0 END) AS fresh
+               FROM items
+               WHERE status = 'published'
+               GROUP BY category""",
+            {"since": since},
+        )
     return (
         """SELECT category, COUNT(*) AS total
            FROM items

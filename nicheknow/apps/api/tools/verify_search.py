@@ -224,29 +224,31 @@ def main() -> int:
     from app.search.engine import _published_moment
 
     now = datetime.now(timezone.utc)
-    recent = engine.search("讲座", since_days=7)
-    check(recent.total > 0, f"近 7 天有结果（{recent.total} 条）")
+    # 演示数据的发布时间固定在 2026 年 11–12 月，用「7 天」断言会随运行日期变成空集，
+    # 所以这里用 90 天窗口保证有样本，再用「窄窗不多于宽窗」验证过滤本身。
+    wide = engine.search("讲座", since_days=90)
+    check(wide.total > 0, f"近 90 天有结果（{wide.total} 条）")
     check(
-        all((now - _published_moment(i)).days <= 8 for i in recent.items),
-        "近 7 天结果都在窗口内",
+        all((now - _published_moment(i)).days <= 91 for i in wide.items),
+        "近 90 天结果都在窗口内",
     )
     month = engine.search("讲座", since_days=30)
-    check(month.total >= recent.total, f"近 30 天不少于近 7 天（{month.total} ≥ {recent.total}）")
+    check(month.total <= wide.total, f"近 30 天不多于近 90 天（{month.total} ≤ {wide.total}）")
     check(
         all((now - _published_moment(i)).days <= 31 for i in month.items),
         "近 30 天结果都在窗口内",
     )
 
-    browse_recent = engine.browse(since_days=7)
+    browse_recent = engine.browse(since_days=90)
     check(browse_recent.total > 0, "空查询也能按时间窗浏览")
     check(
-        all((now - _published_moment(i)).days <= 8 for i in browse_recent.items),
+        all((now - _published_moment(i)).days <= 91 for i in browse_recent.items),
         "浏览分支同样过滤",
     )
 
     # 窗口收紧后，能把“只靠时间过滤”和“真的没内容”区分开
     narrow = engine.search("讲座", since_days=1)
-    check(narrow.total <= recent.total, f"窗口越窄结果越少（{narrow.total} ≤ {recent.total}）")
+    check(narrow.total <= month.total, f"窗口越窄结果越少（{narrow.total} ≤ {month.total}）")
 
     router_src = (ROOT / "app" / "routers" / "search.py").read_text(encoding="utf-8")
     engine_src = (ROOT / "app" / "search" / "engine.py").read_text(encoding="utf-8")

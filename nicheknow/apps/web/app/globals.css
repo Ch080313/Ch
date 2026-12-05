@@ -2196,3 +2196,18 @@ mark.hl {
   line-height: 1.7;
   color: var(--ink-700);
 }
+
+/* ---------- 分类页本周角标 ---------- */
+
+.cat-fresh {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gold-100, #fdf3dc);
+  color: #8a6410;
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: middle;
+  letter-spacing: 0;
+}

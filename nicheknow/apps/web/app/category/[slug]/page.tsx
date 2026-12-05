@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CATEGORIES, categoryBySlug } from "@nicheknow/shared";
 import { ItemCard } from "@/components/item-card";
 import { SubscribeButton } from "@/components/subscribe-button";
-import { getItems } from "@/lib/api";
+import { getCategoryCards, getItems } from "@/lib/api";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -29,7 +29,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   if (!cat) notFound();
 
   const page = Math.max(1, Number(pageRaw ?? "1") || 1);
-  const result = await getItems({ category: cat.slug, page, pageSize: 10 });
+  const [result, cards] = await Promise.all([
+    getItems({ category: cat.slug, page, pageSize: 10 }),
+    getCategoryCards(),
+  ]);
+  const fresh = cards.find((card) => card.slug === cat.slug)?.newThisWeek ?? 0;
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
 
   return (
@@ -38,7 +42,14 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         <p style={{ color: "var(--green-700)", fontSize: 13, margin: "0 0 8px" }}>
           {cat.kind === "event" ? "活动" : "通知"} / {cat.name}
         </p>
-        <h1 className="page-title">{cat.name}</h1>
+        <h1 className="page-title">
+          {cat.name}
+          {fresh > 0 && (
+            <span className="cat-fresh" title="最近 7 天新发布的条目数">
+              本周 +{fresh}
+            </span>
+          )}
+        </h1>
         <p className="page-lede">{cat.desc}</p>
       </div>
 
