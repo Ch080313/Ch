@@ -132,6 +132,7 @@ export default function MinePage() {
   // 收藏多起来以后靠肉眼找条目太慢，给一个本地过滤（不打接口）
   const [favKeyword, setFavKeyword] = useState("");
   const [server, setServer] = useState<ServerState | null>(null);
+  const [favCampus, setFavCampus] = useState<string>("");
   const [subKeyword, setSubKeyword] = useState("");
   const favNeedle = favKeyword.trim().toLowerCase();
   const subNeedle = subKeyword.trim().toLowerCase();
@@ -187,11 +188,15 @@ export default function MinePage() {
     }
   };
 
-  const visibleFavorites = favNeedle
-    ? favorites.filter((fav) =>
-        matchText(favNeedle, fav.item.title, fav.item.categoryName, fav.item.campusName),
-      )
-    : favorites;
+  const favCampusOptions = Array.from(
+    new Set(favorites.map((fav) => fav.item.campusName).filter(Boolean)),
+  ).sort((a, b) => a.localeCompare(b));
+
+  const visibleFavorites = favorites.filter((fav) => {
+    if (favCampus && fav.item.campusName !== favCampus) return false;
+    if (!favNeedle) return true;
+    return matchText(favNeedle, fav.item.title, fav.item.categoryName, fav.item.campusName);
+  });
   const favoriteEventCount = visibleFavorites.filter((fav) => Boolean(fav.item.startsAt)).length;
 
   const favoriteGroups = (() => {
@@ -384,13 +389,37 @@ export default function MinePage() {
             value={favKeyword}
             onChange={(e) => setFavKeyword(e.target.value)}
           />
-          {favNeedle && (
+          {(favNeedle || favCampus) && (
             <span className="mine-search-count">
               {visibleFavorites.length} / {favorites.length}
             </span>
           )}
         </div>
-        <div className="mine-head">
+                {favCampusOptions.length > 1 && (
+          <div className="filters" role="group" aria-label="按校区筛选收藏">
+            <span className="filter-label">校区</span>
+            <button
+              type="button"
+              className={favCampus ? "chip" : "chip chip-on"}
+              aria-pressed={!favCampus}
+              onClick={() => setFavCampus("")}
+            >
+              全部
+            </button>
+            {favCampusOptions.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className={favCampus === name ? "chip chip-on" : "chip"}
+                aria-pressed={favCampus === name}
+                onClick={() => setFavCampus(favCampus === name ? "" : name)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
+<div className="mine-head">
           <p className="page-sub">
             条目收藏最多 100 条（超出时丢最旧的一条）；办事指南另算，见「收藏的指南」。
           </p>

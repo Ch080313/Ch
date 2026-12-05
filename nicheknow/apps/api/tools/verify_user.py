@@ -351,6 +351,13 @@ def main() -> int:
         True,
     )
 
+    print("5.11) 收藏按校区筛")
+    check("校区状态", 'const [favCampus, setFavCampus]' in mine_src, True)
+    check("校区选项来自收藏", "favCampusOptions" in mine_src and ".filter(Boolean)" in mine_src, True)
+    check("先筛校区再筛词", "if (favCampus && fav.item.campusName !== favCampus) return false;" in mine_src, True)
+    check("有校区 chip 组", 'aria-label="按校区筛选收藏"' in mine_src, True)
+    check("计数含校区条件", "{(favNeedle || favCampus) && (" in mine_src, True)
+
     print("5.12) 我的页显示服务端状态")
     lib_me = (pathlib.Path(__file__).resolve().parents[3] / "apps/web/lib/me.ts").read_text(encoding="utf-8")
     check("探测函数", "export async function probeServer" in lib_me, True)
