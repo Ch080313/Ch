@@ -11,7 +11,7 @@ import {
   type Item,
 } from "@nicheknow/shared";
 import { FavoriteButton } from "@/components/favorite-button";
-import { API_BASE, getItem, getRelatedGuides, getRelatedItems } from "@/lib/api";
+import { API_BASE, getItem, getNearbyItems, getRelatedGuides, getRelatedItems } from "@/lib/api";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -78,9 +78,10 @@ export default async function ItemPage({ params }: Props) {
   if (!item) notFound();
 
   // 相关推荐与正文并行取，避免详情页串行等待两个接口
-  const [related, guides] = await Promise.all([
+  const [related, guides, nearby] = await Promise.all([
     getRelatedItems(item.id, 4),
     getRelatedGuides(item.id, 3),
+    getNearbyItems(item.id, 3),
   ]);
 
   const cat = categoryBySlug(item.category);
@@ -180,6 +181,30 @@ export default async function ItemPage({ params }: Props) {
                   {entry.reason ? `${entry.reason} · ` : ""}
                   {categoryBySlug(entry.category)?.name ?? ""} ·{" "}
                   {formatDate(entry.startsAt ?? entry.publishedAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {nearby.length > 0 && (
+        <section className="related" aria-label="同校区还有什么">
+          <div className="section-head">
+            <h2 className="related-heading">同校区还有什么</h2>
+            <Link className="more" href={`/search?campus=${item.campus}`}>
+              {campusName(item.campus)}全部
+            </Link>
+          </div>
+          <ul className="related-list">
+            {nearby.map((entry) => (
+              <li key={entry.id}>
+                <Link className="related-title" href={`/item/${entry.id}`}>
+                  {entry.title}
+                </Link>
+                <span className="related-meta">
+                  {entry.reason}
+                  {entry.startsAt ? ` · ${formatDate(entry.startsAt)}` : ""}
                 </span>
               </li>
             ))}

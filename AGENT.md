@@ -193,6 +193,7 @@ pnpm lint && pnpm typecheck
 - 第 44 步：搜索页筛选摘要（`activeFilters` 逐项移除 + 清空保留关键词；verify_search 144 项）。
 - 第 45 步：首页「常用办事指南」条（4 张卡片 → `/guides/{slug}`；verify_stats 60 项）。
 - 第 46 步：指南列表「最快办结」排序（`duration_minutes()` 估时 + `sort_guides()`；verify_guide 119 项）。
+- 第 47 步：条目详情「同校区还有什么」（`related.nearby()` + `/v1/items/{id}/nearby`；verify_related 64 项）。
 下一步对应的候选（未开始）：官网适配器覆盖更多院系、订阅邮件（需成本，暂缓）。
 - 第 18 步已完成：公开来源页 `/sources` + `GET /v1/sources`（14 来源，状态与后台同源）。
 

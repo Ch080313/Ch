@@ -61,6 +61,20 @@ def text_of(row: Any) -> str:
     )
 
 
+def _when(raw: Any) -> datetime | None:
+    """ISO 文本 → datetime（带时区）；解析不出来返回 None。"""
+    if isinstance(raw, datetime):
+        return raw if raw.tzinfo else raw.replace(tzinfo=timezone.utc)
+    text = str(raw or "").strip()
+    if not text:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
 def _stamp(row: Any) -> float:
     """排序用时间戳：优先活动开始时间，其次是发布时间。"""
     raw = _get(row, "starts_at", None) or _get(row, "published_at", None)
@@ -213,3 +227,47 @@ def rank_items_for_guide(
         scored.append((value, _stamp(row), data))
     scored.sort(key=lambda row: (-row[0], -row[1]))
     return [row[2] for row in scored[:size]]
+
+def nearby(
+    target: Any,
+    pool: Iterable[Any],
+    *,
+    limit: int = 3,
+    now: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """同一校区还有什么可去：先给还没开始的活动（按开始时间升序），不够再用同校区通知补。
+
+    与 `rank_items` 的区别：这里**不要求同类目**。用户站在某个校区，
+    「这附近还有什么」才是问题；同校区的讲座与社团活动都应该出现。
+    """
+    size = max(LIMIT_MIN, min(LIMIT_MAX, int(limit)))
+    moment = now or datetime.now(timezone.utc)
+    campus = _get(target, "campus", "")
+    target_id = _get(target, "id", "")
+    if not campus:
+        return []
+
+    events: list[tuple[float, dict[str, Any]]] = []
+    notices: list[tuple[float, dict[str, Any]]] = []
+    for row in pool:
+        if _get(row, "id", "") == target_id:
+            continue
+        if _get(row, "campus", "") != campus:
+            continue
+        status = _get(row, "status", "published")
+        if status and status != "published":
+            continue
+        starts = _when(_get(row, "starts_at", ""))
+        data = dict(row) if isinstance(row, dict) else dict(row.model_dump())
+        data["reason"] = "同校区 · " + ("即将开始" if starts and starts >= moment else "近期")
+        if _get(row, "kind", "notice") == "event" and starts and starts >= moment:
+            events.append((starts.timestamp(), data))
+        else:
+            notices.append((_stamp(row), data))
+
+    events.sort(key=lambda row: row[0])
+    notices.sort(key=lambda row: -row[0])
+    picked = [data for _, data in events[:size]]
+    if len(picked) < size:
+        picked.extend(data for _, data in notices[: size - len(picked)])
+    return picked

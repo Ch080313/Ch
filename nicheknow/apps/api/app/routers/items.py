@@ -82,3 +82,18 @@ async def related_guides(
         RelatedGuide(**{**present_guide(row).model_dump(), "reason": row.get("reason", "")})
         for row in rows
     ]
+
+@router.get(
+    "/items/{item_id}/nearby",
+    response_model=list[RelatedItem],
+    summary="同一校区的其他安排（未开始的优先）",
+)
+async def nearby_items(
+    item_id: str,
+    session: SessionDep,
+    limit: int = Query(default=3, ge=1, le=8),
+) -> list[RelatedItem]:
+    if await repo.get_item(session, item_id) is None:
+        raise HTTPException(status_code=404, detail="item not found")
+    rows = await related_repo.nearby_items(session, item_id, limit=limit)
+    return [RelatedItem(**row) for row in rows]

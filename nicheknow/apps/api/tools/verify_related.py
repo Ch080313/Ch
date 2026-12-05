@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]  # nicheknow/
@@ -201,6 +202,40 @@ def main() -> int:
     check("推荐理由字段存在", "reason: str" in schemas_py)
     check("服务文件存在", (ROOT / "apps/api/app/services/related.py").is_file())
     check("取数文件存在", (ROOT / "apps/api/app/db/related_repo.py").is_file())
+
+    total = PASSED + len(FAILED)
+    print()
+    print(f"相关推荐自检：{PASSED}/{total} 通过")
+    print("\n11) 同校区推荐")
+    from app.services import related as rel
+
+    now = datetime(2026, 12, 5, 10, 0, tzinfo=timezone(timedelta(hours=8)))
+    pool = [
+        {"id": "x1", "campus": "jiulonghu", "kind": "event", "status": "published", "title": "晚场讲座", "starts_at": "2026-12-09T19:00:00+08:00"},
+        {"id": "x2", "campus": "jiulonghu", "kind": "event", "status": "published", "title": "明天沙龙", "starts_at": "2026-12-06T14:00:00+08:00"},
+        {"id": "x3", "campus": "jiulonghu", "kind": "notice", "status": "published", "title": "教务通知", "published_at": "2026-12-03T09:00:00+08:00"},
+        {"id": "x4", "campus": "sipailou", "kind": "event", "status": "published", "title": "牌区活动", "starts_at": "2026-12-07T19:00:00+08:00"},
+        {"id": "x5", "campus": "jiulonghu", "kind": "event", "status": "published", "title": "已结束", "starts_at": "2026-11-01T19:00:00+08:00"},
+        {"id": "x6", "campus": "jiulonghu", "kind": "event", "status": "hidden", "title": "被隐藏", "starts_at": "2026-12-08T19:00:00+08:00"},
+        {"id": "x7", "campus": "jiulonghu", "kind": "event", "status": "published", "title": "自己", "starts_at": "2026-12-07T19:00:00+08:00"},
+    ]
+    target = pool[-1]
+    picked = rel.nearby(target, pool, limit=3, now=now)
+    ids = [row["id"] for row in picked]
+    check("同校区只留本校", "x4" not in ids)
+    check("排除自己", "x7" not in ids)
+    check("排除隐藏", "x6" not in ids)
+    check("未开始活动在前", ids[:2] == ["x2", "x1"])
+    check("通知补位", "x3" in ids)
+    check("理由写同校区", picked[0]["reason"].startswith("同校区"))
+    check("无校区返回空", rel.nearby({"id": "z", "campus": ""}, pool) == [])
+
+    repo_src = (ROOT / "apps/api/app/db/related_repo.py").read_text(encoding="utf-8")
+    router_src = (ROOT / "apps/api/app/routers/items.py").read_text(encoding="utf-8")
+    page_src = (ROOT / "apps/web/app/item/[id]/page.tsx").read_text(encoding="utf-8")
+    check("仓库有同校区取数", "async def nearby_items" in repo_src)
+    check("路由挂载同校接口", "/items/{item_id}/nearby" in router_src)
+    check("详情页有同校区块", "同校区还有什么" in page_src and "getNearbyItems" in page_src)
 
     total = PASSED + len(FAILED)
     print()

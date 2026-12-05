@@ -295,6 +295,29 @@ export async function getRelatedItems(id: string, limit = 4): Promise<RelatedEnt
 }
 
 /** 条目详情页的「相关办事指南」：后端不可用时不强行编造，返回空数组 */
+export async function getNearbyItems(id: string, limit = 3): Promise<RelatedEntry[]> {
+  const raw = await safeGet<RawRecord[] | null>(`/v1/items/${encodeURIComponent(id)}/nearby?limit=${limit}`);
+  if (!Array.isArray(raw)) {
+    // 演示模式：同校区、未开始的活动优先，其次同校区最新通知
+    const campus = MOCK_ITEMS.find((i) => i.id === id)?.campus;
+    if (!campus) return [];
+    const now = Date.now();
+    return MOCK_ITEMS.filter((i) => i.id !== id && i.campus === campus)
+      .sort((a, b) => {
+        const left = a.startsAt ? Date.parse(a.startsAt) : 0;
+        const right = b.startsAt ? Date.parse(b.startsAt) : 0;
+        const leftUp = left > now;
+        const rightUp = right > now;
+        if (leftUp !== rightUp) return leftUp ? -1 : 1;
+        if (leftUp) return left - right;
+        return Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+      })
+      .slice(0, limit)
+      .map((i) => normalizeItem(i as unknown as RawRecord) as unknown as RelatedEntry);
+  }
+  return raw.map((row) => normalizeItem(row) as unknown as RelatedEntry);
+}
+
 export async function getRelatedGuides(id: string, limit = 3): Promise<RelatedGuideLink[]> {
   const raw = await safeGet<RawRecord[] | null>(
     `/v1/items/${encodeURIComponent(id)}/guides?limit=${limit}`,

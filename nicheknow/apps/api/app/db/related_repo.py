@@ -89,3 +89,20 @@ async def items_for_guide(
         return []
     pool = await item_repo.pool(session, limit=400)
     return svc.rank_items_for_guide(guide, pool, limit=limit)
+
+async def nearby_items(
+    session: AsyncSession | None, item_id: str, *, limit: int = 3
+) -> list[dict[str, Any]]:
+    """同校区的其他安排：演示模式与服务模式走同一套规则。"""
+    if session is None:
+        pool = _seed_items()
+        target = _find(pool, "id", item_id)
+        return svc.nearby(target, pool, limit=limit) if target else []
+
+    from . import repo as item_repo
+
+    target = await item_repo.get_item(session, item_id)
+    if target is None:
+        return []
+    pool = await item_repo.pool(session, limit=400)
+    return svc.nearby(target, pool, limit=limit)
