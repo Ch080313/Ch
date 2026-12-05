@@ -100,6 +100,14 @@ check("错误页可重试", "reset()" in err.read_text(encoding="utf-8"))
 check("错误页显示错误编号", "error.digest" in err.read_text(encoding="utf-8"))
 check("404/错误页样式", ".notfound-code" in css_text and ".notfound-actions" in css_text)
 
+ld = WEB / "app/loading.tsx"
+check("有加载骨架", ld.exists())
+_ld = ld.read_text(encoding="utf-8")
+check("骨架可访问性", "aria-busy" in _ld and "aria-live" in _ld)
+check("骨架有卡片列表", "skeleton-card" in _ld and "[0, 1, 2, 3, 4, 5]" in _ld)
+check("骨架样式", ".skeleton-page" in css_text and "@keyframes skeleton-shimmer" in css_text)
+check("骨架尊重减少动效", "prefers-reduced-motion" in css_text)
+
 passed = sum(1 for _, ok in CHECKS if ok)
 failed = [(name, ok) for name, ok in CHECKS if not ok]
 for name, ok in CHECKS:

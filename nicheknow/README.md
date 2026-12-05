@@ -1477,3 +1477,13 @@ Next 应用第 46 步已经支持「办得最快」，预览页还没有。这�
 - `globals.css` 补 `.notfound*`（金色 404、绿色标题、chip 行）。
 
 自检：`verify_vi` 加 7 项 → 45 项；全量 19/19。
+
+## 91. 加载骨架屏（第 89 步）
+
+页面是服务端渲染、API 还有 1.2s 超时兜底，网络慢时用户会先看到一片白——比慢更糟的是「不知道在不在加载」。
+
+- `apps/web/app/loading.tsx`：标题/摘要/筛选 chip 的骨架 + 6 张卡片占位 + 「正在取最近的校园信息…」；
+- `globals.css`：`.skeleton` 用渐变背景 + `skeleton-shimmer` 动画；`@media (prefers-reduced-motion: reduce)` 下关掉动画（前庭敏感用户不该被闪）；
+- 无障碍：`aria-busy="true"` + `aria-live="polite"`，读屏会念「正在取…」而不是一堆空块。
+
+自检：`verify_vi` 加 5 项 → 50 项；全量 19/19。
