@@ -20,16 +20,46 @@ const TIER_HINT: Record<string, string> = {
   C: "学生组织与社团的机构号，14 天窗口，仅收录公开内容",
 };
 
+const TYPE_LABEL: Record<string, string> = {
+  university: "校级",
+  department: "院系与部处",
+  student_org: "学生组织",
+};
+
+const TYPE_HINT = "按机构类型分组：同一类机构的采集与更新节奏接近";
+
 export default async function SourcesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ only?: string }>;
+  searchParams: Promise<{ only?: string; by?: string }>;
 }) {
   const sp = await searchParams;
   const only = sp.only === "attention";
+  const byType = sp.by === "type";
   const { items: all, stats } = await getSources();
   const items = only ? all.filter((source) => source.status !== "healthy") : all;
   const tiers = ["A", "B", "C"] as const;
+  const types = ["university", "department", "student_org"] as const;
+
+  const groups = byType
+    ? types
+        .map((type) => ({
+          key: type as string,
+          label: TYPE_LABEL[type],
+          hint: TYPE_HINT,
+          items: items.filter((source) => source.orgType === type),
+        }))
+        .filter((g) => g.items.length > 0)
+    : tiers
+        .map((tier) => ({
+          key: tier as string,
+          label: TIER_LABEL[tier],
+          hint: TIER_HINT[tier],
+          items: items.filter((source) => source.tier === tier),
+        }))
+        .filter((g) => g.items.length > 0);
+
+  const base = only ? "/sources?only=attention" : "/sources";
 
   return (
     <div className="container">
@@ -48,6 +78,17 @@ export default async function SourcesPage({
         </Link>
         <Link className="chip" data-on={only} href="/sources?only=attention">
           只看异常 {stats.attention + stats.pending}
+        </Link>
+        <span className="label">分组</span>
+        <Link className="chip" data-on={!byType} href={base}>
+          按等级
+        </Link>
+        <Link
+          className="chip"
+          data-on={byType}
+          href={only ? "/sources?by=type&only=attention" : "/sources?by=type"}
+        >
+          按机构类型
         </Link>
       </div>
 
@@ -97,51 +138,51 @@ export default async function SourcesPage({
         </p>
       ) : null}
 
-      {tiers.map((tier) => {
-        const group = items.filter((source) => source.tier === tier);
-        if (group.length === 0) return null;
-        return (
-          <details key={tier} className="source-group" open={tier === "A" || group.some((s) => s.status !== "healthy")}>
-            <summary className="source-group-head">
-              <span className="block-title">{TIER_LABEL[tier]}</span>
-              <span className="source-group-count">
-                {group.length} 个来源 ·{" "}
-                {group.filter((s) => s.status === "healthy").length} 个正常更新
-              </span>
-            </summary>
-            <p className="block-hint">{TIER_HINT[tier]}</p>
-            <ul className="source-list">
-              {group.map((source) => (
-                <li key={source.id} className="source-row">
-                  <div className="source-main">
-                    <a
-                      className="source-name"
-                      href={source.url || "#"}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                    >
-                      {source.name}
-                    </a>
-                    <span className="source-meta">
-                      {source.orgTypeLabel} · {source.platformLabel}
-                    </span>
-                  </div>
-                  <Link className="source-count" href={`/sources/${source.id}`}>
-                    {source.itemCount} 条
-                  </Link>
-                  <span className={`source-status status-${source.status}`} title={source.statusHint}>
-                    {source.statusLabel}
+      {groups.map((groupRow) => (
+        <details
+          key={groupRow.key}
+          className="source-group"
+          open={groupRow.items.some((s) => s.status !== "healthy")}
+        >
+          <summary className="source-group-head">
+            <span className="block-title">{groupRow.label}</span>
+            <span className="source-group-count">
+              {groupRow.items.length} 个来源 ·{" "}
+              {groupRow.items.filter((s) => s.status === "healthy").length} 个正常更新
+            </span>
+          </summary>
+          <p className="block-hint">{groupRow.hint}</p>
+          <ul className="source-list">
+            {groupRow.items.map((source) => (
+              <li key={source.id} className="source-row">
+                <div className="source-main">
+                  <a
+                    className="source-name"
+                    href={source.url || "#"}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    {source.name}
+                  </a>
+                  <span className="source-meta">
+                    {source.orgTypeLabel} · {source.platformLabel}
                   </span>
-                  <span className="source-time">最近成功：{formatOkAt(source.lastOkAt)}</span>
-                  {source.lastRunLabel ? (
-                    <span className="source-time">最近采集：{source.lastRunLabel}</span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </details>
-        );
-      })}
+                </div>
+                <Link className="source-count" href={`/sources/${source.id}`}>
+                  {source.itemCount} 条
+                </Link>
+                <span className={`source-status status-${source.status}`} title={source.statusHint}>
+                  {source.statusLabel}
+                </span>
+                <span className="source-time">最近成功：{formatOkAt(source.lastOkAt)}</span>
+                {source.lastRunLabel ? (
+                  <span className="source-time">最近采集：{source.lastRunLabel}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
 
       <section className="notice-block">
         <h2 className="block-title">还没接的来源</h2>

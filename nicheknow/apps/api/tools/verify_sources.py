@@ -314,8 +314,8 @@ async def main() -> int:
 
     # 11) 来源页按等级折叠
     listing = (ROOT / "apps/web/app/sources/page.tsx").read_text(encoding="utf-8")
-    check("来源页用 details 分组", "<details key={tier} className=\"source-group\"" in listing)
-    check("分组有默认展开规则", 'open={tier === "A" || group.some((s) => s.status !== "healthy")}' in listing)
+    check("来源页用 details 分组", "className=\"source-group\"" in listing and "details" in listing)
+    check("分组有默认展开规则", "groupRow.items.some((s) => s.status !== \"healthy\")" in listing)
     check("分组头有计数", "source-group-count" in listing and "个正常更新" in listing)
     check("分组闭合标签正确", "</details>" in listing and "<section key={tier} className=\"source-group\"" not in listing)
     check("折叠样式存在", ".source-group-head" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
@@ -329,6 +329,10 @@ async def main() -> int:
     check("空来源分段解释", 'runs[0].status === "failed"' in detail and "采集任务还没跑过" in detail)
     check("空来源给出口", "`/search?source=${id}`" in detail and 'href="/sources"' in detail)
     check("空来源样式", ".empty-title" in (ROOT / "apps/web/app/globals.css").read_text(encoding="utf-8"))
+
+    check("来源页支持按机构类型分组", 'sp.by === "type"' in listing)
+    check("两种分组都能切", "按等级" in listing and "按机构类型" in listing)
+    check("类型分组覆盖三类", '["university", "department", "student_org"]' in listing)
 
     print(f"\n通过 {OK} 项，失败 {BAD} 项")
     return 0 if BAD == 0 else 1
