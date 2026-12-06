@@ -1,0 +1,104 @@
+# 生产编排：Caddy 在前，Web/API 在中间，Postgres/Meili 在后
+# 用法见 DEPLOY.md；密钥全部来自 deploy/.env（不进版本库）
+
+name: nicheknow
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nicheknow}
+      POSTGRES_USER: ${POSTGRES_USER:-nicheknow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in deploy/.env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nicheknow} -d ${POSTGRES_DB:-nicheknow}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    # 不映射端口：只允许容器网络内访问
+    expose:
+      - "5432"
+
+  meili:
+    image: getmeili/meilisearch:v1.10
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?set in deploy/.env}
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meili-data:/meili_data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:7700/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    expose:
+      - "7700"
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-nicheknow}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-nicheknow}
+      MEILISEARCH_URL: http://meili:7700
+      MEILISEARCH_KEY: ${MEILI_MASTER_KEY}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      GUIDE_FAVORITE_LIMIT: ${GUIDE_FAVORITE_LIMIT:-30}
+      ITEM_FAVORITE_LIMIT: ${ITEM_FAVORITE_LIMIT:-100}
+      ALLOWED_ORIGINS: https://nicheknow.cn,https://www.nicheknow.cn
+    depends_on:
+      db:
+        condition: service_healthy
+      meili:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status==200 else 1)"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    expose:
+      - "8000"
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE: ""
+    restart: unless-stopped
+    environment:
+      API_ORIGIN: http://api:8000
+      NODE_ENV: production
+    depends_on:
+      api:
+        condition: service_healthy
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+      - api
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-nicheknow.cn}
+
+volumes:
+  db-data:
+  meili-data:
+  caddy-data:
+  caddy-config:

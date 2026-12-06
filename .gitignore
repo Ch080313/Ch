@@ -35,3 +35,6 @@ nicheknow/apps/web/_*.py
 !__init__.py
 nicheknow/preview/_*.py
 nicheknow/_*.py
+# 生产密钥与备份
+nicheknow/deploy/.env
+nicheknow/backups/

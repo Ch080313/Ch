@@ -20,6 +20,7 @@ SCRIPTS = [
     "verify_db.py",
     "verify_ingest.py",
     "verify_search.py",
+    "verify_deploy.py",
     "verify_user.py",
     "verify_calendar.py",
     "verify_vi.py",

@@ -1,0 +1,47 @@
+# nicheknow.cn 生产入口
+# - /v1/* 走 API（含 sitemap/robots 的 rewrite 也在 Web 侧，这里只兜 API 前缀）
+# - 其余走 Next.js
+# - 证书由 Caddy 自动申请（需要域名已解析到本机，且 80/443 可访问）
+
+{$SITE_DOMAIN:nicheknow.cn}, www.{$SITE_DOMAIN:nicheknow.cn} {
+	encode zstd gzip
+
+	header {
+		# 站点不需要嵌入任何第三方脚本
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+		-Server
+	}
+
+	# API
+	handle /v1/* {
+		reverse_proxy api:8000 {
+			health_uri /health
+			health_interval 30s
+		}
+	}
+
+	# 静态资源可以长缓存（Next 产物文件名带 hash）
+	handle /_next/static/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		reverse_proxy web:3000
+	}
+
+	# 其余页面
+	handle {
+		reverse_proxy web:3000 {
+			health_uri /
+			health_interval 30s
+		}
+	}
+
+	log {
+		output file /data/access.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+		format console
+	}
+}
