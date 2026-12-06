@@ -11,6 +11,7 @@ from ..db import guide_repo, repo, searchlog_repo
 from ..db.session import get_session
 from ..schemas import CampusSlug, CategorySlug, GuideHit, SearchResult, SuggestResponse
 from ..search import get_engine
+from ..search import meili
 
 router = APIRouter(tags=["search"])
 
@@ -51,6 +52,29 @@ async def search(
         page_size=page_size,
         sort=sort,
     )
+    # 本地引擎零结果时，试一次 Meilisearch 的宽松召回（拼写容错）。
+    # 只在「确实没结果」且「主动搜了词」时尝试，正常搜索不会多付一次网络往返。
+    if q.strip() and result.total == 0 and meili.is_enabled():
+        ids = meili.candidate_ids(q, limit=20)
+        if ids:
+            hit = set(ids)
+            subset = [i for i in items if i.id in hit]
+            if subset:
+                retry = get_engine(subset).search(
+                    q,
+                    category=category,
+                    campus=campus,
+                    need_signup=need_signup,
+                    signup=signup,
+                    source=source,
+                    since_days=since_days,
+                    page=page,
+                    page_size=page_size,
+                    sort=sort,
+                )
+                if retry.total:
+                    result = retry
+
     # 只带 3 条：搜索结果的主体仍是条目，指南是「顺手给一个入口」
     if q.strip():
         rows, _ = await guide_repo.list_guides(session, q=q, page_size=3)
