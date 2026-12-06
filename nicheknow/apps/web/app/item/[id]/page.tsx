@@ -143,7 +143,7 @@ export default async function ItemPage({ params }: Props) {
               前往报名
             </a>
           )}
-          <a className="btn btn-ghost" href={item.sourceUrl} target="_blank" rel="noreferrer">
+          <a className="btn btn-ghost" href={item.sourceUrl} target="_blank" rel="noopener noreferrer nofollow">
             阅读原文
           </a>
           <FavoriteButton item={item} />

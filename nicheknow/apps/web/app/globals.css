@@ -535,6 +535,18 @@ input {
   color: var(--green-700);
 }
 
+/* 直达原文的标题：跟随一个小箭头，提示会离开本站（/updates 用） */
+.item-title .ext {
+  margin-left: 5px;
+  font-size: 0.72em;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.item-title a:hover .ext {
+  color: var(--gold);
+}
+
 .item-summary {
   margin: 0 0 10px;
   color: var(--muted);

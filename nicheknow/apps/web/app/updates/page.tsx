@@ -94,7 +94,8 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
         <h1>最近更新</h1>
         <p className="page-sub">
           按发布时间倒序{since ? `，只看近 ${since} 天` : ""}
-          {kind ? `，只看${kind === "event" ? "活动" : "通知"}` : ""}。想看更细的筛选，去
+          {kind ? `，只看${kind === "event" ? "活动" : "通知"}` : ""}。点标题直接打开发布单位的原文，
+          想看站内的摘要与收藏点「站内详情」。要更细的筛选，去
           <Link href="/search?sort=latest">搜索</Link>。
         </p>
       </header>
@@ -161,7 +162,7 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
             </h2>
             <ul className="item-list">
               {group.items.map((item) => (
-                <ItemCard key={item.id} item={item} />
+                <ItemCard key={item.id} item={item} sourceFirst />
               ))}
             </ul>
           </section>
