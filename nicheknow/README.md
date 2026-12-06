@@ -1940,3 +1940,28 @@ nicheknow/apps/web/_*.py
 没有 `MEILISEARCH_URL` 时全模块立即返回空，不报错、不打日志——演示环境与离线自检都走这条路。
 
 自检：`verify_meili.py` 13 项（开关、冷却、空查询、状态字段、路由接线、reindex 推 maxTotalHits）。
+
+
+## 部署套件与 CI
+
+生产部署不是「跑起来」三个字，而是**能升级、能备份、能回滚、出事能查**。仓库里现在有：
+
+| 文件 | 作用 |
+|---|---|
+| `deploy/docker-compose.prod.yml` | db / meili / api / web / caddy 五个服务；数据库不映射端口；三个 healthcheck；密钥全部来自 `.env` |
+| `deploy/Caddyfile` | 自动 HTTPS；安全头（CSP、`frame-ancestors 'none'`）；`/v1/*` 转 API，静态资源长缓存 |
+| `deploy/.env.example` | 变量清单；真实 `.env` 已被 `.gitignore` 拦住 |
+| `deploy/backup.sh` | `pg_dump -Fc` + Meili 快照，默认保留 14 份 |
+| `deploy/upgrade.sh` | `git pull` → 重建镜像 → `alembic upgrade head` → 重启 |
+| `DEPLOY.md` | 从装 Docker 到上线检查清单的七节步骤，含 **ICP 备案**与校徽素材两个非代码前置条件 |
+
+`python -m app.ingest.reindex` 负责把条目推进 Meilisearch：**只推检索字段，不推正文**（版权与体积两个原因），并且未配置 Meili 时返回 `skipped:no-meilisearch` 而不是报错——离线环境与演示环境不该因为没装搜索引擎就崩。
+
+`.github/workflows/ci.yml` 是第一个**真实构建验证**：GitHub Actions 上跑 21 套后源自检，再跑 `tsc --noEmit` 与 `next build`。本机无网络装不了依赖，这条流水线就是补上这一环的地方——第一次跑大概率会暴露类型错误，按报错修即可。
+
+## 我的页：导入上限与收藏排序
+
+- 导入备份前先看大小：超过 **10 MB** 直接拦下并说明原因（正常备份是几十 KB，选错文件时能立刻发现）。
+- 收藏排序两档：**最近收藏**（按收藏时间）与**最近活动**（按开始时间正序，没有开始时间的通知排最后）。后者是「我收藏的里最近要去哪个」的用法。
+
+两者都只在前端，不新增接口——数据已经在手上了。

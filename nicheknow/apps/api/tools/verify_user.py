@@ -353,6 +353,15 @@ def main() -> int:
         True,
     )
 
+    print("5.7) 导入上限与收藏排序")
+    check("导入有大小上限", "MAX_IMPORT_BYTES" in mine_src, True)
+    check("超限给出原因", "超过 10 MB 上限" in mine_src, True)
+    check("排序状态", 'const [favSort, setFavSort]' in mine_src, True)
+    check("按活动时间排序", 'if (favSort === "starts") {' in mine_src, True)
+    check("无时间的排后面", "if (!x) return 1;" in mine_src, True)
+    check("排序 chip 组", 'aria-label="收藏排序"' in mine_src, True)
+    check("两种排序可选", "最近收藏" in mine_src and "最近活动" in mine_src, True)
+
     print("5.8) 从备份恢复")
     check("有导入函数", "export function importAllData" in lib_me, True)
     check("校验 JSON", "不是合法的 JSON 文件" in lib_me, True)

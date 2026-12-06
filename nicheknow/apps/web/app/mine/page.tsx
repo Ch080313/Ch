@@ -133,6 +133,7 @@ export default function MinePage() {
   const [favKeyword, setFavKeyword] = useState("");
   const [server, setServer] = useState<ServerState | null>(null);
   const [favCampus, setFavCampus] = useState<string>("");
+  const [favSort, setFavSort] = useState<"favorited" | "starts">("favorited");
   const [subKeyword, setSubKeyword] = useState("");
   const favNeedle = favKeyword.trim().toLowerCase();
   const subNeedle = subKeyword.trim().toLowerCase();
@@ -207,11 +208,24 @@ export default function MinePage() {
     new Set(favorites.map((fav) => fav.item.campusName).filter(Boolean)),
   ).sort((a, b) => a.localeCompare(b));
 
-  const visibleFavorites = favorites.filter((fav) => {
-    if (favCampus && fav.item.campusName !== favCampus) return false;
-    if (!favNeedle) return true;
-    return matchText(favNeedle, fav.item.title, fav.item.categoryName, fav.item.campusName);
-  });
+  const visibleFavorites = favorites
+    .filter((fav) => {
+      if (favCampus && fav.item.campusName !== favCampus) return false;
+      if (!favNeedle) return true;
+      return matchText(favNeedle, fav.item.title, fav.item.categoryName, fav.item.campusName);
+    })
+    .sort((a, b) => {
+      if (favSort === "starts") {
+        // 没有开始时间的排在后面，其余按开始时间正序（最近要去的在前）
+        const x = a.item.startsAt ?? "";
+        const y = b.item.startsAt ?? "";
+        if (!x && !y) return 0;
+        if (!x) return 1;
+        if (!y) return -1;
+        return x.localeCompare(y);
+      }
+      return String(b.favoritedAt ?? "").localeCompare(String(a.favoritedAt ?? ""));
+    });
   const favoriteEventCount = visibleFavorites.filter((fav) => Boolean(fav.item.startsAt)).length;
 
   const favoriteGroups = (() => {
@@ -303,6 +317,14 @@ export default function MinePage() {
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (!file) return;
+            const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
+            if (file.size > MAX_IMPORT_BYTES) {
+              window.alert(
+                `这个文件有 ${(file.size / 1024 / 1024).toFixed(1)} MB，超过 10 MB 上限；请确认选的是备份文件。`,
+              );
+              e.target.value = "";
+              return;
+            }
             void file.text().then((text) => {
               const result = importAllData(text);
               if (!result.ok) {
@@ -595,7 +617,26 @@ export default function MinePage() {
             )}
           </div>
           {subscriptions.length > 0 && (
-            <div className="mine-head">
+            <div className="filters" role="group" aria-label="收藏排序">
+          <span className="filter-label">排序</span>
+          <button
+            type="button"
+            className={favSort === "favorited" ? "chip chip-on" : "chip"}
+            aria-pressed={favSort === "favorited"}
+            onClick={() => setFavSort("favorited")}
+          >
+            最近收藏
+          </button>
+          <button
+            type="button"
+            className={favSort === "starts" ? "chip chip-on" : "chip"}
+            aria-pressed={favSort === "starts"}
+            onClick={() => setFavSort("starts")}
+          >
+            最近活动
+          </button>
+        </div>
+        <div className="mine-head">
               <p className="page-sub">
                 共 {subscriptions.length} 个订阅；取消后不再收到提醒，已收藏的内容不受影响。
               </p>
